@@ -70,23 +70,12 @@ def compress_dhist(dh: list[str]) -> list[str]:
     Return a new list made from the first and last 10 elements of dhist after
     removal of duplicates.
     """
-    head, tail = dh[:-10], dh[-10:]
-
-    newhead: list[str] = []
-    done: set[str] = set()
-    for h in head:
-        if h in done:
-            continue
-        newhead.append(h)
-        done.add(h)
-
-    return newhead + tail
+    pass
 
 
 def needs_local_scope(func: _F) -> _F:
     """Decorator to mark magic functions which need to local scope to run."""
-    func.needs_local_scope = True  # type: ignore[attr-defined]
-    return func
+    pass
 
 
 # -----------------------------------------------------------------------------
@@ -115,11 +104,7 @@ def magics_class(cls: _T) -> _T:
     application code becomes active, in practice this should not pose any
     problems.
     """
-    cls.registered = True
-    cls.magics = dict(line=magics["line"], cell=magics["cell"])
-    magics["line"] = {}
-    magics["cell"] = {}
-    return cls
+    pass
 
 
 def record_magic(
@@ -201,25 +186,7 @@ def _method_magic_marker(
     # This is a closure to capture the magic_kind.  We could also use a class,
     # but it's overkill for just that one bit of state.
     def magic_deco(arg: _F | str) -> _F | Callable[[_F], _F]:
-        retval: _F | Callable[[_F], _F]
-        if callable(arg):
-            # "Naked" decorator call (just @foo, no args)
-            func = arg
-            name = func.__name__
-            retval = arg
-            record_magic(magics, magic_kind, name, name)
-        elif isinstance(arg, str):
-            # Decorator called with arguments (@foo('bar'))
-            name = arg
-
-            def mark(func: _F, *a: Any, **kw: Any) -> _F:
-                record_magic(magics, magic_kind, name, func.__name__)
-                return func
-
-            retval = mark
-        else:
-            raise TypeError("Decorator can only be called with string or function")
-        return retval
+        pass
 
     # Ensure the resulting decorator has a usable docstring
     magic_deco.__doc__ = _docstring_template.format("method", magic_kind)
@@ -236,38 +203,7 @@ def _function_magic_marker(
     # but it's overkill for just that one bit of state.
     def magic_deco(arg: _F | str) -> _F | Callable[[_F], _F]:
         # Find get_ipython() in the caller's namespace
-        caller: FrameType = sys._getframe(1)
-        get_ipython: Callable[[], InteractiveShell] | None = None
-        for ns in ["f_locals", "f_globals", "f_builtins"]:
-            get_ipython = getattr(caller, ns).get("get_ipython")
-            if get_ipython is not None:
-                break
-        else:
-            raise NameError(
-                "Decorator can only run in context where `get_ipython` exists"
-            )
-
-        ip: InteractiveShell = get_ipython()
-
-        retval: _F | Callable[[_F], _F]
-        if callable(arg):
-            # "Naked" decorator call (just @foo, no args)
-            func = arg
-            name = func.__name__
-            ip.register_magic_function(func, magic_kind, name)  # type: ignore[arg-type]
-            retval = arg
-        elif isinstance(arg, str):
-            # Decorator called with arguments (@foo('bar'))
-            name = arg
-
-            def mark(func: _F, *a: Any, **kw: Any) -> _F:
-                ip.register_magic_function(func, magic_kind, name)  # type: ignore[arg-type]
-                return func
-
-            retval = mark
-        else:
-            raise TypeError("Decorator can only be called with string or function")
-        return retval
+        pass
 
     # Ensure the resulting decorator has a usable docstring
     ds = _docstring_template.format("function", magic_kind)
@@ -303,8 +239,7 @@ def no_var_expand(magic_func: _F) -> _F:
 
     .. versionadded:: 7.3
     """
-    setattr(magic_func, MAGIC_NO_VAR_EXPAND_ATTR, True)
-    return magic_func
+    pass
 
 
 def output_can_be_silenced(magic_func: _F) -> _F:
@@ -314,8 +249,7 @@ def output_can_be_silenced(magic_func: _F) -> _F:
     the magic ends in a semicolon, not counting a Python comment that can
     follow it.
     """
-    setattr(magic_func, MAGIC_OUTPUT_CAN_BE_SILENCED, True)
-    return magic_func
+    pass
 
 
 # Create the actual decorators for public use
@@ -387,8 +321,7 @@ class MagicsManager(Configurable):
 
     @observe("auto_magic")
     def _auto_magic_changed(self, change: dict[str, Any]) -> None:
-        assert self.shell is not None
-        self.shell.automagic = change["new"]
+        pass
 
     _auto_status = [
         "Automagic is OFF, % prefix IS needed for line magics.",
@@ -415,7 +348,7 @@ class MagicsManager(Configurable):
 
     def auto_status(self) -> str:
         """Return descriptive string with automagic status."""
-        return self._auto_status[self.auto_magic]
+        pass
 
     def lsmagic(self) -> dict[str, dict[str, Any]]:
         """Return a dict of currently available magic functions.
@@ -423,7 +356,7 @@ class MagicsManager(Configurable):
         The return dict has the keys 'line' and 'cell', corresponding to the
         two types of magics we support.  Each value is a list of names.
         """
-        return self.magics
+        pass
 
     def lsmagic_docs(
         self, brief: bool = False, missing: str = ""
@@ -437,19 +370,7 @@ class MagicsManager(Configurable):
 
         If brief is True, only the first line of each docstring will be returned.
         """
-        docs: dict[str, dict[str, str]] = {}
-        for m_type in self.magics:
-            m_docs: dict[str, str] = {}
-            for m_name, m_func in self.magics[m_type].items():
-                if m_func.__doc__:
-                    if brief:
-                        m_docs[m_name] = m_func.__doc__.split("\n", 1)[0]
-                    else:
-                        m_docs[m_name] = m_func.__doc__.rstrip()
-                else:
-                    m_docs[m_name] = missing
-            docs[m_type] = m_docs
-        return docs
+        pass
 
     def register_lazy(self, name: str, fully_qualified_name: str) -> None:
         """
@@ -466,8 +387,7 @@ class MagicsManager(Configurable):
             It is assumed that loading this extensions will register the given
             magic.
         """
-
-        self.lazy_magics[name] = fully_qualified_name
+        pass
 
     def register(self, *magic_objects: type[Magics] | Magics) -> None:
         """Register one or more instances of Magics.
@@ -657,32 +577,11 @@ class Magics(Configurable):
 
     def arg_err(self, func: Callable[..., Any]) -> None:
         """Print docstring if incorrect arguments were passed"""
-        print("Error in arguments:")
-        print(oinspect.getdoc(func))
+        pass
 
     def format_latex(self, strng: str) -> str:
         """Format a string for latex inclusion."""
-
-        # Characters that need to be escaped for latex:
-        escape_re = re.compile(r"(%|_|\$|#|&)", re.MULTILINE)
-        # Magic command names as headers:
-        cmd_name_re = re.compile(r"^(%s.*?):" % ESC_MAGIC, re.MULTILINE)
-        # Magic commands
-        cmd_re = re.compile(r"(?P<cmd>%s.+?\b)(?!\}\}:)" % ESC_MAGIC, re.MULTILINE)
-        # Paragraph continue
-        par_re = re.compile(r"\\$", re.MULTILINE)
-
-        # The "\n" symbol
-        newline_re = re.compile(r"\\n")
-
-        # Now build the string for output:
-        # strng = cmd_name_re.sub(r'\n\\texttt{\\textsl{\\large \1}}:',strng)
-        strng = cmd_name_re.sub(r"\n\\bigskip\n\\texttt{\\textbf{ \1}}:", strng)
-        strng = cmd_re.sub(r"\\texttt{\g<cmd>}", strng)
-        strng = par_re.sub(r"\\\\", strng)
-        strng = escape_re.sub(r"\\\1", strng)
-        strng = newline_re.sub(r"\\textbackslash{}n", strng)
-        return strng
+        pass
 
     def parse_options(
         self, arg_str: str, opt_str: str, *long_opts: str, **kw: Any

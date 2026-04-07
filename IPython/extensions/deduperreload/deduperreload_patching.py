@@ -43,29 +43,7 @@ class DeduperReloaderPatchingMixin:
         new_value: object,
         offset: int | None = None,
     ) -> None:
-        prev_value = getattr(obj, field, NOT_FOUND)
-        if prev_value is NOT_FOUND:
-            return
-        if offset is None:
-            offset = cls.infer_field_offset(obj, field)
-        if offset == -1:
-            return
-        obj_addr = ctypes.c_void_p.from_buffer(ctypes.py_object(obj)).value
-        if new_value is NULL:
-            new_value_addr: int | None = 0
-        else:
-            new_value_addr = ctypes.c_void_p.from_buffer(
-                ctypes.py_object(new_value)
-            ).value
-        if obj_addr is None or new_value_addr is None:
-            return
-        if prev_value is not None:
-            ctypes.pythonapi.Py_DecRef(ctypes.py_object(prev_value))
-        if new_value not in (None, NULL):
-            ctypes.pythonapi.Py_IncRef(ctypes.py_object(new_value))
-        ctypes.cast(
-            obj_addr + POINTER_N_BYTES * offset, ctypes.POINTER(ctypes.c_void_p)
-        ).contents.value = new_value_addr
+        pass
 
     @classmethod
     def try_patch_readonly_attr(

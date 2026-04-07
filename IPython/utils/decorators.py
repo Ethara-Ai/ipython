@@ -41,20 +41,7 @@ def flag_calls(func: Callable[..., Any]) -> Callable[..., Any]:
 
     Testing for truth in wrapper.called allows you to determine if a call to
     func() was attempted and succeeded."""
-
-    # don't wrap twice
-    if hasattr(func, 'called'):
-        return func
-
-    def wrapper(*args: Any, **kw: Any) -> Any:
-        wrapper.called = False  # type: ignore[attr-defined]
-        out = func(*args, **kw)
-        wrapper.called = True  # type: ignore[attr-defined]
-        return out
-
-    wrapper.called = False  # type: ignore[attr-defined]
-    wrapper.__doc__ = func.__doc__
-    return wrapper
+    pass
 
 
 def undoc(func: F) -> F:
@@ -63,7 +50,7 @@ def undoc(func: F) -> F:
     This is found by inspecting the AST, so for now it must be used directly
     as @undoc, not as e.g. @decorators.undoc
     """
-    return func
+    pass
 
 
 def sphinx_options(
@@ -74,14 +61,6 @@ def sphinx_options(
     """Set sphinx options"""
 
     def wrapper(func: F) -> F:
-        if not GENERATING_DOCUMENTATION:
-            return func
-
-        func._sphinx_options = dict(  # type: ignore[attr-defined]
-            show_inheritance=show_inheritance,
-            show_inherited_members=show_inherited_members,
-            exclude_inherited_from=exclude_inherited_from,
-        )
-        return func
+        pass
 
     return wrapper

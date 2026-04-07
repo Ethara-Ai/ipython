@@ -58,12 +58,7 @@ class DisplayPublisher(Configurable):
         metadata : dict
             Any metadata for the data.
         """
-
-        if not isinstance(data, dict):
-            raise TypeError("data must be a dict, got: %r" % data)
-        if metadata is not None:
-            if not isinstance(metadata, dict):
-                raise TypeError("metadata must be a dict, got: %r" % data)
+        pass
 
     def _setup_execution_tracking(self):
         """Set up hooks to track execution state"""
@@ -72,11 +67,11 @@ class DisplayPublisher(Configurable):
 
     def _on_post_execute(self):
         """Called at start of post_execute phase"""
-        self._in_post_execute = True
+        pass
 
     def _on_pre_execute(self):
         """Called at start of pre_execute phase"""
-        self._in_post_execute = False
+        pass
 
     # use * to indicate transient, update are keyword-only
     def publish(
@@ -171,7 +166,7 @@ class DisplayPublisher(Configurable):
 
     @property
     def is_publishing(self):
-        return self._is_publishing
+        pass
 
     def clear_output(self, wait=False):
         """Clear the output of the cell receiving output."""

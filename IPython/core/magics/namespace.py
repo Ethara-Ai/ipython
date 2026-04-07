@@ -42,29 +42,14 @@ class NamespaceMagics(Magics):
         """Provide detailed information about an object.
 
         '%pinfo object' is just a synonym for object? or ?object."""
-
-        # print('pinfo par: <%s>' % parameter_s)  # dbg
-        # detail_level: 0 -> obj? , 1 -> obj??
-        detail_level = 0
-        # We need to detect if we got called as 'pinfo pinfo foo', which can
-        # happen if the user types 'pinfo foo?' at the cmd line.
-        pinfo,qmark1,oname,qmark2 = \
-               re.match(r'(pinfo )?(\?*)(.*?)(\??$)',parameter_s).groups()
-        if pinfo or qmark1 or qmark2:
-            detail_level = 1
-        if "*" in oname:
-            self.psearch(oname)
-        else:
-            self.shell._inspect('pinfo', oname, detail_level=detail_level,
-                                namespaces=namespaces)
+        pass
 
     @line_magic
     def pinfo2(self, parameter_s='', namespaces=None):
         """Provide extra detailed information about an object.
 
         '%pinfo2 object' is just a synonym for object?? or ??object."""
-        self.shell._inspect('pinfo', parameter_s, detail_level=1,
-                            namespaces=namespaces)
+        pass
 
     @skip_doctest
     @line_magic
@@ -80,7 +65,7 @@ class NamespaceMagics(Magics):
           In [3]: %pdef urllib.urlopen
           urllib.urlopen(url, data=None, proxies=None)
         """
-        self.shell._inspect('pdef',parameter_s, namespaces)
+        pass
 
     @line_magic
     def pdoc(self, parameter_s='', namespaces=None):
@@ -88,14 +73,12 @@ class NamespaceMagics(Magics):
 
         If the given object is a class, it will print both the class and the
         constructor docstrings."""
-        self.shell._inspect('pdoc',parameter_s, namespaces)
+        pass
 
     @line_magic
     def psource(self, parameter_s='', namespaces=None):
         """Print (or run through pager) the source code for an object."""
-        if not parameter_s:
-            raise UsageError('Missing object name.')
-        self.shell._inspect('psource',parameter_s, namespaces)
+        pass
 
     @line_magic
     def pfile(self, parameter_s='', namespaces=None):
@@ -109,17 +92,7 @@ class NamespaceMagics(Magics):
         try to interpret it as a filename (automatically adding a .py extension
         if needed). You can thus use %pfile as a syntax highlighting code
         viewer."""
-
-        # first interpret argument as an object name
-        out = self.shell._inspect('pfile',parameter_s, namespaces)
-        # if not, try the input as a filename
-        if out == 'not found':
-            try:
-                filename = get_py_filename(parameter_s)
-            except IOError as msg:
-                print(msg)
-                return
-            page.page(self.shell.pycolorize(read_py_file(filename, skip_encoding_cookie=False)))
+        pass
 
     @line_magic
     def psearch(self, parameter_s=''):
@@ -208,39 +181,7 @@ class NamespaceMagics(Magics):
 
           %psearch -l            list all available object types
         """
-        # default namespaces to be searched
-        def_search = ['user_local', 'user_global', 'builtin']
-
-        # Process options/args
-        opts,args = self.parse_options(parameter_s,'cias:e:l',list_all=True)
-        opt = opts.get
-        shell = self.shell
-        psearch = shell.inspector.psearch
-        
-        # select list object types
-        list_types = False
-        if 'l' in opts:
-            list_types = True
-
-        # select case options
-        if 'i' in opts:
-            ignore_case = True
-        elif 'c' in opts:
-            ignore_case = False
-        else:
-            ignore_case = not shell.wildcards_case_sensitive
-
-        # Build list of namespaces to search from user options
-        def_search.extend(opt('s',[]))
-        ns_exclude = ns_exclude=opt('e',[])
-        ns_search = [nm for nm in def_search if nm not in ns_exclude]
-
-        # Call the actual search
-        try:
-            psearch(args,shell.ns_table,ns_search,
-                    show_all=opt('a'),ignore_case=ignore_case, list_types=list_types)
-        except:
-            shell.showtraceback()
+        pass
 
     @skip_doctest
     @line_magic
@@ -328,24 +269,7 @@ class NamespaceMagics(Magics):
           In [5]: %who str
           beta
         """
-
-        varlist = self.who_ls(parameter_s)
-        if not varlist:
-            if parameter_s:
-                print('No variables match your requested type.')
-            else:
-                print('Interactive namespace is empty.')
-            return
-
-        # if we have variables, move on...
-        count = 0
-        for i in varlist:
-            print(i+'\t', end=' ')
-            count += 1
-            if count > 8:
-                count = 0
-                print()
-        print()
+        pass
 
     @skip_doctest
     @line_magic
@@ -386,104 +310,7 @@ class NamespaceMagics(Magics):
           df         DataFrame   Shape: (10, 2)
           s          Series      Shape: (10, )
         """
-
-        varnames = self.who_ls(parameter_s)
-        if not varnames:
-            if parameter_s:
-                print('No variables match your requested type.')
-            else:
-                print('Interactive namespace is empty.')
-            return
-
-        # if we have variables, move on...
-
-        # for these types, show len() instead of data:
-        seq_types = ['dict', 'list', 'tuple']
-
-        # for numpy arrays, display summary info
-        ndarray_type = None
-        if 'numpy' in sys.modules:
-            try:
-                from numpy import ndarray
-            except ImportError:
-                pass
-            else:
-                ndarray_type = ndarray.__name__
-
-        # Find all variable names and types so we can figure out column sizes
-
-        # some types are well known and can be shorter
-        abbrevs = {'IPython.core.macro.Macro' : 'Macro'}
-        def type_name(v):
-            tn = type(v).__name__
-            return abbrevs.get(tn,tn)
-
-        varlist = [self.shell.user_ns[n] for n in varnames]
-
-        typelist = []
-        for vv in varlist:
-            tt = type_name(vv)
-
-            if tt=='instance':
-                typelist.append( abbrevs.get(str(vv.__class__),
-                                             str(vv.__class__)))
-            else:
-                typelist.append(tt)
-
-        # column labels and # of spaces as separator
-        varlabel = 'Variable'
-        typelabel = 'Type'
-        datalabel = 'Data/Info'
-        colsep = 3
-        # variable format strings
-        vformat    = "{0:<{varwidth}}{1:<{typewidth}}"
-        aformat    = "%s: %s elems, type `%s`, %s bytes"
-        # find the size of the columns to format the output nicely
-        varwidth = max(max(map(len,varnames)), len(varlabel)) + colsep
-        typewidth = max(max(map(len,typelist)), len(typelabel)) + colsep
-        # table header
-        print(varlabel.ljust(varwidth) + typelabel.ljust(typewidth) + \
-              ' '+datalabel+'\n' + '-'*(varwidth+typewidth+len(datalabel)+1))
-        # and the table itself
-        kb = 1024
-        Mb = 1048576  # kb**2
-        for vname,var,vtype in zip(varnames,varlist,typelist):
-            print(vformat.format(vname, vtype, varwidth=varwidth, typewidth=typewidth), end=' ')
-            if vtype in seq_types:
-                print("n="+str(len(var)))
-            elif vtype == ndarray_type:
-                vshape = str(var.shape).replace(',','').replace(' ','x')[1:-1]
-                if vtype==ndarray_type:
-                    # numpy
-                    vsize  = var.size
-                    vbytes = vsize*var.itemsize
-                    vdtype = var.dtype
-
-                if vbytes < 100000:
-                    print(aformat % (vshape, vsize, vdtype, vbytes))
-                else:
-                    print(aformat % (vshape, vsize, vdtype, vbytes), end=' ')
-                    if vbytes < Mb:
-                        print("(%s kb)" % (vbytes / kb,))
-                    else:
-                        print("(%s Mb)" % (vbytes / Mb,))
-            elif vtype in ["DataFrame", "Series"]:
-                # Useful for DataFrames and Series
-                # Ought to work for both pandas and polars
-                print(f"Shape: {var.shape}")
-            else:
-                try:
-                    vstr = str(var)
-                except UnicodeEncodeError:
-                    vstr = var.encode(DEFAULT_ENCODING,
-                                      'backslashreplace')
-                except:
-                    vstr = "<object with id %d (str() failed)>" % id(var)
-                vstr = vstr.replace('\n', '\\n')
-                if len(vstr) < 50:
-                    print(vstr)
-                else:
-                    print(vstr[:25] + "<...>" + vstr[-25:])
+        pass
 
     @line_magic
     def reset(self, parameter_s=''):
@@ -676,33 +503,7 @@ class NamespaceMagics(Magics):
         such as the ipython notebook interface, will reset the namespace
         without confirmation.
         """
-
-        opts, regex = self.parse_options(parameter_s,'f')
-
-        if 'f' in opts:
-            ans = True
-        else:
-            try:
-                ans = self.shell.ask_yes_no(
-                "Once deleted, variables cannot be recovered. Proceed (y/[n])? ",
-                default='n')
-            except StdinNotImplementedError:
-                ans = True
-        if not ans:
-            print('Nothing done.')
-            return
-        user_ns = self.shell.user_ns
-        if not regex:
-            print('No regex pattern specified. Nothing done.')
-            return
-        else:
-            try:
-                m = re.compile(regex)
-            except TypeError as e:
-                raise TypeError('regex must be a string or compiled pattern') from e
-            for i in self.who_ls():
-                if m.search(i):
-                    del(user_ns[i])
+        pass
 
     @line_magic
     def xdel(self, parameter_s=''):
@@ -716,8 +517,4 @@ class NamespaceMagics(Magics):
           -n : Delete the specified name from all namespaces, without
           checking their identity.
         """
-        opts, varname = self.parse_options(parameter_s,'n')
-        try:
-            self.shell.del_var(varname, ('n' in opts))
-        except (NameError, ValueError) as e:
-            print(type(e).__name__ +": "+ str(e))
+        pass

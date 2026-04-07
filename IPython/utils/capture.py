@@ -28,37 +28,31 @@ class RichOutput:
                              transient=self.transient, update=self.update)
 
     def _repr_mime_(self, mime):
-        if mime not in self.data:
-            return
-        data = self.data[mime]
-        if mime in self.metadata:
-            return data, self.metadata[mime]
-        else:
-            return data
+        pass
 
     def _repr_mimebundle_(self, include=None, exclude=None):
-        return self.data, self.metadata
+        pass
 
     def _repr_html_(self):
-        return self._repr_mime_("text/html")
+        pass
 
     def _repr_latex_(self):
-        return self._repr_mime_("text/latex")
+        pass
 
     def _repr_json_(self):
-        return self._repr_mime_("application/json")
+        pass
 
     def _repr_javascript_(self):
-        return self._repr_mime_("application/javascript")
+        pass
 
     def _repr_png_(self):
-        return self._repr_mime_("image/png")
+        pass
 
     def _repr_jpeg_(self):
-        return self._repr_mime_("image/jpeg")
+        pass
 
     def _repr_svg_(self):
-        return self._repr_mime_("image/svg+xml")
+        pass
 
 
 class CapturedIO:
@@ -87,16 +81,12 @@ class CapturedIO:
     @property
     def stdout(self) -> str:
         "Captured standard output"
-        if not self._stdout:
-            return ''
-        return self._stdout.getvalue()
+        pass
 
     @property
     def stderr(self) -> str:
         "Captured standard error"
-        if not self._stderr:
-            return ''
-        return self._stderr.getvalue()
+        pass
 
     @property
     def outputs(self):
@@ -109,16 +99,11 @@ class CapturedIO:
             for o in c.outputs:
                 display(o)
         """
-        return [ RichOutput(**kargs) for kargs in self._outputs ]
+        pass
 
     def show(self):
         """write my output to sys.stdout/err as appropriate"""
-        sys.stdout.write(self.stdout)
-        sys.stderr.write(self.stderr)
-        sys.stdout.flush()
-        sys.stderr.flush()
-        for kargs in self._outputs:
-            RichOutput(**kargs).display()
+        pass
 
     __call__ = show
 

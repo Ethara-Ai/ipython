@@ -31,17 +31,7 @@ def safe_unicode(e):
     """unicode(e) with various fallbacks. Used for exceptions, which may not be
     safe to call unicode() on.
     """
-    try:
-        return str(e)
-    except UnicodeError:
-        pass
-
-    try:
-        return repr(e)
-    except UnicodeError:
-        pass
-
-    return "Unrecoverably corrupt evalue"
+    pass
 
 
 # keep reference to builtin_mod because the kernel overrides that value
@@ -51,10 +41,7 @@ def input(prompt=""):
 
 
 def execfile(fname, glob, loc=None, compiler=None):
-    loc = loc if (loc is not None) else glob
-    with open(fname, "rb") as f:
-        compiler = compiler or compile
-        exec(compiler(f.read(), fname, "exec"), glob, loc)
+    pass
 
 
 PYPY = platform.python_implementation() == "PyPy"

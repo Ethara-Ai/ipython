@@ -34,10 +34,7 @@ def get_ipython():
 def xsys(self, cmd):
     """Replace the default system call with a capturing one for doctest.
     """
-    # We use getoutput, but we need to strip it because pexpect captures
-    # the trailing newline differently from commands.getoutput
-    print(self.getoutput(cmd, split=False, depth=1).rstrip(), end='', file=sys.stdout)
-    sys.stdout.flush()
+    pass
 
 
 def _showtraceback(self, etype, evalue, stb):
@@ -104,9 +101,7 @@ def start_ipython():
 
     # Override paging, so we don't require user interaction during the tests.
     def nopage(strng, start=0, screen_lines=0, pager_cmd=None):
-        if isinstance(strng, dict):
-           strng = strng.get('text/plain', '')
-        print(strng)
+        pass
     
     page.orig_page = page.pager_page
     page.pager_page = nopage

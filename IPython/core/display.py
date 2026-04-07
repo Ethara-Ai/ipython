@@ -77,12 +77,7 @@ def _display_mimetype(mimetype, objs, raw=False, metadata=None):
     metadata : dict (optional)
         Metadata to be associated with the specific mimetype output.
     """
-    if metadata:
-        metadata = {mimetype: metadata}
-    if raw:
-        # turn list of pngdata into list of { 'image/png': pngdata }
-        objs = [ {mimetype: obj} for obj in objs ]
-    display_functions.display(*objs, raw=raw, metadata=metadata, include=[mimetype])
+    pass
 
 #-----------------------------------------------------------------------------
 # Main functions
@@ -103,7 +98,7 @@ def display_pretty(*objs, **kwargs):
     metadata : dict (optional)
         Metadata to be associated with the specific mimetype output.
     """
-    _display_mimetype('text/plain', objs, **kwargs)
+    pass
 
 
 def display_html(*objs, **kwargs):
@@ -123,7 +118,7 @@ def display_html(*objs, **kwargs):
     metadata : dict (optional)
         Metadata to be associated with the specific mimetype output.
     """
-    _display_mimetype('text/html', objs, **kwargs)
+    pass
 
 
 def display_markdown(*objs, **kwargs):
@@ -140,8 +135,7 @@ def display_markdown(*objs, **kwargs):
     metadata : dict (optional)
         Metadata to be associated with the specific mimetype output.
     """
-
-    _display_mimetype('text/markdown', objs, **kwargs)
+    pass
 
 
 def display_svg(*objs, **kwargs):
@@ -158,7 +152,7 @@ def display_svg(*objs, **kwargs):
     metadata : dict (optional)
         Metadata to be associated with the specific mimetype output.
     """
-    _display_mimetype('image/svg+xml', objs, **kwargs)
+    pass
 
 
 def display_png(*objs, **kwargs):
@@ -175,7 +169,7 @@ def display_png(*objs, **kwargs):
     metadata : dict (optional)
         Metadata to be associated with the specific mimetype output.
     """
-    _display_mimetype('image/png', objs, **kwargs)
+    pass
 
 
 def display_jpeg(*objs, **kwargs):
@@ -192,7 +186,7 @@ def display_jpeg(*objs, **kwargs):
     metadata : dict (optional)
         Metadata to be associated with the specific mimetype output.
     """
-    _display_mimetype('image/jpeg', objs, **kwargs)
+    pass
 
 
 def display_webp(*objs, **kwargs):
@@ -209,7 +203,7 @@ def display_webp(*objs, **kwargs):
     metadata : dict (optional)
         Metadata to be associated with the specific mimetype output.
     """
-    _display_mimetype("image/webp", objs, **kwargs)
+    pass
 
 
 def display_latex(*objs, **kwargs):
@@ -226,7 +220,7 @@ def display_latex(*objs, **kwargs):
     metadata : dict (optional)
         Metadata to be associated with the specific mimetype output.
     """
-    _display_mimetype('text/latex', objs, **kwargs)
+    pass
 
 
 def display_json(*objs, **kwargs):
@@ -245,7 +239,7 @@ def display_json(*objs, **kwargs):
     metadata : dict (optional)
         Metadata to be associated with the specific mimetype output.
     """
-    _display_mimetype('application/json', objs, **kwargs)
+    pass
 
 
 def display_javascript(*objs, **kwargs):
@@ -262,7 +256,7 @@ def display_javascript(*objs, **kwargs):
     metadata : dict (optional)
         Metadata to be associated with the specific mimetype output.
     """
-    _display_mimetype('application/javascript', objs, **kwargs)
+    pass
 
 
 def display_pdf(*objs, **kwargs):
@@ -279,7 +273,7 @@ def display_pdf(*objs, **kwargs):
     metadata : dict (optional)
         Metadata to be associated with the specific mimetype output.
     """
-    _display_mimetype('application/pdf', objs, **kwargs)
+    pass
 
 
 #-----------------------------------------------------------------------------
@@ -357,10 +351,7 @@ class DisplayObject:
 
     def _data_and_metadata(self):
         """shortcut for returning metadata with shape information, if defined"""
-        if self.metadata:
-            return self.data, deepcopy(self.metadata)
-        else:
-            return self.data
+        pass
 
     def reload(self):
         """Reload the raw data from file or URL."""
@@ -425,7 +416,7 @@ class TextDisplayObject(DisplayObject):
 class Pretty(TextDisplayObject):
 
     def _repr_pretty_(self, pp, cycle):
-        return pp.text(self.data)
+        pass
 
 
 class HTML(TextDisplayObject):
@@ -448,7 +439,7 @@ class HTML(TextDisplayObject):
         super(HTML, self).__init__(data=data, url=url, filename=filename, metadata=metadata)
 
     def _repr_html_(self):
-        return self._data_and_metadata()
+        pass
 
     def __html__(self):
         """
@@ -462,23 +453,19 @@ class HTML(TextDisplayObject):
 class Markdown(TextDisplayObject):
 
     def _repr_markdown_(self):
-        return self._data_and_metadata()
+        pass
 
 
 class Math(TextDisplayObject):
 
     def _repr_latex_(self):
-        s = r"$\displaystyle %s$" % self.data.strip('$')
-        if self.metadata:
-            return s, deepcopy(self.metadata)
-        else:
-            return s
+        pass
 
 
 class Latex(TextDisplayObject):
 
     def _repr_latex_(self):
-        return self._data_and_metadata()
+        pass
 
 
 class SVG(DisplayObject):
@@ -495,31 +482,14 @@ class SVG(DisplayObject):
 
     @property
     def data(self):
-        return self._data
+        pass
 
     @data.setter
     def data(self, svg):
-        if svg is None:
-            self._data = None
-            return
-        # parse into dom object
-        from xml.dom import minidom
-        x = minidom.parseString(svg)
-        # get svg tag (should be 1)
-        found_svg = x.getElementsByTagName('svg')
-        if found_svg:
-            svg = found_svg[0].toxml()
-        else:
-            # fallback on the input, trust the user
-            # but this is probably an error.
-            pass
-        if isinstance(svg, bytes):
-            self._data = svg.decode(errors="replace")
-        else:
-            self._data = svg
+        pass
 
     def _repr_svg_(self):
-        return self._data_and_metadata()
+        pass
 
 class ProgressBar(DisplayObject):
     """Progressbar supports displaying a progressbar like element
@@ -548,8 +518,7 @@ class ProgressBar(DisplayObject):
         )
 
     def _repr_html_(self):
-        return "<progress style='width:{}' max='{}' value='{}'></progress>".format(
-            self.html_width, self.total, self.progress)
+        pass
 
     def display(self):
         display_functions.display(self, display_id=self._display_id)
@@ -559,12 +528,11 @@ class ProgressBar(DisplayObject):
 
     @property
     def progress(self):
-        return self._progress
+        pass
 
     @progress.setter
     def progress(self, value):
-        self._progress = value
-        self.update()
+        pass
 
     def __iter__(self):
         self.display()
@@ -624,24 +592,17 @@ class JSON(DisplayObject):
 
     @property
     def data(self):
-        return self._data
+        pass
 
     @data.setter
     def data(self, data):
-        if isinstance(data, (Path, PurePath)):
-            data = str(data)
-
-        if isinstance(data, str):
-            if self.filename is None and self.url is None:
-                warnings.warn("JSON expects JSONable dict or list, not JSON strings")
-            data = json.loads(data)
-        self._data = data
+        pass
 
     def _data_and_metadata(self):
-        return self.data, self.metadata
+        pass
 
     def _repr_json_(self):
-        return self._data_and_metadata()
+        pass
 
 
 _css_t = """var link = document.createElement("link");
@@ -723,14 +684,7 @@ class GeoJSON(JSON):
 
 
     def _ipython_display_(self):
-        bundle = {
-            'application/geo+json': self.data,
-            'text/plain': '<IPython.display.GeoJSON object>'
-        }
-        metadata = {
-            'application/geo+json': self.metadata
-        }
-        display_functions.display(bundle, metadata=metadata, raw=True)
+        pass
 
 class Javascript(TextDisplayObject):
 
@@ -781,14 +735,7 @@ class Javascript(TextDisplayObject):
         super(Javascript, self).__init__(data=data, url=url, filename=filename)
 
     def _repr_javascript_(self):
-        r = ''
-        for c in self.css:
-            r += _css_t % c
-        for l in self.lib:
-            r += _lib_t1 % l
-        r += self.data
-        r += _lib_t2*len(self.lib)
-        return r
+        pass
 
 
 # constants for identifying png/jpeg/gif/webp data
@@ -833,22 +780,7 @@ def _gifxy(data):
 
 def _webpxy(data):
     """read the (width, height) from a WEBP header"""
-    if data[12:16] == b"VP8 ":
-        width, height = struct.unpack("<HH", data[24:30])
-        width = width & 0x3FFF
-        height = height & 0x3FFF
-        return (width, height)
-    elif data[12:16] == b"VP8L":
-        size_info = struct.unpack("<I", data[21:25])[0]
-        width = 1 + ((size_info & 0x3F) << 8) | (size_info >> 24)
-        height = 1 + (
-            (((size_info >> 8) & 0xF) << 10)
-            | (((size_info >> 14) & 0x3FC) << 2)
-            | ((size_info >> 22) & 0x3)
-        )
-        return (width, height)
-    else:
-        raise ValueError("Not a valid WEBP header")
+    pass
 
 
 class Image(DisplayObject):
@@ -1062,68 +994,24 @@ class Image(DisplayObject):
                 self._retina_shape()
 
     def _repr_html_(self):
-        if not self.embed:
-            width = height = klass = alt = ""
-            if self.width:
-                width = ' width="%d"' % self.width
-            if self.height:
-                height = ' height="%d"' % self.height
-            if self.unconfined:
-                klass = ' class="unconfined"'
-            if self.alt:
-                alt = ' alt="%s"' % html.escape(self.alt)
-            return '<img src="{url}"{width}{height}{klass}{alt}/>'.format(
-                url=self.url,
-                width=width,
-                height=height,
-                klass=klass,
-                alt=alt,
-            )
+        pass
 
     def _repr_mimebundle_(self, include=None, exclude=None):
         """Return the image as a mimebundle
 
         Any new mimetype support should be implemented here.
         """
-        if self.embed:
-            mimetype = self._mimetype
-            data, metadata = self._data_and_metadata(always_both=True)
-            if metadata:
-                metadata = {mimetype: metadata}
-            return {mimetype: data}, metadata
-        else:
-            return {'text/html': self._repr_html_()}
+        pass
 
     def _data_and_metadata(self, always_both=False):
         """shortcut for returning metadata with shape information, if defined"""
-        try:
-            b64_data = b2a_base64(self.data, newline=False).decode("ascii")
-        except TypeError as e:
-            raise FileNotFoundError(
-                "No such file or directory: '%s'" % (self.data)) from e
-        md = {}
-        if self.metadata:
-            md.update(self.metadata)
-        if self.width:
-            md['width'] = self.width
-        if self.height:
-            md['height'] = self.height
-        if self.unconfined:
-            md['unconfined'] = self.unconfined
-        if self.alt:
-            md["alt"] = self.alt
-        if md or always_both:
-            return b64_data, md
-        else:
-            return b64_data
+        pass
 
     def _repr_png_(self):
-        if self.embed and self.format == self._FMT_PNG:
-            return self._data_and_metadata()
+        pass
 
     def _repr_jpeg_(self):
-        if self.embed and self.format == self._FMT_JPEG:
-            return self._data_and_metadata()
+        pass
 
     def _find_ext(self, s):
         base, ext = splitext(s)
@@ -1224,42 +1112,7 @@ class Video(DisplayObject):
         super(Video, self).__init__(data=data, url=url, filename=filename)
 
     def _repr_html_(self):
-        width = height = ''
-        if self.width:
-            width = ' width="%d"' % self.width
-        if self.height:
-            height = ' height="%d"' % self.height
-
-        # External URLs and potentially local files are not embedded into the
-        # notebook output.
-        if not self.embed:
-            url = self.url if self.url is not None else self.filename
-            output = """<video src="{0}" {1} {2} {3}>
-      Your browser does not support the <code>video</code> element.
-    </video>""".format(url, self.html_attributes, width, height)
-            return output
-
-        # Embedded videos are base64-encoded.
-        mimetype = self.mimetype
-        if self.filename is not None:
-            if not mimetype:
-                mimetype, _ = mimetypes.guess_type(self.filename)
-
-            with open(self.filename, 'rb') as f:
-                video = f.read()
-        else:
-            video = self.data
-        if isinstance(video, str):
-            # unicode input is already b64-encoded
-            b64_video = video
-        else:
-            b64_video = b2a_base64(video, newline=False).decode("ascii").rstrip()
-
-        output = """<video {0} {1} {2}>
- <source src="data:{3};base64,{4}" type="{3}">
- Your browser does not support the video tag.
- </video>""".format(self.html_attributes, width, height, mimetype, b64_video)
-        return output
+        pass
 
     def reload(self):
         # TODO

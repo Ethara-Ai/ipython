@@ -125,10 +125,4 @@ except ModuleNotFoundError:
 
 
 def pick_tip() -> str:
-    current_date = datetime.now()
-    month, day = current_date.month, current_date.day
-
-    if (month, day) in _tips["every_year"]:
-        return _tips["every_year"][(month, day)]
-
-    return choice(_tips["random"])
+    pass

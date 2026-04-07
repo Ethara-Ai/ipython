@@ -42,28 +42,14 @@ class StrDispatch:
 
     def dispatch(self, key):
         """ Get a seq of Commandchain objects that match key """
-        if key in self.strs:
-            yield self.strs[key]
-
-        for r, obj in self.regexs.items():
-            if re.match(r, key):
-                yield obj
-            else:
-                # print("nomatch",key)  # dbg
-                pass
+        pass
 
     def __repr__(self):
         return "<Strdispatch %s, %s>" % (self.strs, self.regexs)
 
     def s_matches(self, key):
-        if key not in self.strs:
-             return
-        for el in self.strs[key]:
-            yield el[1]
+        pass
 
     def flat_matches(self, key):
         """ Yield all 'value' targets, without priority """
-        for val in self.dispatch(key):
-            for el in val:
-                yield el[1] # only value, no priority
-        return
+        pass

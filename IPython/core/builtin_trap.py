@@ -71,10 +71,7 @@ class BuiltinTrap(Configurable):
 
     def remove_builtin(self, key, orig):
         """Remove an added builtin and re-set the original."""
-        if orig is BuiltinUndefined:
-            del builtin_mod.__dict__[key]
-        else:
-            builtin_mod.__dict__[key] = orig
+        pass
 
     def activate(self):
         """Store ipython references in the __builtin__ namespace."""
@@ -86,8 +83,4 @@ class BuiltinTrap(Configurable):
     def deactivate(self):
         """Remove any builtins which might have been added by add_builtins, or
         restore overwritten ones to their previous values."""
-        remove_builtin = self.remove_builtin
-        for key, val in self._orig_builtins.items():
-            remove_builtin(key, val)
-        self._orig_builtins.clear()
-        self._builtins_added = False
+        pass

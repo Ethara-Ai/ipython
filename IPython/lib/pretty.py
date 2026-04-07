@@ -536,7 +536,7 @@ class RawText:
         self.value = value
 
     def _repr_pretty_(self, p, cycle):
-        p.text(self.value)
+        pass
 
 
 class CallExpression:
@@ -551,32 +551,13 @@ class CallExpression:
 
     @classmethod
     def factory(cls, name):
-        def inner(*args, **kwargs):
-            return cls(name, *args, **kwargs)
-        return inner
+        pass
 
     def _repr_pretty_(self, p, cycle):
         # dunders are to avoid clashes with kwargs, as python's name managing
         # will kick in.
 
-        started = False
-        def new_item():
-            nonlocal started
-            if started:
-                p.text(",")
-                p.breakable()
-            started = True
-
-        prefix = self.name + "("
-        with p.group(len(prefix), prefix, ")"):
-            for arg in self.args:
-                new_item()
-                p.pretty(arg)
-            for arg_name, arg in self.kwargs.items():
-                new_item()
-                arg_prefix = arg_name + "="
-                with p.group(len(arg_prefix), arg_prefix):
-                    p.pretty(arg)
+        pass
 
 
 class RawStringLiteral:
@@ -585,14 +566,7 @@ class RawStringLiteral:
         self.value = value
 
     def _repr_pretty_(self, p, cycle):
-        base_repr = repr(self.value)
-        if base_repr[:1] in 'uU':
-            base_repr = base_repr[1:]
-            prefix = 'ur'
-        else:
-            prefix = 'r'
-        base_repr = prefix + base_repr.replace('\\\\', '\\')
-        p.text(base_repr)
+        pass
 
 
 def _default_pprint(obj, p, cycle):
@@ -639,19 +613,7 @@ def _seq_pprinter_factory(start, end):
     the default pprint for tuples and lists.
     """
     def inner(obj, p, cycle):
-        if cycle:
-            return p.text(start + '...' + end)
-        step = len(start)
-        p.begin_group(step, start)
-        for idx, x in p._enumerate(obj):
-            if idx:
-                p.text(',')
-                p.breakable()
-            p.pretty(x)
-        if len(obj) == 1 and isinstance(obj, tuple):
-            # Special case for 1-item tuples.
-            p.text(',')
-        p.end_group(step, end)
+        pass
     return inner
 
 
@@ -660,25 +622,7 @@ def _set_pprinter_factory(start, end):
     Factory that returns a pprint function useful for sets and frozensets.
     """
     def inner(obj, p, cycle):
-        if cycle:
-            return p.text(start + '...' + end)
-        if len(obj) == 0:
-            # Special case.
-            p.text(type(obj).__name__ + '()')
-        else:
-            step = len(start)
-            p.begin_group(step, start)
-            # Like dictionary keys, we will try to sort the items if there aren't too many
-            if not (p.max_seq_length and len(obj) >= p.max_seq_length):
-                items = _sorted_for_pprint(obj)
-            else:
-                items = obj
-            for idx, x in p._enumerate(items):
-                if idx:
-                    p.text(',')
-                    p.breakable()
-                p.pretty(x)
-            p.end_group(step, end)
+        pass
     return inner
 
 
@@ -688,34 +632,13 @@ def _dict_pprinter_factory(start, end):
     dicts and dict proxies.
     """
     def inner(obj, p, cycle):
-        if cycle:
-            return p.text('{...}')
-        step = len(start)
-        p.begin_group(step, start)
-        keys = obj.keys()
-        for idx, key in p._enumerate(keys):
-            if idx:
-                p.text(',')
-                p.breakable()
-            p.pretty(key)
-            p.text(': ')
-            p.pretty(obj[key])
-        p.end_group(step, end)
+        pass
     return inner
 
 
 def _super_pprint(obj, p, cycle):
     """The pprint for the super type."""
-    p.begin_group(8, '<super: ')
-    p.pretty(obj.__thisclass__)
-    p.text(',')
-    p.breakable()
-    if PYPY: # In PyPy, super() objects don't have __self__ attributes
-        dself = obj.__repr__.__self__
-        p.pretty(None if dself is obj else dself)
-    else:
-        p.pretty(obj.__self__)
-    p.end_group(8, '>')
+    pass
 
 
 
@@ -724,69 +647,22 @@ class _ReFlags:
         self.value = value
 
     def _repr_pretty_(self, p, cycle):
-        done_one = False
-        for flag in (
-            "IGNORECASE",
-            "LOCALE",
-            "MULTILINE",
-            "DOTALL",
-            "UNICODE",
-            "VERBOSE",
-            "DEBUG",
-        ):
-            if self.value & getattr(re, flag):
-                if done_one:
-                    p.text('|')
-                p.text('re.' + flag)
-                done_one = True
+        pass
 
 
 def _re_pattern_pprint(obj, p, cycle):
     """The pprint function for regular expression patterns."""
-    re_compile = CallExpression.factory('re.compile')
-    if obj.flags:
-        p.pretty(re_compile(RawStringLiteral(obj.pattern), _ReFlags(obj.flags)))
-    else:
-        p.pretty(re_compile(RawStringLiteral(obj.pattern)))
+    pass
 
 
 def _types_simplenamespace_pprint(obj, p, cycle):
     """The pprint function for types.SimpleNamespace."""
-    namespace = CallExpression.factory('namespace')
-    if cycle:
-        p.pretty(namespace(RawText("...")))
-    else:
-        p.pretty(namespace(**obj.__dict__))
+    pass
 
 
 def _type_pprint(obj, p, cycle):
     """The pprint for classes and types."""
-    # Heap allocated types might not have the module attribute,
-    # and others may set it to None.
-
-    # Checks for a __repr__ override in the metaclass. Can't compare the
-    # type(obj).__repr__ directly because in PyPy the representation function
-    # inherited from type isn't the same type.__repr__
-    if [m for m in _get_mro(type(obj)) if "__repr__" in vars(m)][:1] != [type]:
-        _repr_pprint(obj, p, cycle)
-        return
-
-    mod = _safe_getattr(obj, '__module__', None)
-    try:
-        name = obj.__qualname__
-        if not isinstance(name, str):
-            # This can happen if the type implements __qualname__ as a property
-            # or other descriptor in Python 2.
-            raise Exception("Try __name__")
-    except Exception:
-        name = obj.__name__
-        if not isinstance(name, str):
-            name = '<unknown type>'
-
-    if mod in (None, '__builtin__', 'builtins', 'exceptions'):
-        p.text(name)
-    else:
-        p.text(mod + '.' + name)
+    pass
 
 
 def _repr_pprint(obj, p, cycle):
@@ -803,24 +679,12 @@ def _repr_pprint(obj, p, cycle):
 
 def _function_pprint(obj, p, cycle):
     """Base pprint for all functions and builtin functions."""
-    name = _safe_getattr(obj, '__qualname__', obj.__name__)
-    mod = obj.__module__
-    if mod and mod not in ('__builtin__', 'builtins', 'exceptions'):
-        name = mod + '.' + name
-    try:
-       func_def = name + str(signature(obj))
-    except ValueError:
-       func_def = name
-    p.text('<function %s>' % func_def)
+    pass
 
 
 def _exception_pprint(obj, p, cycle):
     """Base pprint for all exceptions."""
-    name = getattr(obj.__class__, '__qualname__', obj.__class__.__name__)
-    if obj.__class__.__module__ not in ('exceptions', 'builtins'):
-        name = '%s.%s' % (obj.__class__.__module__, name)
-
-    p.pretty(CallExpression(name, *getattr(obj, 'args', ())))
+    pass
 
 
 #: the exception base
@@ -873,11 +737,7 @@ def for_type(typ, func):
     """
     Add a pretty printer for a given type.
     """
-    oldfunc = _type_pprinters.get(typ, None)
-    if func is not None:
-        # To support easy restoration of old pprinters, we need to ignore Nones.
-        _type_pprinters[typ] = func
-    return oldfunc
+    pass
 
 def for_type_by_name(type_module, type_name, func):
     """
@@ -898,46 +758,20 @@ _singleton_pprinters = dict.fromkeys(map(id, [None, True, False, Ellipsis,
 
 
 def _defaultdict_pprint(obj, p, cycle):
-    cls_ctor = CallExpression.factory(obj.__class__.__name__)
-    if cycle:
-        p.pretty(cls_ctor(RawText("...")))
-    else:
-        p.pretty(cls_ctor(obj.default_factory, dict(obj)))
+    pass
 
 def _ordereddict_pprint(obj, p, cycle):
-    cls_ctor = CallExpression.factory(obj.__class__.__name__)
-    if cycle:
-        p.pretty(cls_ctor(RawText("...")))
-    elif len(obj):
-        p.pretty(cls_ctor(list(obj.items())))
-    else:
-        p.pretty(cls_ctor())
+    pass
 
 def _deque_pprint(obj, p, cycle):
-    cls_ctor = CallExpression.factory(obj.__class__.__name__)
-    if cycle:
-        p.pretty(cls_ctor(RawText("...")))
-    elif obj.maxlen is not None:
-        p.pretty(cls_ctor(list(obj), maxlen=obj.maxlen))
-    else:
-        p.pretty(cls_ctor(list(obj)))
+    pass
 
 def _counter_pprint(obj, p, cycle):
-    cls_ctor = CallExpression.factory(obj.__class__.__name__)
-    if cycle:
-        p.pretty(cls_ctor(RawText("...")))
-    elif len(obj):
-        p.pretty(cls_ctor(dict(obj.most_common())))
-    else:
-        p.pretty(cls_ctor())
+    pass
 
 
 def _userlist_pprint(obj, p, cycle):
-    cls_ctor = CallExpression.factory(obj.__class__.__name__)
-    if cycle:
-        p.pretty(cls_ctor(RawText("...")))
-    else:
-        p.pretty(cls_ctor(obj.data))
+    pass
 
 
 for_type_by_name('collections', 'defaultdict', _defaultdict_pprint)
@@ -958,6 +792,6 @@ if __name__ == '__main__':
             self.list = ["blub", "blah", self]
 
         def get_foo(self):
-            print("foo")
+            pass
 
     pprint(Foo(), verbose=True)

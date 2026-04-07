@@ -58,28 +58,10 @@ class ExtensionManager(Configurable):
         "no load function" if the module doesn't have a load_ipython_extension
         function, or None if it succeeded.
         """
-        try:
-            return self._load_extension(module_str)
-        except ModuleNotFoundError:
-            if module_str in BUILTINS_EXTS:
-                BUILTINS_EXTS[module_str] = True
-                return self._load_extension("IPython.extensions." + module_str)
-            raise
+        pass
 
     def _load_extension(self, module_str: str):
-        if module_str in self.loaded:
-            return "already loaded"
-
-        assert self.shell is not None
-
-        with self.shell.builtin_trap:
-            if module_str not in sys.modules:
-                mod = import_module(module_str)
-            mod = sys.modules[module_str]
-            if self._call_load_ipython_extension(mod):
-                self.loaded.add(module_str)
-            else:
-                return "no load function"
+        pass
 
     def unload_extension(self, module_str: str):
         """Unload an IPython extension by its module name.
@@ -91,17 +73,7 @@ class ExtensionManager(Configurable):
         a function to unload itself, "not loaded" if the extension isn't loaded,
         otherwise None.
         """
-        if BUILTINS_EXTS.get(module_str, False) is True:
-            module_str = "IPython.extensions." + module_str
-        if module_str not in self.loaded:
-            return "not loaded"
-
-        if module_str in sys.modules:
-            mod = sys.modules[module_str]
-            if self._call_unload_ipython_extension(mod):
-                self.loaded.discard(module_str)
-            else:
-                return "no unload function"
+        pass
 
     def reload_extension(self, module_str: str):
         """Reload an IPython extension by calling reload.
@@ -111,25 +83,10 @@ class ExtensionManager(Configurable):
         :func:`reload` is called and then the :func:`load_ipython_extension`
         function of the module, if it exists is called.
         """
-
-        if BUILTINS_EXTS.get(module_str, False) is True:
-            module_str = "IPython.extensions." + module_str
-
-        if (module_str in self.loaded) and (module_str in sys.modules):
-            self.unload_extension(module_str)
-            mod = sys.modules[module_str]
-            reload(mod)
-            if self._call_load_ipython_extension(mod):
-                self.loaded.add(module_str)
-        else:
-            self.load_extension(module_str)
+        pass
 
     def _call_load_ipython_extension(self, mod):
-        if hasattr(mod, 'load_ipython_extension'):
-            mod.load_ipython_extension(self.shell)
-            return True
+        pass
 
     def _call_unload_ipython_extension(self, mod):
-        if hasattr(mod, 'unload_ipython_extension'):
-            mod.unload_ipython_extension(self.shell)
-            return True
+        pass

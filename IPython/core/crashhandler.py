@@ -207,38 +207,12 @@ class CrashHandler:
 
     def make_report(self, traceback: str) -> str:
         """Return a string containing a crash report."""
-
-        sec_sep = self.section_sep
-
-        report = ['*'*75+'\n\n'+'IPython post-mortem report\n\n']
-        rpt_add = report.append
-        rpt_add(sys_info())
-
-        try:
-            config = pformat(self.app.config)
-            rpt_add(sec_sep)
-            rpt_add("Application name: %s\n\n" % self.app.name)
-            rpt_add("Current user configuration structure:\n\n")
-            rpt_add(config)
-        except:
-            pass
-        rpt_add(sec_sep+'Crash traceback:\n\n' + traceback)
-
-        return ''.join(report)
+        pass
 
 
 def crash_handler_lite(
     etype: type[BaseException], evalue: BaseException, tb: types.TracebackType
 ) -> None:
     """a light excepthook, adding a small message to the usual traceback"""
-    traceback.print_exception(etype, evalue, tb)
-    
-    from IPython.core.interactiveshell import InteractiveShell
-    if InteractiveShell.initialized():
-        # we are in a Shell environment, give %magic example
-        config = "%config "
-    else:
-        # we are not in a shell, show generic config
-        config = "c."
-    print(_lite_message_template.format(email=author_email, config=config, version=version), file=sys.stderr)
+    pass
 

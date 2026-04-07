@@ -91,17 +91,7 @@ class PylabMagics(Magics):
            Available matplotlib backends: ['osx', 'qt4', 'qt5', 'gtk3', 'gtk4', 'notebook', 'wx', 'qt', 'nbagg',
            'gtk', 'tk', 'inline']
         """
-        args = magic_arguments.parse_argstring(self.matplotlib, line)
-        if args.list:
-            from IPython.core.pylabtools import _list_matplotlib_backends_and_gui_loops
-
-            print(
-                "Available matplotlib backends: %s"
-                % _list_matplotlib_backends_and_gui_loops()
-            )
-        else:
-            gui, backend = self.shell.enable_matplotlib(args.gui)
-            self._show_matplotlib_backend(args.gui, backend)
+        pass
 
     @skip_doctest
     @line_magic
@@ -140,34 +130,8 @@ class PylabMagics(Magics):
         See the %matplotlib magic for more details about activating matplotlib
         without affecting the interactive namespace.
         """
-        args = magic_arguments.parse_argstring(self.pylab, line)
-        if args.no_import_all is None:
-            # get default from Application
-            if Application.initialized():
-                app = Application.instance()
-                try:
-                    import_all = app.pylab_import_all
-                except AttributeError:
-                    import_all = True
-            else:
-                # nothing specified, no app - default True
-                import_all = True
-        else:
-            # invert no-import flag
-            import_all = not args.no_import_all
-
-        gui, backend, clobbered = self.shell.enable_pylab(args.gui, import_all=import_all)
-        self._show_matplotlib_backend(args.gui, backend)
-        print(
-            "%pylab is deprecated, use %matplotlib inline and import the required libraries."
-        )
-        print("Populating the interactive namespace from numpy and matplotlib")
-        if clobbered:
-            warn("pylab import has clobbered these variables: %s"  % clobbered +
-            "\n`%matplotlib` prevents importing * from pylab and numpy"
-            )
+        pass
 
     def _show_matplotlib_backend(self, gui, backend):
         """show matplotlib message backend message"""
-        if not gui or gui == 'auto':
-            print("Using matplotlib backend: %s" % backend)
+        pass

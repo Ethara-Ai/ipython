@@ -200,7 +200,7 @@ def decorate_fn_with_doc(new_fn, old_fn, additional_text=""):
     by Duncan Booth."""
 
     def wrapper(*args, **kw):
-        return new_fn(*args, **kw)
+        pass
 
     if old_fn.__doc__:
         wrapper.__doc__ = strip_indentation(old_fn.__doc__) + additional_text
@@ -318,16 +318,12 @@ class Pdb(OldPdb):
 
     @property
     def context(self) -> int:
-        return self._context
+        pass
 
     @context.setter
     def context(self, value: int | str) -> None:
         # ipdb issue see https://github.com/ipython/ipython/issues/14811
-        if not isinstance(value, int):
-            value = int(value)
-        assert isinstance(value, int)
-        assert value >= 0
-        self._context = value
+        pass
 
     def set_theme_name(self, name):
         assert name.lower() == name
@@ -337,66 +333,28 @@ class Pdb(OldPdb):
 
     @property
     def theme(self):
-        return PyColorize.theme_table[self._theme_name]
+        pass
 
     #
     def set_colors(self, scheme):
         """Shorthand access to the color table scheme selector method."""
-        warnings.warn(
-            "set_colors is deprecated since IPython 9.0, use set_theme_name instead",
-            DeprecationWarning,
-            stacklevel=2,
-        )
-        assert scheme == scheme.lower()
-        self._theme_name = scheme.lower()
-        self.parser.theme_name = scheme.lower()
+        pass
 
     def set_trace(self, frame=None):
-        if frame is None:
-            frame = sys._getframe().f_back
-        self.initial_frame = frame
-        return super().set_trace(frame)
+        pass
 
     def get_stack(self, *args, **kwargs):
-        stack, pos = super().get_stack(*args, **kwargs)
-        if len(stack) >= 0 and self._is_internal_frame(stack[0][0]):
-            stack.pop(0)
-            pos -= 1
-        return stack, pos
+        pass
 
     def _is_internal_frame(self, frame):
         """Determine if this frame should be skipped as internal"""
-        filename = frame.f_code.co_filename
-
-        # Skip bdb.py runcall and internal operations
-        if filename.endswith("bdb.py"):
-            func_name = frame.f_code.co_name
-            # Skip internal bdb operations but allow breakpoint hits
-            if func_name in ("runcall", "run", "runeval"):
-                return True
-
-        return False
+        pass
 
     def _hidden_predicate(self, frame):
         """
         Given a frame return whether it it should be hidden or not by IPython.
         """
-
-        if self._predicates["readonly"]:
-            fname = frame.f_code.co_filename
-            # we need to check for file existence and interactively define
-            # function would otherwise appear as RO.
-            if os.path.isfile(fname) and not os.access(fname, os.W_OK):
-                return True
-
-        if self._predicates["tbhide"]:
-            if frame in (self.curframe, getattr(self, "initial_frame", None)):
-                return False
-            frame_locals = self._get_frame_locals(frame)
-            if "__tracebackhide__" not in frame_locals:
-                return False
-            return frame_locals["__tracebackhide__"]
-        return False
+        pass
 
     def hidden_frames(self, stack):
         """
@@ -404,15 +362,7 @@ class Pdb(OldPdb):
 
         This is used in up/down and where to skip frames.
         """
-        # The f_locals dictionary is updated from the actual frame
-        # locals whenever the .f_locals accessor is called, so we
-        # avoid calling it here to preserve self.curframe_locals.
-        # Furthermore, there is no good reason to hide the current frame.
-        ip_hide = [self._hidden_predicate(s[0]) for s in stack]
-        ip_start = [i for i, s in enumerate(ip_hide) if s == "__ipython_bottom__"]
-        if ip_start and self._predicates["ipython_internal"]:
-            ip_hide = [h if i > ip_start[0] else True for (i, h) in enumerate(ip_hide)]
-        return ip_hide
+        pass
 
     if CHAIN_EXCEPTIONS:
 
@@ -477,43 +427,7 @@ class Pdb(OldPdb):
             with an arrow.
             If given an integer as argument, switch to the exception at that index.
             """
-            if not self._chained_exceptions:
-                self.message(
-                    "Did not find chained exceptions. To move between"
-                    " exceptions, pdb/post_mortem must be given an exception"
-                    " object rather than a traceback."
-                )
-                return
-            if not arg:
-                for ix, exc in enumerate(self._chained_exceptions):
-                    prompt = ">" if ix == self._chained_exception_index else " "
-                    rep = repr(exc)
-                    if len(rep) > 80:
-                        rep = rep[:77] + "..."
-                    indicator = (
-                        "  -"
-                        if self._chained_exceptions[ix].__traceback__ is None
-                        else f"{ix:>3}"
-                    )
-                    self.message(f"{prompt} {indicator} {rep}")
-            else:
-                try:
-                    number = int(arg)
-                except ValueError:
-                    self.error("Argument must be an integer")
-                    return
-                if 0 <= number < len(self._chained_exceptions):
-                    if self._chained_exceptions[number].__traceback__ is None:
-                        self.error(
-                            "This exception does not have a traceback, cannot jump to it"
-                        )
-                        return
-
-                    self._chained_exception_index = number
-                    self.setup(None, self._chained_exceptions[number].__traceback__)
-                    self.print_stack_entry(self.stack[self.curindex])
-                else:
-                    self.error("No exception with that number")
+            pass
 
     def interaction(self, frame, tb_or_exc):
         try:
@@ -532,57 +446,15 @@ class Pdb(OldPdb):
 
     def precmd(self, line):
         """Perform useful escapes on the command before it is executed."""
-
-        if line.endswith("??"):
-            line = "pinfo2 " + line[:-2]
-        elif line.endswith("?"):
-            line = "pinfo " + line[:-1]
-
-        line = super().precmd(line)
-
-        return line
+        pass
 
     def new_do_quit(self, arg):
-        return OldPdb.do_quit(self, arg)
+        pass
 
     do_q = do_quit = decorate_fn_with_doc(new_do_quit, OldPdb.do_quit)
 
     def print_stack_trace(self, context: int | None = None):
-        if context is None:
-            context = self.context
-        try:
-            skipped = 0
-            to_print = ""
-            for hidden, frame_lineno in zip(self.hidden_frames(self.stack), self.stack):
-                if hidden and self.skip_hidden:
-                    skipped += 1
-                    continue
-                if skipped:
-                    to_print += self.theme.format(
-                        [
-                            (
-                                Token.ExcName,
-                                f"    [... skipping {skipped} hidden frame(s)]",
-                            ),
-                            (Token, "\n"),
-                        ]
-                    )
-
-                    skipped = 0
-                to_print += self.format_stack_entry(frame_lineno)
-            if skipped:
-                to_print += self.theme.format(
-                    [
-                        (
-                            Token.ExcName,
-                            f"    [... skipping {skipped} hidden frame(s)]",
-                        ),
-                        (Token, "\n"),
-                    ]
-                )
-            print(to_print, file=self.stdout)
-        except KeyboardInterrupt:
-            pass
+        pass
 
     def print_stack_entry(
         self, frame_lineno: tuple[FrameType, int], prompt_prefix: str = "\n-> "
@@ -590,11 +462,7 @@ class Pdb(OldPdb):
         """
         Overwrite print_stack_entry from superclass (PDB)
         """
-        print(self.format_stack_entry(frame_lineno, ""), file=self.stdout)
-
-        frame, lineno = frame_lineno
-        filename = frame.f_code.co_filename
-        self.shell.hooks.synchronize_with_editor(filename, lineno, 0)
+        pass
 
     def _get_frame_locals(self, frame):
         """ "
@@ -626,182 +494,17 @@ class Pdb(OldPdb):
         """
         overwrite from super class so must -> str
         """
-        context = self.context
-        try:
-            context = int(context)
-            if context <= 0:
-                print("Context must be a positive integer", file=self.stdout)
-        except (TypeError, ValueError):
-            print("Context must be a positive integer", file=self.stdout)
-
-        import reprlib
-
-        ret_tok = []
-
-        frame, lineno = frame_lineno
-
-        return_value = ""
-        loc_frame = self._get_frame_locals(frame)
-        if "__return__" in loc_frame:
-            rv = loc_frame["__return__"]
-            # return_value += '->'
-            return_value += reprlib.repr(rv) + "\n"
-            ret_tok.extend([(Token, return_value)])
-
-        # s = filename + '(' + `lineno` + ')'
-        filename = self.canonic(frame.f_code.co_filename)
-        link_tok = (Token.FilenameEm, filename)
-
-        if frame.f_code.co_name:
-            func = frame.f_code.co_name
-        else:
-            func = "<lambda>"
-
-        call_toks = []
-        if func != "?":
-            if "__args__" in loc_frame:
-                args = reprlib.repr(loc_frame["__args__"])
-            else:
-                args = "()"
-            call_toks = [(Token.VName, func), (Token.ValEm, args)]
-
-        # The level info should be generated in the same format pdb uses, to
-        # avoid breaking the pdbtrack functionality of python-mode in *emacs.
-        if frame is self.curframe:
-            ret_tok.append((Token.CurrentFrame, self.theme.make_arrow(2)))
-        else:
-            ret_tok.append((Token, "  "))
-
-        ret_tok.extend(
-            [
-                link_tok,
-                (Token, "("),
-                (Token.Lineno, str(lineno)),
-                (Token, ")"),
-                *call_toks,
-                (Token, "\n"),
-            ]
-        )
-
-        start = lineno - 1 - context // 2
-        lines = linecache.getlines(filename)
-        start = min(start, len(lines) - context)
-        start = max(start, 0)
-        lines = lines[start : start + context]
-
-        for i, line in enumerate(lines):
-            show_arrow = start + 1 + i == lineno
-
-            bp, num, colored_line = self.__line_content(
-                filename,
-                start + 1 + i,
-                line,
-                arrow=show_arrow,
-            )
-            if frame is self.curframe or show_arrow:
-                rlt = [
-                    bp,
-                    (Token.LinenoEm, num),
-                    (Token, " "),
-                    # TODO: investigate Toke.Line here, likely LineEm,
-                    # Token is problematic here as line is already colored, a
-                    # and this changes the full style of the colored line.
-                    # ideally, __line_content returns the token and we modify the style.
-                    (Token, colored_line),
-                ]
-            else:
-                rlt = [
-                    bp,
-                    (Token.Lineno, num),
-                    (Token, " "),
-                    # TODO: investigate Toke.Line here, likely Line
-                    # Token is problematic here as line is already colored, a
-                    # and this changes the full style of the colored line.
-                    # ideally, __line_content returns the token and we modify the style.
-                    (Token.Line, colored_line),
-                ]
-            ret_tok.extend(rlt)
-
-        return self.theme.format(ret_tok)
+        pass
 
     def __line_content(
         self, filename: str, lineno: int, line: str, arrow: bool = False
     ):
-        bp_mark = ""
-        BreakpointToken = Token.Breakpoint
-
-        new_line, err = self.parser.format2(line, "str")
-        if not err:
-            assert new_line is not None
-            line = new_line
-
-        bp = None
-        if lineno in self.get_file_breaks(filename):
-            bps = self.get_breaks(filename, lineno)
-            bp = bps[-1]
-
-        if bp:
-            bp_mark = str(bp.number)
-            BreakpointToken = Token.Breakpoint.Enabled
-            if not bp.enabled:
-                BreakpointToken = Token.Breakpoint.Disabled
-        numbers_width = 7
-        if arrow:
-            # This is the line with the error
-            pad = numbers_width - len(str(lineno)) - len(bp_mark)
-            num = "%s%s" % (self.theme.make_arrow(pad), str(lineno))
-        else:
-            num = "%*s" % (numbers_width - len(bp_mark), str(lineno))
-        bp_str = (BreakpointToken, bp_mark)
-        return (bp_str, num, line)
+        pass
 
     def print_list_lines(self, filename: str, first: int, last: int) -> None:
         """The printing (as opposed to the parsing part of a 'list'
         command."""
-        toks: TokenStream = []
-        try:
-            if filename == "<string>" and hasattr(self, "_exec_filename"):
-                filename = self._exec_filename
-
-            for lineno in range(first, last + 1):
-                line = linecache.getline(filename, lineno)
-                if not line:
-                    break
-
-                assert self.curframe is not None
-
-                if lineno == self.curframe.f_lineno:
-                    bp, num, colored_line = self.__line_content(
-                        filename, lineno, line, arrow=True
-                    )
-                    toks.extend(
-                        [
-                            bp,
-                            (Token.LinenoEm, num),
-                            (Token, " "),
-                            # TODO: investigate Token.Line here
-                            (Token, colored_line),
-                        ]
-                    )
-                else:
-                    bp, num, colored_line = self.__line_content(
-                        filename, lineno, line, arrow=False
-                    )
-                    toks.extend(
-                        [
-                            bp,
-                            (Token.Lineno, num),
-                            (Token, " "),
-                            (Token, colored_line),
-                        ]
-                    )
-
-                self.lineno = lineno
-
-            print(self.theme.format(toks), file=self.stdout)
-
-        except KeyboardInterrupt:
-            pass
+        pass
 
     def do_skip_predicates(self, args):
         """
@@ -820,84 +523,18 @@ class Pdb(OldPdb):
         Pdb instance you can also change the ``default_predicates`` class
         attribute.
         """
-        if not args.strip():
-            print("current predicates:")
-            for p, v in self._predicates.items():
-                print("   ", p, ":", v)
-            return
-        type_value = args.strip().split(" ")
-        if len(type_value) != 2:
-            print(
-                f"Usage: skip_predicates <type> <value>, with <type> one of {set(self._predicates.keys())}"
-            )
-            return
-
-        type_, value = type_value
-        if type_ not in self._predicates:
-            print(f"{type_!r} not in {set(self._predicates.keys())}")
-            return
-        if value.lower() not in ("true", "yes", "1", "no", "false", "0"):
-            print(
-                f"{value!r} is invalid - use one of ('true', 'yes', '1', 'no', 'false', '0')"
-            )
-            return
-
-        self._predicates[type_] = value.lower() in ("true", "yes", "1")
-        if not any(self._predicates.values()):
-            print(
-                "Warning, all predicates set to False, skip_hidden may not have any effects."
-            )
+        pass
 
     def do_skip_hidden(self, arg):
         """
         Change whether or not we should skip frames with the
         __tracebackhide__ attribute.
         """
-        if not arg.strip():
-            print(
-                f"skip_hidden = {self.skip_hidden}, use 'yes','no', 'true', or 'false' to change."
-            )
-        elif arg.strip().lower() in ("true", "yes"):
-            self.skip_hidden = True
-        elif arg.strip().lower() in ("false", "no"):
-            self.skip_hidden = False
-        if not any(self._predicates.values()):
-            print(
-                "Warning, all predicates set to False, skip_hidden may not have any effects."
-            )
+        pass
 
     def do_list(self, arg):
         """Print lines of code from the current stack frame"""
-        self.lastcmd = "list"
-        last = None
-        if arg and arg != ".":
-            try:
-                x = eval(arg, {}, {})
-                if type(x) == type(()):
-                    first, last = x  # type: ignore[misc]
-                    first = int(first)  # type: ignore[call-overload]
-                    last = int(last)  # type: ignore[call-overload]
-                    if last < first:
-                        # Assume it's a count
-                        last = first + last
-                else:
-                    first = max(1, int(x) - 5)
-            except:
-                print("*** Error in argument:", repr(arg), file=self.stdout)
-                return
-        elif self.lineno is None or arg == ".":
-            assert self.curframe is not None
-            first = max(1, self.curframe.f_lineno - 5)
-        else:
-            first = self.lineno + 1
-        if last is None:
-            last = first + 10
-        assert self.curframe is not None
-        self.print_list_lines(self.curframe.f_code.co_filename, first, last)
-
-        lineno = first
-        filename = self.curframe.f_code.co_filename
-        self.shell.hooks.synchronize_with_editor(filename, lineno, 0)
+        pass
 
     do_l = do_list
 
@@ -915,15 +552,7 @@ class Pdb(OldPdb):
 
         Shows more lines than 'list' does.
         """
-        self.lastcmd = "longlist"
-        try:
-            lines, lineno = self.getsourcelines(self.curframe)
-        except OSError as err:
-            self.error(str(err))
-            return
-        last = lineno + len(lines)
-        assert self.curframe is not None
-        self.print_list_lines(self.curframe.f_code.co_filename, lineno, last)
+        pass
 
     do_ll = do_longlist
 
@@ -933,86 +562,42 @@ class Pdb(OldPdb):
         argument (which is an arbitrary expression or statement to be
         executed in the current environment).
         """
-        trace_function = sys.gettrace()
-        sys.settrace(None)
-        assert self.curframe is not None
-        globals = self.curframe.f_globals
-        locals = self.curframe_locals
-        p = self.__class__(
-            completekey=self.completekey, stdin=self.stdin, stdout=self.stdout
-        )
-        p.use_rawinput = self.use_rawinput
-        p.prompt = "(%s) " % self.prompt.strip()
-        self.message("ENTERING RECURSIVE DEBUGGER")
-        sys.call_tracing(p.run, (arg, globals, locals))
-        self.message("LEAVING RECURSIVE DEBUGGER")
-        sys.settrace(trace_function)
-        self.lastcmd = p.lastcmd
+        pass
 
     def do_pdef(self, arg):
         """Print the call signature for any callable object.
 
         The debugger interface to %pdef"""
-        assert self.curframe is not None
-        namespaces = [
-            ("Locals", self.curframe_locals),
-            ("Globals", self.curframe.f_globals),
-        ]
-        self.shell.find_line_magic("pdef")(arg, namespaces=namespaces)
+        pass
 
     def do_pdoc(self, arg):
         """Print the docstring for an object.
 
         The debugger interface to %pdoc."""
-        assert self.curframe is not None
-        namespaces = [
-            ("Locals", self.curframe_locals),
-            ("Globals", self.curframe.f_globals),
-        ]
-        self.shell.find_line_magic("pdoc")(arg, namespaces=namespaces)
+        pass
 
     def do_pfile(self, arg):
         """Print (or run through pager) the file where an object is defined.
 
         The debugger interface to %pfile.
         """
-        assert self.curframe is not None
-        namespaces = [
-            ("Locals", self.curframe_locals),
-            ("Globals", self.curframe.f_globals),
-        ]
-        self.shell.find_line_magic("pfile")(arg, namespaces=namespaces)
+        pass
 
     def do_pinfo(self, arg):
         """Provide detailed information about an object.
 
         The debugger interface to %pinfo, i.e., obj?."""
-        assert self.curframe is not None
-        namespaces = [
-            ("Locals", self.curframe_locals),
-            ("Globals", self.curframe.f_globals),
-        ]
-        self.shell.find_line_magic("pinfo")(arg, namespaces=namespaces)
+        pass
 
     def do_pinfo2(self, arg):
         """Provide extra detailed information about an object.
 
         The debugger interface to %pinfo2, i.e., obj??."""
-        assert self.curframe is not None
-        namespaces = [
-            ("Locals", self.curframe_locals),
-            ("Globals", self.curframe.f_globals),
-        ]
-        self.shell.find_line_magic("pinfo2")(arg, namespaces=namespaces)
+        pass
 
     def do_psource(self, arg):
         """Print (or run through pager) the source code for an object."""
-        assert self.curframe is not None
-        namespaces = [
-            ("Locals", self.curframe_locals),
-            ("Globals", self.curframe.f_globals),
-        ]
-        self.shell.find_line_magic("psource")(arg, namespaces=namespaces)
+        pass
 
     def do_where(self, arg: str):
         """w(here)
@@ -1022,15 +607,7 @@ class Pdb(OldPdb):
 
         Take a number as argument as an (optional) number of context line to
         print"""
-        if arg:
-            try:
-                context = int(arg)
-            except ValueError as err:
-                self.error(str(err))
-                return
-            self.print_stack_trace(context)
-        else:
-            self.print_stack_trace()
+        pass
 
     do_w = do_where
 
@@ -1042,27 +619,14 @@ class Pdb(OldPdb):
         stop at any point inside the function
 
         """
-
-        sup = super().break_anywhere(frame)
-        if sup:
-            return sup
-        if self._predicates["debuggerskip"]:
-            if DEBUGGERSKIP in frame.f_code.co_varnames:
-                return True
-            if frame.f_back and self._get_frame_locals(frame.f_back).get(DEBUGGERSKIP):
-                return True
-        return False
+        pass
 
     def _is_in_decorator_internal_and_should_skip(self, frame):
         """
         Utility to tell us whether we are in a decorator internal and should stop.
 
         """
-        # if we are disabled don't skip
-        if not self._predicates["debuggerskip"]:
-            return False
-
-        return self._cachable_skip(frame)
+        pass
 
     @lru_cache(1024)
     def _cached_one_parent_frame_debuggerskip(self, frame):
@@ -1074,60 +638,15 @@ class Pdb(OldPdb):
 
         This is likely to introduce fake positive though.
         """
-        while getattr(frame, "f_back", None):
-            frame = frame.f_back
-            if self._get_frame_locals(frame).get(DEBUGGERSKIP):
-                return True
-        return None
+        pass
 
     @lru_cache(1024)
     def _cachable_skip(self, frame):
         # if frame is tagged, skip by default.
-        if DEBUGGERSKIP in frame.f_code.co_varnames:
-            return True
-
-        # if one of the parent frame value set to True skip as well.
-        if self._cached_one_parent_frame_debuggerskip(frame):
-            return True
-
-        return False
+        pass
 
     def stop_here(self, frame):
-        if self._is_in_decorator_internal_and_should_skip(frame) is True:
-            return False
-
-        hidden = False
-        if self.skip_hidden:
-            hidden = self._hidden_predicate(frame)
-        if hidden:
-            if self.report_skipped:
-                print(
-                    self.theme.format(
-                        [
-                            (
-                                Token.ExcName,
-                                "    [... skipped 1 hidden frame(s)]",
-                            ),
-                            (Token, "\n"),
-                        ]
-                    )
-                )
-        if self.skip and self.is_skipped_module(frame.f_globals.get("__name__", "")):
-            print(
-                self.theme.format(
-                    [
-                        (
-                            Token.ExcName,
-                            "    [... skipped 1 ignored module(s)]",
-                        ),
-                        (Token, "\n"),
-                    ]
-                )
-            )
-
-            return False
-
-        return super().stop_here(frame)
+        pass
 
     def do_up(self, arg):
         """u(p) [count]
@@ -1136,64 +655,7 @@ class Pdb(OldPdb):
 
         Will skip hidden frames and ignored modules.
         """
-        # modified version of upstream that skips
-        # frames with __tracebackhide__ and ignored modules
-        if self.curindex == 0:
-            self.error("Oldest frame")
-            return
-        try:
-            count = int(arg or 1)
-        except ValueError:
-            self.error("Invalid frame count (%s)" % arg)
-            return
-
-        hidden_skipped = 0
-        module_skipped = 0
-
-        if count < 0:
-            _newframe = 0
-        else:
-            counter = 0
-            hidden_frames = self.hidden_frames(self.stack)
-
-            for i in range(self.curindex - 1, -1, -1):
-                should_skip_hidden = hidden_frames[i] and self.skip_hidden
-                should_skip_module = self.skip and self.is_skipped_module(
-                    self.stack[i][0].f_globals.get("__name__", "")
-                )
-
-                if should_skip_hidden or should_skip_module:
-                    if should_skip_hidden:
-                        hidden_skipped += 1
-                    if should_skip_module:
-                        module_skipped += 1
-                    continue
-                counter += 1
-                if counter >= count:
-                    break
-            else:
-                # if no break occurred.
-                self.error(
-                    "all frames above skipped (hidden frames and ignored modules). Use `skip_hidden False` for hidden frames or unignore_module for ignored modules."
-                )
-                return
-
-            _newframe = i
-        self._select_frame(_newframe)
-
-        total_skipped = hidden_skipped + module_skipped
-        if total_skipped:
-            print(
-                self.theme.format(
-                    [
-                        (
-                            Token.ExcName,
-                            f"    [... skipped {total_skipped} frame(s): {hidden_skipped} hidden frames + {module_skipped} ignored modules]",
-                        ),
-                        (Token, "\n"),
-                    ]
-                )
-            )
+        pass
 
     def do_down(self, arg):
         """d(own) [count]
@@ -1202,69 +664,14 @@ class Pdb(OldPdb):
 
         Will skip hidden frames and ignored modules.
         """
-        if self.curindex + 1 == len(self.stack):
-            self.error("Newest frame")
-            return
-        try:
-            count = int(arg or 1)
-        except ValueError:
-            self.error("Invalid frame count (%s)" % arg)
-            return
-        if count < 0:
-            _newframe = len(self.stack) - 1
-        else:
-            counter = 0
-            hidden_skipped = 0
-            module_skipped = 0
-            hidden_frames = self.hidden_frames(self.stack)
-
-            for i in range(self.curindex + 1, len(self.stack)):
-                should_skip_hidden = hidden_frames[i] and self.skip_hidden
-                should_skip_module = self.skip and self.is_skipped_module(
-                    self.stack[i][0].f_globals.get("__name__", "")
-                )
-
-                if should_skip_hidden or should_skip_module:
-                    if should_skip_hidden:
-                        hidden_skipped += 1
-                    if should_skip_module:
-                        module_skipped += 1
-                    continue
-                counter += 1
-                if counter >= count:
-                    break
-            else:
-                self.error(
-                    "all frames below skipped (hidden frames and ignored modules). Use `skip_hidden False` for hidden frames or unignore_module for ignored modules."
-                )
-                return
-
-            total_skipped = hidden_skipped + module_skipped
-            if total_skipped:
-                print(
-                    self.theme.format(
-                        [
-                            (
-                                Token.ExcName,
-                                f"    [... skipped {total_skipped} frame(s): {hidden_skipped} hidden frames + {module_skipped} ignored modules]",
-                            ),
-                            (Token, "\n"),
-                        ]
-                    )
-                )
-            _newframe = i
-
-        self._select_frame(_newframe)
+        pass
 
     do_d = do_down
     do_u = do_up
 
     def _show_ignored_modules(self):
         """Display currently ignored modules."""
-        if self.skip:
-            print(f"Currently ignored modules: {sorted(self.skip)}")
-        else:
-            print("No modules are currently ignored.")
+        pass
 
     def do_ignore_module(self, arg):
         """ignore_module <module_name>
@@ -1281,17 +688,7 @@ class Pdb(OldPdb):
             ignore_module \\*.tests      # Skip all test modules
             ignore_module               # List currently ignored modules
         """
-
-        if self.skip is None:
-            self.skip = set()
-
-        module_name = arg.strip()
-
-        if not module_name:
-            self._show_ignored_modules()
-            return
-
-        self.skip.add(module_name)
+        pass
 
     def do_unignore_module(self, arg):
         """unignore_module <module_name>
@@ -1304,36 +701,14 @@ class Pdb(OldPdb):
             unignore_module asyncio.\\*  # Remove asyncio.* pattern
             unignore_module             # List currently ignored modules
         """
-
-        if self.skip is None:
-            self.skip = set()
-
-        module_name = arg.strip()
-
-        if not module_name:
-            self._show_ignored_modules()
-            return
-
-        try:
-            self.skip.remove(module_name)
-        except KeyError:
-            print(f"Module {module_name} is not currently ignored")
-            self._show_ignored_modules()
+        pass
 
     def do_context(self, context: str):
         """context number_of_lines
         Set the number of lines of source code to show when displaying
         stacktrace information.
         """
-        try:
-            new_context = int(context)
-            if new_context <= 0:
-                raise ValueError()
-            self.context = new_context
-        except ValueError:
-            self.error(
-                f"The 'context' command requires a positive integer argument (current value {self.context})."
-            )
+        pass
 
 
 class InterruptiblePdb(Pdb):
@@ -1341,27 +716,10 @@ class InterruptiblePdb(Pdb):
 
     def cmdloop(self, intro=None):
         """Wrap cmdloop() such that KeyboardInterrupt stops the debugger."""
-        try:
-            return OldPdb.cmdloop(self, intro=intro)
-        except KeyboardInterrupt:
-            self.stop_here = lambda frame: False  # type: ignore[method-assign]
-            self.do_quit("")
-            sys.settrace(None)
-            self.quitting = False
-            raise
+        pass
 
     def _cmdloop(self):
-        while True:
-            try:
-                # keyboard interrupts allow for an easy way to cancel
-                # the current command, so allow them during interactive input
-                self.allow_kbdint = True
-                self.cmdloop()
-                self.allow_kbdint = False
-                break
-            except KeyboardInterrupt:
-                self.message("--KeyboardInterrupt--")
-                raise
+        pass
 
 
 def set_trace(frame=None, header=None):
@@ -1370,7 +728,4 @@ def set_trace(frame=None, header=None):
 
     If frame is not specified, debugging starts from caller's frame.
     """
-    pdb = Pdb()
-    if header is not None:
-        pdb.message(header)
-    pdb.set_trace(frame or sys._getframe().f_back)
+    pass

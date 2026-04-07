@@ -149,104 +149,7 @@ class HistoryMagics(Magics):
           6:%history -n 4-6
 
         """
-
-        args = parse_argstring(self.history, parameter_s)
-
-        # For brevity
-        history_manager = self.shell.history_manager
-
-        def _format_lineno(session, line):
-            """Helper function to format line numbers properly."""
-            if session in (0, history_manager.session_number):
-                return str(line)
-            return "%s/%s" % (session, line)
-
-        # Check if output to specific file was requested.
-        outfname = args.filename
-        if not outfname:
-            outfile = sys.stdout  # default
-            # We don't want to close stdout at the end!
-            close_at_end = False
-        else:
-            outfname = os.path.expanduser(outfname)
-            if args.overwrite is True:
-                ans = True
-            elif os.path.exists(outfname):
-                ans = True
-                if sys.stdin.isatty():
-                    ans = io.ask_yes_no("File %r exists. Overwrite?" % outfname)
-                else:
-                    try:
-                        ans = io.ask_yes_no("File %r exists. Overwrite?" % outfname)
-                    except StdinNotImplementedError:
-                        ans = True
-                if not ans:
-                    print("Aborting.")
-                    return
-                print("Overwriting file.")
-            outfile = io_open(outfname, 'w', encoding='utf-8')
-            close_at_end = True
-
-        print_nums = args.print_nums
-        get_output = args.get_output
-        pyprompts = args.pyprompts
-        raw = args.raw
-
-        pattern = None
-        limit = None if args.limit is _unspecified else args.limit
-
-        range_pattern = False
-        if args.pattern is not None and not args.range:
-            if args.pattern:
-                pattern = "*" + " ".join(args.pattern) + "*"
-            else:
-                pattern = "*"
-            hist = history_manager.search(pattern, raw=raw, output=get_output,
-                                          n=limit, unique=args.unique)
-            print_nums = True
-        elif args.limit is not _unspecified:
-            n = 10 if limit is None else limit
-            hist = history_manager.get_tail(n, raw=raw, output=get_output)
-        else:
-            if args.pattern:
-                range_pattern = "*" + " ".join(args.pattern) + "*"
-                print_nums = True
-            hist = history_manager.get_range_by_str(
-                " ".join(args.range), raw, get_output
-            )
-
-        # We could be displaying the entire history, so let's not try to pull
-        # it into a list in memory. Anything that needs more space will just
-        # misalign.
-        width = 4
-
-        for session, lineno, inline in hist:
-            # Print user history with tabs expanded to 4 spaces.  The GUI
-            # clients use hard tabs for easier usability in auto-indented code,
-            # but we want to produce PEP-8 compliant history for safe pasting
-            # into an editor.
-            if get_output:
-                inline, output = inline
-            if range_pattern:
-                if not fnmatch.fnmatch(inline, range_pattern):
-                    continue
-            inline = inline.expandtabs(4).rstrip()
-
-            multiline = "\n" in inline
-            line_sep = '\n' if multiline else ' '
-            if print_nums:
-                print(u'%s:%s' % (_format_lineno(session, lineno).rjust(width),
-                        line_sep),  file=outfile, end=u'')
-            if pyprompts:
-                print(u">>> ", end=u"", file=outfile)
-                if multiline:
-                    inline = "\n... ".join(inline.splitlines()) + "\n..."
-            print(inline, file=outfile)
-            if get_output and output:
-                print(output, file=outfile)
-
-        if close_at_end:
-            outfile.close()
+        pass
 
     @line_magic
     def recall(self, arg):
@@ -283,29 +186,7 @@ class HistoryMagics(Magics):
         for lines which contain that substring, and the most recent one is
         placed at the next input prompt.
         """
-        if not arg:                 # Last output
-            self.shell.set_next_input(str(self.shell.user_ns["_"]))
-            return
-                                    # Get history range
-        histlines = self.shell.history_manager.get_range_by_str(arg)
-        cmd = "\n".join(x[2] for x in histlines)
-        if cmd:
-            self.shell.set_next_input(cmd.rstrip())
-            return
-
-        try:                        # Variable in user namespace
-            cmd = str(eval(arg, self.shell.user_ns))
-        except Exception:           # Search for term in history
-            histlines = self.shell.history_manager.search("*"+arg+"*")
-            for h in reversed([x[2] for x in histlines]):
-                if 'recall' in h or 'rep' in h:
-                    continue
-                self.shell.set_next_input(h.rstrip())
-                return
-        else:
-            self.shell.set_next_input(cmd.rstrip())
-            return
-        print("Couldn't evaluate or find in history:", arg)
+        pass
 
     @line_magic
     def rerun(self, parameter_s=''):
@@ -321,41 +202,4 @@ class HistoryMagics(Magics):
 
           -g foo : Repeat the most recent line which contains foo
         """
-        opts, args = self.parse_options(parameter_s, 'l:g:', mode='string')
-        if "l" in opts:         # Last n lines
-            try:
-                n = int(opts["l"])
-            except ValueError:
-                print("Number of lines must be an integer")
-                return
-
-            if n == 0:
-                print("Requested 0 last lines - nothing to run")
-                return
-            elif n < 0:
-                print("Number of lines to rerun cannot be negative")
-                return
-
-            hist = self.shell.history_manager.get_tail(n)
-        elif "g" in opts:       # Search
-            p = "*"+opts['g']+"*"
-            hist = list(self.shell.history_manager.search(p))
-            for l in reversed(hist):
-                if "rerun" not in l[2]:
-                    hist = [l]     # The last match which isn't a %rerun
-                    break
-            else:
-                hist = []          # No matches except %rerun
-        elif args:              # Specify history ranges
-            hist = self.shell.history_manager.get_range_by_str(args)
-        else:                   # Last line
-            hist = self.shell.history_manager.get_tail(1)
-        hist = [x[2] for x in hist]
-        if not hist:
-            print("No lines in history match specification")
-            return
-        histlines = "\n".join(hist)
-        print("=== Executing: ===")
-        print(histlines)
-        print("=== Output: ===")
-        self.shell.run_cell("\n".join(hist), store_history=False)
+        pass

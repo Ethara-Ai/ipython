@@ -75,76 +75,18 @@ pytest_version = tuple([int(part) for part in pytest.__version__.split(".")])
 
 
 def pytest_addoption(parser: Parser) -> None:
-    parser.addini(
-        "ipdoctest_optionflags",
-        "option flags for ipdoctests",
-        type="args",
-        default=["ELLIPSIS"],
-    )
-    parser.addini(
-        "ipdoctest_encoding", "encoding used for ipdoctest files", default="utf-8"
-    )
-    group = parser.getgroup("collect")
-    group.addoption(
-        "--ipdoctest-modules",
-        action="store_true",
-        default=False,
-        help="run ipdoctests in all .py modules",
-        dest="ipdoctestmodules",
-    )
-    group.addoption(
-        "--ipdoctest-report",
-        type=str.lower,
-        default="udiff",
-        help="choose another output format for diffs on ipdoctest failure",
-        choices=DOCTEST_REPORT_CHOICES,
-        dest="ipdoctestreport",
-    )
-    group.addoption(
-        "--ipdoctest-glob",
-        action="append",
-        default=[],
-        metavar="pat",
-        help="ipdoctests file matching pattern, default: test*.txt",
-        dest="ipdoctestglob",
-    )
-    group.addoption(
-        "--ipdoctest-ignore-import-errors",
-        action="store_true",
-        default=False,
-        help="ignore ipdoctest ImportErrors",
-        dest="ipdoctest_ignore_import_errors",
-    )
-    group.addoption(
-        "--ipdoctest-continue-on-failure",
-        action="store_true",
-        default=False,
-        help="for a given ipdoctest, continue to run after the first failure",
-        dest="ipdoctest_continue_on_failure",
-    )
+    pass
 
 
 def pytest_unconfigure() -> None:
-    global RUNNER_CLASS
-
-    RUNNER_CLASS = None
+    pass
 
 
 def pytest_collect_file(
     file_path: Path,
     parent: Collector,
 ) -> Optional[Union["IPDoctestModule", "IPDoctestTextfile"]]:
-    config = parent.config
-    if file_path.suffix == ".py":
-        if config.option.ipdoctestmodules and not any(
-            (_is_setup_py(file_path), _is_main_py(file_path))
-        ):
-            mod: IPDoctestModule = IPDoctestModule.from_parent(parent, path=file_path)
-            return mod
-    elif _is_ipdoctest(config, file_path, parent):
-        txt: IPDoctestTextfile = IPDoctestTextfile.from_parent(parent, path=file_path)
-        return txt
-    return None
+    pass
 
 
 if pytest_version[0] < 7:
@@ -154,7 +96,7 @@ if pytest_version[0] < 7:
         path,
         parent: Collector,
     ) -> Optional[Union["IPDoctestModule", "IPDoctestTextfile"]]:
-        return _collect_file(Path(path), parent)
+        pass
 
     _import_path = import_path
 
@@ -165,21 +107,15 @@ if pytest_version[0] < 7:
 
 
 def _is_setup_py(path: Path) -> bool:
-    if path.name != "setup.py":
-        return False
-    contents = path.read_bytes()
-    return b"setuptools" in contents or b"distutils" in contents
+    pass
 
 
 def _is_ipdoctest(config: Config, path: Path, parent: Collector) -> bool:
-    if path.suffix in (".txt", ".rst") and parent.session.isinitpath(path):
-        return True
-    globs = config.getoption("ipdoctestglob") or ["test*.txt"]
-    return any(fnmatch_ex(glob, path) for glob in globs)
+    pass
 
 
 def _is_main_py(path: Path) -> bool:
-    return path.name == "__main__.py"
+    pass
 
 
 class ReprFailDoctest(TerminalRepr):
@@ -189,10 +125,7 @@ class ReprFailDoctest(TerminalRepr):
         self.reprlocation_lines = reprlocation_lines
 
     def toterminal(self, tw: TerminalWriter) -> None:
-        for reprlocation, lines in self.reprlocation_lines:
-            for line in lines:
-                tw.line(line)
-            reprlocation.toterminal(tw)
+        pass
 
 
 class MultipleDoctestFailures(Exception):
@@ -229,11 +162,7 @@ def _init_runner_class() -> Type["IPDocTestRunner"]:
             example: "doctest.Example",
             got: str,
         ) -> None:
-            failure = doctest.DocTestFailure(test, example, got)
-            if self.continue_on_failure:
-                out.append(failure)
-            else:
-                raise failure
+            pass
 
         def report_unexpected_exception(
             self,
@@ -242,15 +171,7 @@ def _init_runner_class() -> Type["IPDocTestRunner"]:
             example: "doctest.Example",
             exc_info: Tuple[Type[BaseException], BaseException, types.TracebackType],
         ) -> None:
-            if isinstance(exc_info[1], OutcomeException):
-                raise exc_info[1]
-            if isinstance(exc_info[1], bdb.BdbQuit):
-                outcomes.exit("Quitting debugger")
-            failure = doctest.UnexpectedException(test, example, exc_info)
-            if self.continue_on_failure:
-                out.append(failure)
-            else:
-                raise failure
+            pass
 
     return PytestDoctestRunner
 
@@ -343,120 +264,27 @@ class IPDoctestItem(pytest.Item):
         self.dtest.globs.clear()
 
     def runtest(self) -> None:
-        assert self.dtest is not None
-        assert self.runner is not None
-        _check_all_skipped(self.dtest)
-        self._disable_output_capturing_for_darwin()
-        failures: List[doctest.DocTestFailure] = []
-
-        # exec(compile(..., "single", ...), ...) puts result in builtins._
-        had_underscore_value = hasattr(builtins, "_")
-        underscore_original_value = getattr(builtins, "_", None)
-
-        # Save our current directory and switch out to the one where the
-        # test was originally created, in case another doctest did a
-        # directory change.  We'll restore this in the finally clause.
-        curdir = os.getcwd()
-        os.chdir(self.fspath.dirname)
-        try:
-            # Type ignored because we change the type of `out` from what
-            # ipdoctest expects.
-            self.runner.run(self.dtest, out=failures, clear_globs=False)  # type: ignore[arg-type]
-        finally:
-            os.chdir(curdir)
-            if had_underscore_value:
-                setattr(builtins, "_", underscore_original_value)
-            elif hasattr(builtins, "_"):
-                delattr(builtins, "_")
-
-        if failures:
-            raise MultipleDoctestFailures(failures)
+        pass
 
     def _disable_output_capturing_for_darwin(self) -> None:
         """Disable output capturing. Otherwise, stdout is lost to ipdoctest (pytest#985)."""
-        if platform.system() != "Darwin":
-            return
-        capman = self.config.pluginmanager.getplugin("capturemanager")
-        if capman:
-            capman.suspend_global_capture(in_=True)
-            out, err = capman.read_global_capture()
-            sys.stdout.write(out)
-            sys.stderr.write(err)
+        pass
 
     # TODO: Type ignored -- breaks Liskov Substitution.
     def repr_failure(  # type: ignore[override]
         self,
         excinfo: ExceptionInfo[BaseException],
     ) -> Union[str, TerminalRepr]:
-        import doctest
-
-        failures: Optional[
-            Sequence[Union[doctest.DocTestFailure, doctest.UnexpectedException]]
-        ] = None
-        if isinstance(
-            excinfo.value, (doctest.DocTestFailure, doctest.UnexpectedException)
-        ):
-            failures = [excinfo.value]
-        elif isinstance(excinfo.value, MultipleDoctestFailures):
-            failures = excinfo.value.failures
-
-        if failures is None:
-            return super().repr_failure(excinfo)
-
-        reprlocation_lines = []
-        for failure in failures:
-            example = failure.example
-            test = failure.test
-            filename = test.filename
-            if test.lineno is None:
-                lineno = None
-            else:
-                lineno = test.lineno + example.lineno + 1
-            message = type(failure).__name__
-            # TODO: ReprFileLocation doesn't expect a None lineno.
-            reprlocation = ReprFileLocation(filename, lineno, message)  # type: ignore[arg-type]
-            checker = _get_checker()
-            report_choice = _get_report_choice(self.config.getoption("ipdoctestreport"))
-            if lineno is not None:
-                assert failure.test.docstring is not None
-                lines = failure.test.docstring.splitlines(False)
-                # add line numbers to the left of the error message
-                assert test.lineno is not None
-                lines = [
-                    "%03d %s" % (i + test.lineno + 1, x) for (i, x) in enumerate(lines)
-                ]
-                # trim docstring error lines to 10
-                lines = lines[max(example.lineno - 9, 0) : example.lineno + 1]
-            else:
-                lines = [
-                    "EXAMPLE LOCATION UNKNOWN, not showing all tests of that example"
-                ]
-                indent = ">>>"
-                for line in example.source.splitlines():
-                    lines.append(f"??? {indent} {line}")
-                    indent = "..."
-            if isinstance(failure, doctest.DocTestFailure):
-                lines += checker.output_difference(
-                    example, failure.got, report_choice
-                ).split("\n")
-            else:
-                inner_excinfo = ExceptionInfo.from_exc_info(failure.exc_info)
-                lines += ["UNEXPECTED EXCEPTION: %s" % repr(inner_excinfo.value)]
-                lines += [
-                    x.strip("\n") for x in traceback.format_exception(*failure.exc_info)
-                ]
-            reprlocation_lines.append((reprlocation, lines))
-        return ReprFailDoctest(reprlocation_lines)
+        pass
 
     def reportinfo(self) -> Tuple[Union["os.PathLike[str]", str], Optional[int], str]:
-        assert self.dtest is not None
-        return self.path, self.dtest.lineno, "[ipdoctest] %s" % self.name
+        pass
 
     if pytest_version[0] < 7:
 
         @property
         def path(self) -> Path:
-            return Path(self.fspath)
+            pass
 
 
 def _get_flag_lookup() -> Dict[str, int]:
@@ -529,7 +357,7 @@ class IPDoctestTextfile(pytest.Module):
 
         @property
         def path(self) -> Path:
-            return Path(self.fspath)
+            pass
 
         @classmethod
         def from_parent(
@@ -550,11 +378,7 @@ class IPDoctestTextfile(pytest.Module):
 def _check_all_skipped(test: "doctest.DocTest") -> None:
     """Raise pytest.skip() if all examples in the given DocTest have the SKIP
     option set."""
-    import doctest
-
-    all_skipped = all(x.options.get(doctest.SKIP, False) for x in test.examples)
-    if all_skipped:
-        pytest.skip("all docstests skipped by +SKIP option")
+    pass
 
 
 def _is_mocked(obj: object) -> bool:
@@ -575,19 +399,7 @@ def _patch_unwrap_mock_aware() -> Generator[None, None, None]:
     def _mock_aware_unwrap(
         func: Callable[..., Any], *, stop: Optional[Callable[[Any], Any]] = None
     ) -> Any:
-        try:
-            if stop is None or stop is _is_mocked:
-                return real_unwrap(func, stop=_is_mocked)
-            _stop = stop
-            return real_unwrap(func, stop=lambda obj: _is_mocked(obj) or _stop(func))
-        except Exception as e:
-            warnings.warn(
-                "Got %r when unwrapping %r.  This is usually caused "
-                "by a violation of Python's object protocol; see e.g. "
-                "https://github.com/pytest-dev/pytest/issues/5080" % (e, func),
-                PytestWarning,
-            )
-            raise
+        pass
 
     inspect.unwrap = _mock_aware_unwrap
     try:
@@ -685,7 +497,7 @@ class IPDoctestModule(pytest.Module):
 
         @property
         def path(self) -> Path:
-            return Path(self.fspath)
+            pass
 
         @classmethod
         def from_parent(
@@ -859,19 +671,11 @@ def _get_report_choice(key: str) -> int:
     We want to do it as late as possible to avoid importing `ipdoctest` and all
     its dependencies when parsing options, as it adds overhead and breaks tests.
     """
-    import doctest
-
-    return {
-        DOCTEST_REPORT_CHOICE_UDIFF: doctest.REPORT_UDIFF,
-        DOCTEST_REPORT_CHOICE_CDIFF: doctest.REPORT_CDIFF,
-        DOCTEST_REPORT_CHOICE_NDIFF: doctest.REPORT_NDIFF,
-        DOCTEST_REPORT_CHOICE_ONLY_FIRST_FAILURE: doctest.REPORT_ONLY_FIRST_FAILURE,
-        DOCTEST_REPORT_CHOICE_NONE: 0,
-    }[key]
+    pass
 
 
 @pytest.fixture(scope="session")
 def ipdoctest_namespace() -> Dict[str, Any]:
     """Fixture that returns a :py:class:`dict` that will be injected into the
     namespace of ipdoctests."""
-    return dict()
+    pass

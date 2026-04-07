@@ -48,11 +48,7 @@ def extract_vars(*names: str, **kw: Any) -> dict[str, Any]:
         In [3]: func('hello')
         [('x', 'hello'), ('y', 1)]
     """
-
-    depth = kw.get('depth',0)
-
-    callerNS = sys._getframe(depth+1).f_locals
-    return dict((k,callerNS[k]) for k in names)
+    pass
 
 
 def extract_vars_above(*names: str) -> dict[str, Any]:
@@ -64,9 +60,7 @@ def extract_vars_above(*names: str) -> dict[str, Any]:
     This is simply a convenience function so that the very common case (for us)
     of skipping exactly 1 frame doesn't have to construct a special dict for
     keyword passing."""
-
-    callerNS = sys._getframe(2).f_locals
-    return dict((k,callerNS[k]) for k in names)
+    pass
 
 
 def debugx(expr: str, pre_msg: str = "") -> None:
@@ -79,10 +73,7 @@ def debugx(expr: str, pre_msg: str = "") -> None:
 
     An optional message can be passed, which will be prepended to the printed
     expr->value pair."""
-
-    cf = sys._getframe(1)
-    print('[DBG:%s] %s%s -> %r' % (cf.f_code.co_name,pre_msg,expr,
-                                   eval(expr,cf.f_globals,cf.f_locals)))
+    pass
 
 
 # deactivate it by uncommenting the following line, which makes it a no-op
@@ -91,7 +82,4 @@ def debugx(expr: str, pre_msg: str = "") -> None:
 
 def extract_module_locals(depth: int = 0) -> tuple[ModuleType, dict[str, Any]]:
     """Returns (module, locals) of the function `depth` frames away from the caller"""
-    f = sys._getframe(depth + 1)
-    global_ns = f.f_globals
-    module = sys.modules[global_ns['__name__']]
-    return (module, f.f_locals)
+    pass

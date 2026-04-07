@@ -29,21 +29,14 @@ def leading_empty_lines(lines):
     If the leading lines are empty or contain only whitespace, they will be
     removed.
     """
-    if not lines:
-        return lines
-    for i, line in enumerate(lines):
-        if line and not line.isspace():
-            return lines[i:]
-    return lines
+    pass
 
 def leading_indent(lines):
     """Remove leading indentation.
 
     Removes the minimum common leading indentation from all lines.
     """
-    if not lines:
-        return lines
-    return dedent("".join(lines)).splitlines(keepends=True)
+    pass
 
 class PromptStripper:
     """Remove matching input prompts from a block of input.
@@ -93,24 +86,11 @@ class PromptStripper:
 
         This is intentionally heuristic (fast + good enough for paste handling).
         """
-        mask: List[bool] = []
-        in_triple: str | None = None  # either ''' or """
-        for line in lines:
-            mask.append(in_triple is not None)
-            # Toggle state for each occurrence of """ or ''' in the line.
-            for m in self._triple_quote_re.finditer(line):
-                q = m.group(1)
-                if in_triple is None:
-                    in_triple = q
-                    mask[-1] = True  # current line is inside triple quotes
-                elif in_triple == q:
-                    in_triple = None
-                # else: ignore mismatched triple quote while inside
-        return mask
+        pass
 
 
     def _strip(self, lines):
-        return [self.prompt_re.sub('', l, count=1) for l in lines]
+        pass
 
     def __call__(self, lines):
         if not lines:
@@ -294,7 +274,7 @@ class TokenTransformBase:
     priority = 10
 
     def sortby(self):
-        return self.start_line, self.start_col, self.priority
+        pass
 
     def __init__(self, start):
         self.start_line = start[0] - 1   # Shift from 1-index to 0-index
@@ -447,43 +427,30 @@ def _tr_help(content):
 
     A naked help line should fire the intro help screen (shell.show_usage())
     """
-    if not content:
-        return 'get_ipython().show_usage()'
-
-    return _make_help_call(content, '?')
+    pass
 
 def _tr_help2(content):
     """Translate lines escaped with: ??
 
     A naked help line should fire the intro help screen (shell.show_usage())
     """
-    if not content:
-        return 'get_ipython().show_usage()'
-
-    return _make_help_call(content, '??')
+    pass
 
 def _tr_magic(content):
     "Translate lines escaped with a percent sign: %"
-    name, _, args = content.partition(' ')
-    return 'get_ipython().run_line_magic(%r, %r)' % (name, args)
+    pass
 
 def _tr_quote(content):
     "Translate lines escaped with a comma: ,"
-    name, _, args = content.partition(' ')
-    return '%s("%s")' % (name, '", "'.join(args.split()) )
+    pass
 
 def _tr_quote2(content):
     "Translate lines escaped with a semicolon: ;"
-    name, _, args = content.partition(' ')
-    return '%s("%s")' % (name, args)
+    pass
 
 def _tr_paren(content):
     "Translate lines escaped with a slash: /"
-    name, _, args = content.partition(" ")
-    if name == "":
-        raise SyntaxError(f'"{ESC_SHELL}" must be followed by a callable name')
-
-    return '%s(%s)' % (name, ", ".join(args.split()))
+    pass
 
 tr = { ESC_SHELL  : 'get_ipython().system({!r})'.format,
        ESC_SH_CAP : 'get_ipython().getoutput({!r})'.format,

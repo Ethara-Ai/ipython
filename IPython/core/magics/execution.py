@@ -103,12 +103,11 @@ class TimeitResult:
 
     @property
     def average(self):
-        return math.fsum(self.timings) / len(self.timings)
+        pass
 
     @property
     def stdev(self):
-        mean = self.average
-        return (math.fsum([(x - mean) ** 2 for x in self.timings]) / len(self.timings)) ** 0.5
+        pass
 
     def __str__(self):
         pm = '+-'
@@ -129,8 +128,7 @@ class TimeitResult:
         )
 
     def _repr_pretty_(self, p , cycle):
-        unic = self.__str__()
-        p.text("<TimeitResult : " + unic + ">")
+        pass
 
 
 class TimeitTemplateFiller(ast.NodeTransformer):
@@ -145,17 +143,11 @@ class TimeitTemplateFiller(ast.NodeTransformer):
 
     def visit_FunctionDef(self, node):
         "Fill in the setup statement"
-        self.generic_visit(node)
-        if node.name == "inner":
-            node.body[:1] = self.ast_setup.body
-
-        return node
+        pass
 
     def visit_For(self, node):
         "Fill in the statement to be timed"
-        if getattr(getattr(node.body[0], 'value', None), 'id', None) == 'stmt':
-            node.body = self.ast_stmt.body
-        return node
+        pass
 
 
 class Timer(timeit.Timer):
@@ -176,15 +168,7 @@ class Timer(timeit.Timer):
         to one million.  The main statement, the setup statement and
         the timer function to be used are passed to the constructor.
         """
-        it = itertools.repeat(None, number)
-        gcold = gc.isenabled()
-        gc.disable()
-        try:
-            timing = self.inner(it, self.timer)
-        finally:
-            if gcold:
-                gc.enable()
-        return timing
+        pass
 
 
 @magics_class
@@ -316,13 +300,7 @@ class ExecutionMagics(Magics):
             the magic line is always left unmodified.
 
         """
-        # TODO: port to magic_arguments as currently this is duplicated in IPCompleter._extract_code
-        opts, arg_str = self.parse_options(parameter_s, 'D:l:rs:T:q',
-                                           list_all=True, posix=False)
-        if cell is not None:
-            arg_str += '\n' + cell
-        arg_str = self.shell.transform_cell(arg_str)
-        return self._run_with_profiler(arg_str, opts, self.shell.user_ns)
+        pass
 
     def _run_with_profiler(self, code, opts, namespace):
         """
@@ -417,25 +395,7 @@ class ExecutionMagics(Magics):
         If you want to just activate the debugger AFTER an exception has fired,
         without having to type '%pdb on' and rerunning your code, you can use
         the %debug magic."""
-
-        par = parameter_s.strip().lower()
-
-        new_pdb: bool
-
-        if par:
-            try:
-                new_pdb = {"off": False, "0": False, "on": True, "1": True}[par]
-            except KeyError:
-                print ('Incorrect argument. Use on/1, off/0, '
-                       'or nothing for a toggle.')
-                return
-        else:
-            # toggle
-            new_pdb = not self.shell.call_pdb
-
-        # set on the shell
-        self.shell.call_pdb = new_pdb
-        print("Automatic pdb calling has been turned", "ON" if new_pdb else "OFF")
+        pass
 
     @magic_arguments.magic_arguments()
     @magic_arguments.argument('--breakpoint', '-b', metavar='FILE:LINE',
@@ -515,27 +475,7 @@ class ExecutionMagics(Magics):
 
         Valid modes: Plain, Context, Verbose, and Minimal.
         """
-        interactive_tb = self.shell.InteractiveTB
-        if s:
-            # Switch exception reporting mode for this one call.
-            # Ensure it is switched back.
-            def xmode_switch_err(name):
-                warn('Error changing %s exception modes.\n%s' %
-                    (name,sys.exc_info()[1]))
-
-            new_mode = s.strip().capitalize()
-            original_mode = interactive_tb.mode
-            try:
-                try:
-                    interactive_tb.set_mode(mode=new_mode)
-                except Exception:
-                    xmode_switch_err('user')
-                else:
-                    self.shell.showtraceback()
-            finally:
-                interactive_tb.set_mode(mode=original_mode)
-        else:
-            self.shell.showtraceback()
+        pass
 
     @skip_doctest
     @line_magic
@@ -1133,127 +1073,7 @@ class ExecutionMagics(Magics):
         statement to import function or create variables. Generally, the bias
         does not matter as long as results from timeit.py are not mixed with
         those from ``%timeit``."""
-
-        # TODO: port to magic_arguments as currently this is duplicated in IPCompleter._extract_code
-        opts, stmt = self.parse_options(
-            line, "n:r:tcp:qov:", posix=False, strict=False, preserve_non_opts=True
-        )
-        if stmt == "" and cell is None:
-            return
-
-        timefunc = timeit.default_timer
-        number = int(getattr(opts, "n", 0))
-        default_repeat = 7 if timeit.default_repeat < 7 else timeit.default_repeat
-        repeat = int(getattr(opts, "r", default_repeat))
-        precision = int(getattr(opts, "p", 3))
-        quiet = "q" in opts
-        return_result = "o" in opts
-        save_result = "v" in opts
-        if hasattr(opts, "t"):
-            timefunc = time.time
-        if hasattr(opts, "c"):
-            timefunc = clock
-
-        timer = Timer(timer=timefunc)
-        # this code has tight coupling to the inner workings of timeit.Timer,
-        # but is there a better way to achieve that the code stmt has access
-        # to the shell namespace?
-        transform  = self.shell.transform_cell
-
-        if cell is None:
-            # called as line magic
-            ast_setup = self.shell.compile.ast_parse("pass")
-            ast_stmt = self.shell.compile.ast_parse(transform(stmt))
-        else:
-            ast_setup = self.shell.compile.ast_parse(transform(stmt))
-            ast_stmt = self.shell.compile.ast_parse(transform(cell))
-
-        ast_setup = self.shell.transform_ast(ast_setup)
-        ast_stmt = self.shell.transform_ast(ast_stmt)
-
-        # Check that these compile to valid Python code *outside* the timer func
-        # Invalid code may become valid when put inside the function & loop,
-        # which messes up error messages.
-        # https://github.com/ipython/ipython/issues/10636
-        self.shell.compile(ast_setup, "<magic-timeit-setup>", "exec")
-        self.shell.compile(ast_stmt, "<magic-timeit-stmt>", "exec")
-
-        # This codestring is taken from timeit.template - we fill it in as an
-        # AST, so that we can apply our AST transformations to the user code
-        # without affecting the timing code.
-        timeit_ast_template = ast.parse('def inner(_it, _timer):\n'
-                                        '    setup\n'
-                                        '    _t0 = _timer()\n'
-                                        '    for _i in _it:\n'
-                                        '        stmt\n'
-                                        '    _t1 = _timer()\n'
-                                        '    return _t1 - _t0\n')
-
-        timeit_ast = TimeitTemplateFiller(ast_setup, ast_stmt).visit(timeit_ast_template)
-        timeit_ast = ast.fix_missing_locations(timeit_ast)
-
-        # Track compilation time so it can be reported if too long
-        # Minimum time above which compilation time will be reported
-        tc_min = 0.1
-
-        t0 = clock()
-        code = self.shell.compile(timeit_ast, "<magic-timeit>", "exec")
-        tc = clock()-t0
-
-        ns = {}
-        glob = self.shell.user_ns
-        # handles global vars with same name as local vars. We store them in conflict_globs.
-        conflict_globs = {}
-        if local_ns and cell is None:
-            for var_name, var_val in glob.items():
-                if var_name in local_ns:
-                    conflict_globs[var_name] = var_val
-            glob.update(local_ns)
-
-        exec(code, glob, ns)
-        timer.inner = ns["inner"]
-
-        # This is used to check if there is a huge difference between the
-        # best and worst timings.
-        # Issue: https://github.com/ipython/ipython/issues/6471
-        if number == 0:
-            # determine number so that 0.2 <= total time < 2.0
-            for index in range(0, 10):
-                number = 10 ** index
-                time_number = timer.timeit(number)
-                if time_number >= 0.2:
-                    break
-
-        all_runs = timer.repeat(repeat, number)
-        best = min(all_runs) / number
-        worst = max(all_runs) / number
-        timeit_result = TimeitResult(number, repeat, best, worst, all_runs, tc, precision)
-
-        # Restore global vars from conflict_globs
-        if conflict_globs:
-            glob.update(conflict_globs)
-
-        if not quiet:
-            # Check best timing is greater than zero to avoid a
-            # ZeroDivisionError.
-            # In cases where the slowest timing is lesser than a microsecond
-            # we assume that it does not really matter if the fastest
-            # timing is 4 times faster than the slowest timing or not.
-            if worst > 4 * best and best > 0 and worst > 1e-6:
-                print("The slowest run took %0.2f times longer than the "
-                      "fastest. This could mean that an intermediate result "
-                      "is being cached." % (worst / best))
-
-            print( timeit_result )
-
-            if tc > tc_min:
-                print("Compiler time: %.2f s" % tc)
-
-        if save_result:
-            self.shell.user_ns[opts.v] = timeit_result
-
-        if return_result:
-            return timeit_result
+        pass
 
     @no_var_expand
     @magic_arguments.magic_arguments()
@@ -1515,28 +1335,7 @@ class ExecutionMagics(Magics):
           print(macro_name)
 
         """
-        opts,args = self.parse_options(parameter_s,'rq',mode='list')
-        if not args:   # List existing macros
-            return sorted(k for k,v in self.shell.user_ns.items() if isinstance(v, Macro))
-        if len(args) == 1:
-            raise UsageError(
-                "%macro insufficient args; usage '%macro name n1-n2 n3-4...")
-        name, codefrom = args[0], " ".join(args[1:])
-
-        # print('rng',ranges)  # dbg
-        try:
-            lines = self.shell.find_user_code(codefrom, 'r' in opts)
-        except (ValueError, TypeError) as e:
-            print(e.args[0])
-            return
-        macro = Macro(lines)
-        self.shell.define_macro(name, macro)
-        if "q" not in opts:
-            print(
-                "Macro `%s` created. To execute, type its name (without quotes)." % name
-            )
-            print("=== Macro contents: ===")
-            print(macro, end=" ")
+        pass
 
     @magic_arguments.magic_arguments()
     @magic_arguments.argument(
@@ -1571,17 +1370,7 @@ class ExecutionMagics(Magics):
     @cell_magic
     def capture(self, line, cell):
         """run the cell, capturing stdout, stderr, and IPython's rich display() calls."""
-        args = magic_arguments.parse_argstring(self.capture, line)
-        out = not args.no_stdout
-        err = not args.no_stderr
-        disp = not args.no_display
-        with capture_output(out, err, disp) as io:
-            self.shell.run_cell(cell)
-        if DisplayHook.semicolon_at_end_of_expression(cell):
-            if args.output in self.shell.user_ns:
-                del self.shell.user_ns[args.output]
-        elif args.output:
-            self.shell.user_ns[args.output] = io
+        pass
 
     @skip_doctest
     @magic_arguments.magic_arguments()
@@ -1635,29 +1424,7 @@ class ExecutionMagics(Magics):
             In [5]: %code_wrap --remove before_after
 
         """
-        args = magic_arguments.parse_argstring(self.code_wrap, line)
-
-        if args.list:
-            for name in self._transformers.keys():
-                print(name)
-            return
-        if args.list_all:
-            for name, _t in self._transformers.items():
-                print(name, ":")
-                print(indent(ast.unparse(_t.template), "    "))
-            print()
-            return
-
-        to_remove = self._transformers.pop(args.name, None)
-        if to_remove in self.shell.ast_transformers:
-            self.shell.ast_transformers.remove(to_remove)
-        if cell is None or args.remove:
-            return
-
-        _trs = ReplaceCodeTransformer(ast.parse(cell))
-
-        self._transformers[args.name] = _trs
-        self.shell.ast_transformers.append(_trs)
+        pass
 
 
 def parse_breakpoint(text, current_file):

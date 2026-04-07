@@ -52,19 +52,7 @@ def pkg_commit_hash(pkg_path: str) -> tuple[str, str]:
     hash_str : str
         short form of hash
     """
-    # Try and get commit from written commit text file
-    if _sysinfo.commit:
-        return "installation", _sysinfo.commit
-
-    # maybe we are in a repository
-    proc = subprocess.Popen('git rev-parse --short HEAD'.split(' '),
-                            stdout=subprocess.PIPE,
-                            stderr=subprocess.PIPE,
-                            cwd=pkg_path)
-    repo_commit, _ = proc.communicate()
-    if repo_commit:
-        return 'repository', repo_commit.strip().decode('ascii')
-    return '(none found)', '<not found>'
+    pass
 
 
 def pkg_info(pkg_path: str) -> dict:
@@ -80,24 +68,11 @@ def pkg_info(pkg_path: str) -> dict:
     context : dict
         with named parameters of interest
     """
-    src, hsh = pkg_commit_hash(pkg_path)
-    return dict(
-        ipython_version=release.version,
-        ipython_path=pkg_path,
-        commit_source=src,
-        commit_hash=hsh,
-        sys_version=sys.version,
-        sys_executable=sys.executable,
-        sys_platform=sys.platform,
-        platform=platform.platform(),
-        os_name=os.name,
-        default_encoding=encoding.DEFAULT_ENCODING,
-        )
+    pass
 
 def get_sys_info() -> dict:
     """Return useful information about IPython and the system, as a dict."""
-    path = Path(__file__, "..").resolve().parent
-    return pkg_info(str(path))
+    pass
 
 def sys_info() -> str:
     """Return useful information about IPython and the system, as a string.
@@ -117,4 +92,4 @@ def sys_info() -> str:
          'sys_platform': 'linux2',
          'sys_version': '2.6.6 (r266:84292, Sep 15 2010, 15:52:39) \\n[GCC 4.4.5]'}
     """
-    return pprint.pformat(get_sys_info())
+    pass

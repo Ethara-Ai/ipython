@@ -70,7 +70,7 @@ class Theme:
         return MyStyle
 
     def format(self, stream: TokenStream) -> str:
-        return pygments.format(stream, self._formatter)
+        pass
 
     def make_arrow(self, width: int) -> str:
         """generate the leading arrow in front of traceback or debugger"""
@@ -421,26 +421,22 @@ class Parser:
 
     @property
     def theme_name(self) -> str:
-        return self._theme_name
+        pass
 
     @theme_name.setter
     def theme_name(self, value: str) -> None:
-        assert value == value.lower()
-        self._theme_name = value
+        pass
 
     @property
     def style(self) -> str:
-        assert False
-        return self._theme_name
+        pass
 
     @style.setter
     def style(self, val: str) -> None:
-        assert False
-        assert val == val.lower()
-        self._theme_name = val
+        pass
 
     def format(self, raw: str, out: Any = None) -> str | None:
-        return self.format2(raw, out)[0]
+        pass
 
     def format2(self, raw: str, out: Any = None) -> tuple[str | None, bool]:
         """Parse and send the colored source.
@@ -450,120 +446,13 @@ class Parser:
         out should be a file-type object. Optionally, out can be given as the
         string 'str' and the parser will automatically return the output in a
         string."""
-
-        string_output = 0
-        if out == "str" or self.out == "str" or isinstance(self.out, StringIO):
-            # XXX - I don't really like this state handling logic, but at this
-            # point I don't want to make major changes, so adding the
-            # isinstance() check is the simplest I can do to ensure correct
-            # behavior.
-            out_old = self.out
-            self.out = StringIO()
-            string_output = 1
-        elif out is not None:
-            self.out = out
-        else:
-            raise ValueError(
-                '`out` or `self.out` should be file-like or the value `"str"`'
-            )
-
-        # Fast return of the unmodified input for nocolor scheme
-        # TODO:
-        if self.theme_name == "nocolor":
-            error = False
-            self.out.write(raw)
-            if string_output:
-                return raw, error
-            return None, error
-
-        # local shorthands
-
-        # Remove trailing whitespace and normalize tabs
-        self.raw = raw.expandtabs().rstrip()
-
-        # store line offsets in self.lines
-        self.lines = [0, 0]
-        pos = 0
-        raw_find = self.raw.find
-        lines_append = self.lines.append
-        while True:
-            pos = raw_find("\n", pos) + 1
-            if not pos:
-                break
-            lines_append(pos)
-        lines_append(len(self.raw))
-
-        # parse the source and write it
-        self.pos = 0
-        text = StringIO(self.raw)
-
-        error = False
-        try:
-            for atoken in generate_tokens(text.readline):
-                self(*atoken)
-        except tokenize.TokenError as ex:
-            msg = ex.args[0]
-            line = ex.args[1][0]
-            self.out.write(
-                theme_table[self.theme_name].format(
-                    [
-                        (Token, "\n\n"),
-                        (
-                            Token.Error,
-                            f"*** ERROR: {msg}{self.raw[self.lines[line] :]}",
-                        ),
-                        (Token, "\n"),
-                    ]
-                )
-            )
-            error = True
-        self.out.write(
-            theme_table[self.theme_name].format(
-                [
-                    (Token, "\n"),
-                ]
-            )
-        )
-
-        if string_output:
-            output = self.out.getvalue()
-            self.out = out_old
-            return (output, error)
-        return (None, error)
+        pass
 
     def _inner_call_(
         self, toktype: int, toktext: str, start_pos: tuple[int, int]
     ) -> str:
         """like call but write to a temporary buffer"""
-        srow, scol = start_pos
-
-        # calculate new positions
-        oldpos = self.pos
-        newpos = self.lines[srow] + scol
-        self.pos = newpos + len(toktext)
-
-        # send the original whitespace, if needed
-        if newpos > oldpos:
-            acc = self.raw[oldpos:newpos]
-        else:
-            acc = ""
-
-        # skip indenting tokens
-        if toktype in [token.INDENT, token.DEDENT]:
-            self.pos = newpos
-            return acc
-
-        # map token type to a color group
-        if token.LPAR <= toktype <= token.OP:
-            toktype = token.OP
-        elif toktype == token.NAME and keyword.iskeyword(toktext):
-            toktype = _KEYWORD
-        pyg_tok_type = _pygment_token_mapping.get(toktype, Token.Text)
-
-        # send text, pygments should take care of splitting on newline and resending
-        # the correct self.colors after the new line, which is necessary for pagers
-        acc += theme_table[self.theme_name].format([(pyg_tok_type, toktext)])
-        return acc
+        pass
 
     def __call__(
         self,

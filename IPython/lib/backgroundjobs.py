@@ -90,18 +90,15 @@ class BackgroundJobManager:
 
     @property
     def running(self):
-        self._update_status()
-        return self._running
+        pass
 
     @property
     def dead(self):
-        self._update_status()
-        return self._dead
+        pass
 
     @property
     def completed(self):
-        self._update_status()
-        return self._completed
+        pass
 
     def new(self, func_or_exp, *args, **kwargs):
         """Add a new background job and start it in a separate thread.
@@ -167,34 +164,7 @@ class BackgroundJobManager:
 
         4. There is no way, due to limitations in the Python threads library,
         to kill a thread once it has started."""
-        
-        if callable(func_or_exp):
-            kw  = kwargs.get('kw',{})
-            job = BackgroundJobFunc(func_or_exp,*args,**kw)
-        elif isinstance(func_or_exp, str):
-            if not args:
-                frame = sys._getframe(1)
-                glob, loc = frame.f_globals, frame.f_locals
-            elif len(args)==1:
-                glob = loc = args[0]
-            elif len(args)==2:
-                glob,loc = args
-            else:
-                raise ValueError(
-                      'Expression jobs take at most 2 args (globals,locals)')
-            job = BackgroundJobExpr(func_or_exp, glob, loc)
-        else:
-            raise TypeError('invalid args for new job')
-
-        if kwargs.get('daemon', False):
-            job.daemon = True
-        job.num = self._current_job_id
-        self._current_job_id += 1
-        self.running.append(job)
-        self.all[job.num] = job
-        debug('Starting job # %s in a separate thread.' % job.num)
-        job.start()
-        return job
+        pass
 
     def __getitem__(self, job_key):
         num = job_key if isinstance(job_key, int) else job_key.num
@@ -218,40 +188,13 @@ class BackgroundJobManager:
         It also copies those jobs to corresponding _report lists.  These lists
         are used to report jobs completed/dead since the last update, and are
         then cleared by the reporting function after each call."""
-
-        # Status codes
-        srun, scomp, sdead = self._s_running, self._s_completed, self._s_dead
-        # State lists, use the actual lists b/c the public names are properties
-        # that call this very function on access
-        running, completed, dead = self._running, self._completed, self._dead
-
-        # Now, update all state lists
-        for num, job in enumerate(running):
-            stat = job.stat_code
-            if stat == srun:
-                continue
-            elif stat == scomp:
-                completed.append(job)
-                self._comp_report.append(job)
-                running[num] = False
-            elif stat == sdead:
-                dead.append(job)
-                self._dead_report.append(job)
-                running[num] = False
-        # Remove dead/completed jobs from running list
-        running[:] = filter(None, running)
+        pass
 
     def _group_report(self,group,name):
         """Report summary for a given job group.
 
         Return True if the group had any elements."""
-
-        if group:
-            print('%s jobs:' % name)
-            for job in group:
-                print('%s : %s' % (job.num,job))
-            print()
-            return True
+        pass
 
     def _group_flush(self,group,name):
         """Flush a given job group
@@ -272,25 +215,11 @@ class BackgroundJobManager:
 
         This call resets its own state every time, so it only reports jobs
         which have finished since the last time it was called."""
-
-        self._update_status()
-        new_comp = self._group_report(self._comp_report, 'Completed')
-        new_dead = self._group_report(self._dead_report,
-                                      'Dead, call jobs.traceback() for details')
-        self._comp_report[:] = []
-        self._dead_report[:] = []
-        return new_comp or new_dead
+        pass
                 
     def status(self,verbose=0):
         """Print a status of all jobs currently being managed."""
-
-        self._update_status()
-        self._group_report(self.running,'Running')
-        self._group_report(self.completed,'Completed')
-        self._group_report(self.dead,'Dead')
-        # Also flush the report queues
-        self._comp_report[:] = []
-        self._dead_report[:] = []
+        pass
 
     def remove(self,num):
         """Remove a finished (completed or dead) job."""
@@ -337,21 +266,10 @@ class BackgroundJobManager:
             error('Job #%s not found' % num)
 
     def _traceback(self, job):
-        num = job if isinstance(job, int) else job.num
-        try:
-            self.all[num].traceback()
-        except KeyError:
-            error('Job #%s not found' % num)
+        pass
 
     def traceback(self, job=None):
-        if job is None:
-            self._update_status()
-            for deadjob in self.dead:
-                print("Traceback for: %r" % deadjob)
-                self._traceback(deadjob)
-                print()
-        else:
-            self._traceback(job)
+        pass
 
 
 class BackgroundJobBase(threading.Thread):
@@ -423,7 +341,7 @@ class BackgroundJobBase(threading.Thread):
         return '<BackgroundJob #%d: %s>' % (self.num, self.strform)
 
     def traceback(self):
-        print(self._tb)
+        pass
         
     def run(self):
         try:

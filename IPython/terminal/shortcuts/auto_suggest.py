@@ -27,7 +27,7 @@ from .filters import pass_through
 
 
 def _get_query(document: Document):
-    return document.lines[document.cursor_position_row]
+    pass
 
 
 class AppendAutoSuggestionInAnyLine(Processor):
@@ -78,83 +78,7 @@ class AppendAutoSuggestionInAnyLine(Processor):
              lines are not shown.
 
         """
-        last_line_number = ti.document.line_count - 1
-        is_last_line = ti.lineno == last_line_number
-
-        noop = lambda text: Transformation(
-            fragments=ti.fragments + [(self.style, " " + text if self._debug else "")]
-        )
-        if ti.document.line_count == 1:
-            return noop("noop:oneline")
-        if ti.document.cursor_position_row == last_line_number and is_last_line:
-            # prompt toolkit already appends something; just leave it be
-            return noop("noop:last line and cursor")
-
-        # first everything before the current line is unchanged.
-        if ti.lineno < ti.document.cursor_position_row:
-            return noop("noop:before cursor")
-
-        buffer = ti.buffer_control.buffer
-        if not buffer.suggestion or not ti.document.is_cursor_at_the_end_of_line:
-            return noop("noop:not eol")
-
-        delta = ti.lineno - ti.document.cursor_position_row
-        suggestions = buffer.suggestion.text.splitlines()
-
-        if len(suggestions) == 0:
-            return noop("noop: no suggestions")
-
-        if prompt_toolkit.VERSION < (3, 0, 49):
-            if len(suggestions) > 1 and prompt_toolkit.VERSION < (3, 0, 49):
-                if ti.lineno == ti.document.cursor_position_row:
-                    return Transformation(
-                        fragments=ti.fragments
-                        + [
-                            (
-                                "red",
-                                "(Cannot show multiline suggestion; requires prompt_toolkit > 3.0.49)",
-                            )
-                        ]
-                    )
-                else:
-                    return Transformation(fragments=ti.fragments)
-            elif len(suggestions) == 1:
-                if ti.lineno == ti.document.cursor_position_row:
-                    return Transformation(
-                        fragments=ti.fragments + [(self.style, suggestions[0])]
-                    )
-            return Transformation(fragments=ti.fragments)
-
-        if delta == 0:
-            suggestion = suggestions[0]
-            return Transformation(fragments=ti.fragments + [(self.style, suggestion)])
-        if is_last_line:
-            if delta < len(suggestions):
-                suggestion = f"… rest of suggestion ({len(suggestions) - delta} lines) and code hidden"
-                return Transformation([(self.style, suggestion)])
-
-            n_elided = len(suggestions)
-            for i in range(len(suggestions)):
-                ll = ti.get_line(last_line_number - i)
-                el = "".join(l[1] for l in ll).strip()
-                if el:
-                    break
-                else:
-                    n_elided -= 1
-            if n_elided:
-                return Transformation([(self.style, f"… {n_elided} line(s) hidden")])
-            else:
-                return Transformation(
-                    ti.get_line(last_line_number - len(suggestions) + 1)
-                    + ([(self.style, "shift-last-line")] if self._debug else [])
-                )
-
-        elif delta < len(suggestions):
-            suggestion = suggestions[delta]
-            return Transformation([(self.style, suggestion)])
-        else:
-            shift = ti.lineno - len(suggestions) + 1
-            return Transformation(ti.get_line(shift))
+        pass
 
 
 class NavigableAutoSuggestFromHistory(AutoSuggestFromHistory):
@@ -188,7 +112,7 @@ class NavigableAutoSuggestFromHistory(AutoSuggestFromHistory):
         self._request_number = 0
 
     def reset_history_position(self, _: Buffer) -> None:
-        self.skip_lines = 0
+        pass
 
     def disconnect(self) -> None:
         self._cancel_running_llm_task()
@@ -206,19 +130,10 @@ class NavigableAutoSuggestFromHistory(AutoSuggestFromHistory):
     def get_suggestion(
         self, buffer: Buffer, document: Document
     ) -> Optional[Suggestion]:
-        text = _get_query(document)
-
-        if text.strip():
-            for suggestion, _ in self._find_next_match(
-                text, self.skip_lines, buffer.history
-            ):
-                return Suggestion(suggestion)
-
-        return None
+        pass
 
     def _dismiss(self, buffer, *args, **kwargs) -> None:
-        self._cancel_running_llm_task()
-        buffer.suggestion = None
+        pass
 
     def _find_match(
         self, text: str, skip_lines: float, history: History, previous: bool
@@ -248,62 +163,21 @@ class NavigableAutoSuggestFromHistory(AutoSuggestFromHistory):
 
 
         """
-        line_number = -1
-        for string in reversed(list(history.get_strings())):
-            for line in reversed(string.splitlines()):
-                line_number += 1
-                if not previous and line_number < skip_lines:
-                    continue
-                # do not return empty suggestions as these
-                # close the auto-suggestion overlay (and are useless)
-                if line.startswith(text) and len(line) > len(text):
-                    yield line[len(text) :], line_number
-                if previous and line_number >= skip_lines:
-                    return
+        pass
 
     def _find_next_match(
         self, text: str, skip_lines: float, history: History
     ) -> Generator[Tuple[str, float], None, None]:
-        return self._find_match(text, skip_lines, history, previous=False)
+        pass
 
     def _find_previous_match(self, text: str, skip_lines: float, history: History):
-        return reversed(
-            list(self._find_match(text, skip_lines, history, previous=True))
-        )
+        pass
 
     def up(self, query: str, other_than: str, history: History) -> None:
-        self._cancel_running_llm_task()
-        for suggestion, line_number in self._find_next_match(
-            query, self.skip_lines, history
-        ):
-            # if user has history ['very.a', 'very', 'very.b'] and typed 'very'
-            # we want to switch from 'very.b' to 'very.a' because a) if the
-            # suggestion equals current text, prompt-toolkit aborts suggesting
-            # b) user likely would not be interested in 'very' anyways (they
-            # already typed it).
-            if query + suggestion != other_than:
-                self.skip_lines = line_number
-                break
-        else:
-            # no matches found, cycle back to beginning
-            self.skip_lines = 0
+        pass
 
     def down(self, query: str, other_than: str, history: History) -> None:
-        self._cancel_running_llm_task()
-        for suggestion, line_number in self._find_previous_match(
-            query, self.skip_lines, history
-        ):
-            if query + suggestion != other_than:
-                self.skip_lines = line_number
-                break
-        else:
-            # no matches found, cycle to end
-            for suggestion, line_number in self._find_previous_match(
-                query, float("Inf"), history
-            ):
-                if query + suggestion != other_than:
-                    self.skip_lines = line_number
-                    break
+        pass
 
     def _cancel_running_llm_task(self) -> None:
         """
@@ -327,9 +201,7 @@ class NavigableAutoSuggestFromHistory(AutoSuggestFromHistory):
 
         Do not use in the constructor, as `_init_llm_provider` can trigger slow side-effects.
         """
-        if self._llm_provider_instance is None and self._init_llm_provider:
-            self._llm_provider_instance = self._init_llm_provider()
-        return self._llm_provider_instance
+        pass
 
     async def _trigger_llm(self, buffer) -> None:
         """
@@ -337,33 +209,7 @@ class NavigableAutoSuggestFromHistory(AutoSuggestFromHistory):
 
         If there is a currently running llm task, it will cancel it.
         """
-        # we likely want to store the current cursor position, and cancel if the cursor has moved.
-        try:
-            import jupyter_ai_magics
-        except ModuleNotFoundError:
-            jupyter_ai_magics = None
-        if not self._llm_provider:
-            warnings.warn("No LLM provider found, cannot trigger LLM completions")
-            return
-        if jupyter_ai_magics is None:
-            warnings.warn("LLM Completion requires `jupyter_ai_magics` to be installed")
-
-        self._cancel_running_llm_task()
-
-        async def error_catcher(buffer):
-            """
-            This catches and log any errors, as otherwise this is just
-            lost in the void of the future running task.
-            """
-            try:
-                await self._trigger_llm_core(buffer)
-            except Exception as e:
-                get_ipython().log.error("error %s", e)
-                raise
-
-        # here we need a cancellable task so we can't just await the error caught
-        self._llm_task = asyncio.create_task(error_catcher(buffer))
-        await self._llm_task
+        pass
 
     async def _trigger_llm_core(self, buffer: Buffer):
         """
@@ -388,54 +234,7 @@ class NavigableAutoSuggestFromHistory(AutoSuggestFromHistory):
         stream_inline_completions, I'm not sure it is the case for all
         providers.
         """
-        try:
-            import jupyter_ai.completions.models as jai_models
-        except ModuleNotFoundError:
-            jai_models = None
-
-        if not jai_models:
-            raise ValueError("jupyter-ai is not installed")
-
-        if not self._llm_provider:
-            raise ValueError("No LLM provider found, cannot trigger LLM completions")
-
-        hm = buffer.history.shell.history_manager
-        prefix = self._llm_prefixer(hm)
-        get_ipython().log.debug("prefix: %s", prefix)
-
-        self._request_number += 1
-        request_number = self._request_number
-
-        request = jai_models.InlineCompletionRequest(
-            number=request_number,
-            prefix=prefix + buffer.document.text_before_cursor,
-            suffix=buffer.document.text_after_cursor,
-            mime="text/x-python",
-            stream=True,
-            path=None,
-            language="python",
-            cell_id=None,
-        )
-
-        async for reply_and_chunks in self._llm_provider.stream_inline_completions(
-            request
-        ):
-            if self._request_number != request_number:
-                # If a new suggestion was requested, skip processing this one.
-                return
-            if isinstance(reply_and_chunks, jai_models.InlineCompletionReply):
-                if len(reply_and_chunks.list.items) > 1:
-                    raise ValueError(
-                        "Terminal IPython cannot deal with multiple LLM suggestions at once"
-                    )
-                buffer.suggestion = Suggestion(
-                    reply_and_chunks.list.items[0].insertText
-                )
-                buffer.on_suggestion_set.fire()
-            elif isinstance(reply_and_chunks, jai_models.InlineCompletionStreamChunk):
-                buffer.suggestion = Suggestion(reply_and_chunks.response.insertText)
-                buffer.on_suggestion_set.fire()
-        return
+        pass
 
 
 async def llm_autosuggestion(event: KeyPressEvent):
@@ -448,40 +247,17 @@ async def llm_autosuggestion(event: KeyPressEvent):
     Provisional as of 8.32, may change without warnings
 
     """
-    _MIN_LINES = 5
-    provider = get_ipython().auto_suggest
-    if not isinstance(provider, NavigableAutoSuggestFromHistory):
-        return
-    doc = event.current_buffer.document
-    lines_to_insert = max(0, _MIN_LINES - doc.line_count + doc.cursor_position_row)
-    for _ in range(lines_to_insert):
-        event.current_buffer.insert_text("\n", move_cursor=False, fire_event=False)
-
-    await provider._trigger_llm(event.current_buffer)
+    pass
 
 
 def accept_or_jump_to_end(event: KeyPressEvent):
     """Apply autosuggestion or jump to end of line."""
-    buffer = event.current_buffer
-    d = buffer.document
-    after_cursor = d.text[d.cursor_position :]
-    lines = after_cursor.split("\n")
-    end_of_current_line = lines[0].strip()
-    suggestion = buffer.suggestion
-    if (suggestion is not None) and (suggestion.text) and (end_of_current_line == ""):
-        buffer.insert_text(suggestion.text)
-    else:
-        nc.end_of_line(event)
+    pass
 
 
 def accept(event: KeyPressEvent):
     """Accept autosuggestion"""
-    buffer = event.current_buffer
-    suggestion = buffer.suggestion
-    if suggestion:
-        buffer.insert_text(suggestion.text)
-    else:
-        nc.forward_char(event)
+    pass
 
 
 def discard(event: KeyPressEvent):
@@ -492,115 +268,51 @@ def discard(event: KeyPressEvent):
 
 def accept_word(event: KeyPressEvent):
     """Fill partial autosuggestion by word"""
-    buffer = event.current_buffer
-    suggestion = buffer.suggestion
-    if suggestion:
-        t = re.split(r"(\S+\s+)", suggestion.text)
-        buffer.insert_text(next((x for x in t if x), ""))
-    else:
-        nc.forward_word(event)
+    pass
 
 
 def accept_character(event: KeyPressEvent):
     """Fill partial autosuggestion by character"""
-    b = event.current_buffer
-    suggestion = b.suggestion
-    if suggestion and suggestion.text:
-        b.insert_text(suggestion.text[0])
+    pass
 
 
 def accept_and_keep_cursor(event: KeyPressEvent):
     """Accept autosuggestion and keep cursor in place"""
-    buffer = event.current_buffer
-    old_position = buffer.cursor_position
-    suggestion = buffer.suggestion
-    if suggestion:
-        buffer.insert_text(suggestion.text)
-        buffer.cursor_position = old_position
+    pass
 
 
 def accept_and_move_cursor_left(event: KeyPressEvent):
     """Accept autosuggestion and move cursor left in place"""
-    accept_and_keep_cursor(event)
-    nc.backward_char(event)
+    pass
 
 
 def _update_hint(buffer: Buffer):
-    if buffer.auto_suggest:
-        suggestion = buffer.auto_suggest.get_suggestion(buffer, buffer.document)
-        buffer.suggestion = suggestion
+    pass
 
 
 def backspace_and_resume_hint(event: KeyPressEvent):
     """Resume autosuggestions after deleting last character"""
-    nc.backward_delete_char(event)
-    _update_hint(event.current_buffer)
+    pass
 
 
 def resume_hinting(event: KeyPressEvent):
     """Resume autosuggestions"""
-    pass_through.reply(event)
-    # Order matters: if update happened first and event reply second, the
-    # suggestion would be auto-accepted if both actions are bound to same key.
-    _update_hint(event.current_buffer)
+    pass
 
 
 def up_and_update_hint(event: KeyPressEvent):
     """Go up and update hint"""
-    current_buffer = event.current_buffer
-
-    current_buffer.auto_up(count=event.arg)
-    _update_hint(current_buffer)
+    pass
 
 
 def down_and_update_hint(event: KeyPressEvent):
     """Go down and update hint"""
-    current_buffer = event.current_buffer
-
-    current_buffer.auto_down(count=event.arg)
-    _update_hint(current_buffer)
+    pass
 
 
 def accept_token(event: KeyPressEvent):
     """Fill partial autosuggestion by token"""
-    b = event.current_buffer
-    suggestion = b.suggestion
-
-    if suggestion:
-        prefix = _get_query(b.document)
-        text = prefix + suggestion.text
-
-        tokens: List[Optional[str]] = [None, None, None]
-        substrings = [""]
-        i = 0
-
-        for token in generate_tokens(StringIO(text).readline):
-            if token.type == tokenize.NEWLINE:
-                index = len(text)
-            else:
-                index = text.index(token[1], len(substrings[-1]))
-            substrings.append(text[:index])
-            tokenized_so_far = substrings[-1]
-            if tokenized_so_far.startswith(prefix):
-                if i == 0 and len(tokenized_so_far) > len(prefix):
-                    tokens[0] = tokenized_so_far[len(prefix) :]
-                    substrings.append(tokenized_so_far)
-                    i += 1
-                tokens[i] = token[1]
-                if i == 2:
-                    break
-                i += 1
-
-        if tokens[0]:
-            to_insert: str
-            insert_text = substrings[-2]
-            if tokens[1] and len(tokens[1]) == 1:
-                insert_text = substrings[-1]
-            to_insert = insert_text[len(prefix) :]
-            b.insert_text(to_insert)
-            return
-
-    nc.forward_word(event)
+    pass
 
 
 Provider = Union[AutoSuggestFromHistory, NavigableAutoSuggestFromHistory, None]
@@ -617,42 +329,14 @@ def _swap_autosuggestion(
     they most likely want something else than what was suggested (otherwise
     they would have accepted the suggestion).
     """
-    suggestion = buffer.suggestion
-    if not suggestion:
-        return
-
-    query = _get_query(buffer.document)
-    current = query + suggestion.text
-
-    direction_method(query=query, other_than=current, history=buffer.history)
-
-    new_suggestion = provider.get_suggestion(buffer, buffer.document)
-    buffer.suggestion = new_suggestion
+    pass
 
 
 def swap_autosuggestion_up(event: KeyPressEvent):
     """Get next autosuggestion from history."""
-    shell = get_ipython()
-    provider = shell.auto_suggest
-
-    if not isinstance(provider, NavigableAutoSuggestFromHistory):
-        return
-
-    return _swap_autosuggestion(
-        buffer=event.current_buffer, provider=provider, direction_method=provider.up
-    )
+    pass
 
 
 def swap_autosuggestion_down(event: KeyPressEvent):
     """Get previous autosuggestion from history."""
-    shell = get_ipython()
-    provider = shell.auto_suggest
-
-    if not isinstance(provider, NavigableAutoSuggestFromHistory):
-        return
-
-    return _swap_autosuggestion(
-        buffer=event.current_buffer,
-        provider=provider,
-        direction_method=provider.down,
-    )
+    pass

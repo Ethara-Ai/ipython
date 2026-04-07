@@ -68,10 +68,7 @@ class OSMagics(Magics):
         """
         Test for executable on a POSIX system
         """
-        if os.access(file.path, os.X_OK):
-            # will fail on maxOS if access is not X_OK
-            return file.is_file()
-        return False
+        pass
 
 
 
@@ -79,16 +76,13 @@ class OSMagics(Magics):
         """
         Test for executable file on non POSIX system
         """
-        return file.is_file() and self.execre.match(file.name) is not None
+        pass
 
     def isexec(self, file):
         """
         Test for executable file on non POSIX system
         """
-        if self.is_posix:
-            return self._isexec_POSIX(file)
-        else:
-            return self._isexec_WIN(file)
+        pass
 
 
     @skip_doctest
@@ -155,47 +149,13 @@ class OSMagics(Magics):
 
           In [1]: cat?
           Repr: <alias cat for 'cat'>"""
-
-        par = parameter_s.strip()
-        if not par:
-            aliases = sorted(self.shell.alias_manager.aliases)
-            # stored = self.shell.db.get('stored_aliases', {} )
-            # for k, v in stored:
-            #     atab.append(k, v[0])
-
-            print("Total number of aliases:", len(aliases))
-            sys.stdout.flush()
-            return aliases
-
-        # Now try to define a new one
-        try:
-            alias,cmd = par.split(None, 1)
-        except TypeError:
-            print(oinspect.getdoc(self.alias))
-            return
-        
-        try:
-            self.shell.alias_manager.define_alias(alias, cmd)
-        except AliasError as e:
-            print(e)
+        pass
     # end magic_alias
 
     @line_magic
     def unalias(self, parameter_s=''):
         """Remove an alias"""
-
-        aname = parameter_s.strip()
-        try:
-            self.shell.alias_manager.undefine_alias(aname)
-        except ValueError as e:
-            print(e)
-            return
-        
-        stored = self.shell.db.get('stored_aliases', {} )
-        if aname in stored:
-            print("Removing %stored alias",aname)
-            del stored[aname]
-            self.shell.db['stored_aliases'] = stored
+        pass
 
     @line_magic
     def rehashx(self, parameter_s=''):
@@ -211,71 +171,7 @@ class OSMagics(Magics):
         This function also resets the root module cache of module completer,
         used on slow filesystems.
         """
-        from IPython.core.alias import InvalidAliasError
-
-        # for the benefit of module completer in ipy_completers.py
-        del self.shell.db['rootmodules_cache']
-
-        path = [os.path.abspath(os.path.expanduser(p)) for p in
-            os.environ.get('PATH','').split(os.pathsep)]
-
-        syscmdlist = []
-        savedir = os.getcwd()
-
-        # Now walk the paths looking for executables to alias.
-        try:
-            # write the whole loop for posix/Windows so we don't have an if in
-            # the innermost part
-            if self.is_posix:
-                for pdir in path:
-                    try:
-                        os.chdir(pdir)
-                    except OSError:
-                        continue
-
-                    # for python 3.6+ rewrite to: with os.scandir(pdir) as dirlist:
-                    dirlist = os.scandir(path=pdir)
-                    for ff in dirlist:
-                        if self.isexec(ff):
-                            fname = ff.name
-                            try:
-                                # Removes dots from the name since ipython
-                                # will assume names with dots to be python.
-                                if not self.shell.alias_manager.is_alias(fname):
-                                    self.shell.alias_manager.define_alias(
-                                        fname.replace('.',''), fname)
-                            except InvalidAliasError:
-                                pass
-                            else:
-                                syscmdlist.append(fname)
-            else:
-                no_alias = Alias.blacklist
-                for pdir in path:
-                    try:
-                        os.chdir(pdir)
-                    except OSError:
-                        continue
-
-                    # for python 3.6+ rewrite to: with os.scandir(pdir) as dirlist:
-                    dirlist = os.scandir(pdir)
-                    for ff in dirlist:
-                        fname = ff.name
-                        base, ext = os.path.splitext(fname)
-                        if self.isexec(ff) and base.lower() not in no_alias:
-                            if ext.lower() == '.exe':
-                                fname = base
-                                try:
-                                    # Removes dots from the name since ipython
-                                    # will assume names with dots to be python.
-                                    self.shell.alias_manager.define_alias(
-                                        base.lower().replace('.',''), fname)
-                                except InvalidAliasError:
-                                    pass
-                                syscmdlist.append(fname)
-
-            self.shell.db['syscmdlist'] = syscmdlist
-        finally:
-            os.chdir(savedir)
+        pass
 
     @skip_doctest
     @line_magic
@@ -289,10 +185,7 @@ class OSMagics(Magics):
           In [9]: pwd
           Out[9]: '/home/tsuser/sprint/ipython'
         """
-        try:
-            return os.getcwd()
-        except FileNotFoundError as e:
-            raise UsageError("CWD no longer exists - please use %cd to change directory.") from e
+        pass
 
     @skip_doctest
     @line_magic
@@ -336,98 +229,7 @@ class OSMagics(Magics):
           In [10]: cd parent/child
           /home/tsuser/parent/child
         """
-
-        try:
-            oldcwd = os.getcwd()
-        except FileNotFoundError:
-            # Happens if the CWD has been deleted.
-            oldcwd = None
-
-        numcd = re.match(r'(-)(\d+)$',parameter_s)
-        # jump in directory history by number
-        if numcd:
-            nn = int(numcd.group(2))
-            try:
-                ps = self.shell.user_ns['_dh'][nn]
-            except IndexError:
-                print('The requested directory does not exist in history.')
-                return
-            else:
-                opts = {}
-        elif parameter_s.startswith('--'):
-            ps = None
-            fallback = None
-            pat = parameter_s[2:]
-            dh = self.shell.user_ns['_dh']
-            # first search only by basename (last component)
-            for ent in reversed(dh):
-                if pat in os.path.basename(ent) and os.path.isdir(ent):
-                    ps = ent
-                    break
-
-                if fallback is None and pat in ent and os.path.isdir(ent):
-                    fallback = ent
-
-            # if we have no last part match, pick the first full path match
-            if ps is None:
-                ps = fallback
-
-            if ps is None:
-                print("No matching entry in directory history")
-                return
-            else:
-                opts = {}
-
-
-        else:
-            opts, ps = self.parse_options(parameter_s, 'qb', mode='string')
-        # jump to previous
-        if ps == '-':
-            try:
-                ps = self.shell.user_ns['_dh'][-2]
-            except IndexError as e:
-                raise UsageError('%cd -: No previous directory to change to.') from e
-        # jump to bookmark if needed
-        else:
-            if not os.path.isdir(ps) or 'b' in opts:
-                bkms = self.shell.db.get('bookmarks', {})
-
-                if ps in bkms:
-                    target = bkms[ps]
-                    print('(bookmark:%s) -> %s' % (ps, target))
-                    ps = target
-                else:
-                    if 'b' in opts:
-                        raise UsageError("Bookmark '%s' not found.  "
-                              "Use '%%bookmark -l' to see your bookmarks." % ps)
-
-        # at this point ps should point to the target dir
-        if ps:
-            try:
-                os.chdir(os.path.expanduser(ps))
-                if hasattr(self.shell, 'term_title') and self.shell.term_title:
-                    set_term_title(self.shell.term_title_format.format(cwd=abbrev_cwd()))
-            except OSError:
-                print(sys.exc_info()[1])
-            else:
-                cwd = pathlib.Path.cwd()
-                dhist = self.shell.user_ns['_dh']
-                if oldcwd != cwd:
-                    dhist.append(cwd)
-                    self.shell.db['dhist'] = compress_dhist(dhist)[-100:]
-
-        else:
-            os.chdir(self.shell.home_dir)
-            if hasattr(self.shell, 'term_title') and self.shell.term_title:
-                set_term_title(self.shell.term_title_format.format(cwd="~"))
-            cwd = pathlib.Path.cwd()
-            dhist = self.shell.user_ns['_dh']
-
-            if oldcwd != cwd:
-                dhist.append(cwd)
-                self.shell.db["dhist"] = compress_dhist(dhist)[-100:]
-        if "q" not in opts and not self.cd_force_quiet and self.shell.user_ns["_dh"]:
-            print(self.shell.user_ns["_dh"][-1])
+        pass
 
     @line_magic
     def env(self, parameter_s=''):
@@ -441,25 +243,7 @@ class OSMagics(Magics):
           :``%env var=val``: set value for var
           :``%env var=$val``: set value for var, using python expansion if possible
         """
-        if parameter_s.strip():
-            split = '=' if '=' in parameter_s else ' '
-            bits = parameter_s.split(split)
-            if len(bits) == 1:
-                key = parameter_s.strip()
-                if key in os.environ:
-                    return os.environ[key]
-                else:
-                    err = "Environment does not have key: {0}".format(key)
-                    raise UsageError(err)
-            if len(bits) > 1:
-                return self.set_env(parameter_s)
-        env = dict(os.environ)
-        # hide likely secrets when printing the whole environment
-        for key in list(env):
-            if any(s in key.lower() for s in ('key', 'token', 'secret')):
-                env[key] = '<hidden>'
-
-        return env
+        pass
 
     @line_magic
     def set_env(self, parameter_s):
@@ -472,24 +256,7 @@ class OSMagics(Magics):
           :``%set_env var=val``: set value for var
           :``%set_env var=$val``: set value for var, using python expansion if possible
         """
-        split = '=' if '=' in parameter_s else ' '
-        bits = parameter_s.split(split, 1)
-        if not parameter_s.strip() or len(bits)<2:
-            raise UsageError("usage is 'set_env var=val'")
-        var = bits[0].strip()
-        val = bits[1].strip()
-        if re.match(r'.*\s.*', var):
-            # an environment variable with whitespace is almost certainly
-            # not what the user intended.  what's more likely is the wrong
-            # split was chosen, ie for "set_env cmd_args A=B", we chose
-            # '=' for the split and should have chosen ' '.  to get around
-            # this, users should just assign directly to os.environ or use
-            # standard magic {var} expansion.
-            err = "refusing to set env var with whitespace: '{0}'"
-            err = err.format(val)
-            raise UsageError(err)
-        os.environ[var] = val
-        print('env: {0}={1}'.format(var,val))
+        pass
 
     @line_magic
     def pushd(self, parameter_s=''):
@@ -498,30 +265,18 @@ class OSMagics(Magics):
         Usage:\\
           %pushd ['dirname']
         """
-
-        dir_s = self.shell.dir_stack
-        tgt = os.path.expanduser(parameter_s)
-        cwd = os.getcwd().replace(self.shell.home_dir,'~')
-        if tgt:
-            self.cd(parameter_s)
-        dir_s.insert(0,cwd)
-        return self.shell.run_line_magic('dirs', '')
+        pass
 
     @line_magic
     def popd(self, parameter_s=''):
         """Change to directory popped off the top of the stack.
         """
-        if not self.shell.dir_stack:
-            raise UsageError("%popd on empty stack")
-        top = self.shell.dir_stack.pop(0)
-        self.cd(top)
-        print("popd ->",top)
+        pass
 
     @line_magic
     def dirs(self, parameter_s=''):
         """Return the current directory stack."""
-
-        return self.shell.dir_stack
+        pass
 
     @line_magic
     def dhist(self, parameter_s=''):
@@ -539,27 +294,7 @@ class OSMagics(Magics):
         cd -<TAB>.
 
         """
-
-        dh = self.shell.user_ns['_dh']
-        if parameter_s:
-            try:
-                args = map(int,parameter_s.split())
-            except:
-                self.arg_err(self.dhist)
-                return
-            if len(args) == 1:
-                ini,fin = max(len(dh)-(args[0]),0),len(dh)
-            elif len(args) == 2:
-                ini,fin = args
-                fin = min(fin, len(dh))
-            else:
-                self.arg_err(self.dhist)
-                return
-        else:
-            ini,fin = 0,len(dh)
-        print('Directory history (kept in _dh)')
-        for i in range(ini, fin):
-            print("%d: %s" % (i, dh[i]))
+        pass
 
     @skip_doctest
     @line_magic
@@ -653,29 +388,7 @@ class OSMagics(Magics):
             .n (or .nlstr): value as newline-separated string.
             .s (or .spstr): value as space-separated string.
         """
-
-        opts,args = self.parse_options(parameter_s, 'lv')
-        # Try to get a variable name and command to run
-        try:
-            # the variable name must be obtained from the parse_options
-            # output, which uses shlex.split to strip options out.
-            var,_ = args.split('=', 1)
-            var = var.strip()
-            # But the command has to be extracted from the original input
-            # parameter_s, not on what parse_options returns, to avoid the
-            # quote stripping which shlex.split performs on it.
-            _,cmd = parameter_s.split('=', 1)
-        except ValueError:
-            var,cmd = '',''
-        # If all looks ok, proceed
-        split = 'l' in opts
-        out = self.shell.getoutput(cmd, split=split)
-        if 'v' in opts:
-            print('%s ==\n%s' % (var, pformat(out)))
-        if var:
-            self.shell.user_ns.update({var:out})
-        else:
-            return out
+        pass
 
     @line_cell_magic
     def sx(self, line='', cell=None):
@@ -718,18 +431,7 @@ class OSMagics(Magics):
 
         This is very useful when trying to use such lists as arguments to
         system commands."""
-        
-        if cell is None:
-            # line magic
-            return self.shell.getoutput(line)
-        else:
-            opts,args = self.parse_options(line, '', 'out=')
-            output = self.shell.getoutput(cell)
-            out_name = opts.get('out', opts.get('o'))
-            if out_name:
-                self.shell.user_ns[out_name] = output
-            else:
-                return output
+        pass
 
     system = line_cell_magic('system')(sx)
     bang = cell_magic('!')(sx)
@@ -753,46 +455,7 @@ class OSMagics(Magics):
 
         Your bookmarks persist through IPython sessions, but they are
         associated with each profile."""
-
-        opts,args = self.parse_options(parameter_s,'drl',mode='list')
-        if len(args) > 2:
-            raise UsageError("%bookmark: too many arguments")
-
-        bkms = self.shell.db.get('bookmarks',{})
-
-        if 'd' in opts:
-            try:
-                todel = args[0]
-            except IndexError as e:
-                raise UsageError(
-                    "%bookmark -d: must provide a bookmark to delete") from e
-            else:
-                try:
-                    del bkms[todel]
-                except KeyError as e:
-                    raise UsageError(
-                        "%%bookmark -d: Can't delete bookmark '%s'" % todel) from e
-
-        elif 'r' in opts:
-            bkms = {}
-        elif 'l' in opts:
-            bks = sorted(bkms)
-            if bks:
-                size = max(map(len, bks))
-            else:
-                size = 0
-            fmt = '%-'+str(size)+'s -> %s'
-            print('Current bookmarks:')
-            for bk in bks:
-                print(fmt % (bk, bkms[bk]))
-        else:
-            if not args:
-                raise UsageError("%bookmark: You must specify the bookmark name")
-            elif len(args)==1:
-                bkms[args[0]] = os.getcwd()
-            elif len(args)==2:
-                bkms[args[0]] = args[1]
-        self.shell.db['bookmarks'] = bkms
+        pass
 
     @line_magic
     def pycat(self, parameter_s=''):
@@ -812,13 +475,7 @@ class OSMagics(Magics):
         %pycat myMacro
         %pycat http://www.example.com/myscript.py
         """
-        try:
-            cont = self.shell.find_user_code(parameter_s, skip_encoding_cookie=False)
-        except (ValueError, IOError):
-            print("Error: no such file, variable, URL, history range or macro")
-            return
-
-        page.page(self.shell.pycolorize(source_to_unicode(cont)))
+        pass
 
     @magic_arguments.magic_arguments()
     @magic_arguments.argument(
@@ -836,20 +493,4 @@ class OSMagics(Magics):
 
         The file will be overwritten unless the -a (--append) flag is specified.
         """
-        args = magic_arguments.parse_argstring(self.writefile, line)
-        if re.match(r'^(\'.*\')|(".*")$', args.filename):
-            filename = os.path.expanduser(args.filename[1:-1])
-        else:
-            filename = os.path.expanduser(args.filename)
-            
-        if os.path.exists(filename):
-            if args.append:
-                print("Appending to %s" % filename)
-            else:
-                print("Overwriting %s" % filename)
-        else:
-            print("Writing %s" % filename)
-        
-        mode = 'a' if args.append else 'w'
-        with io.open(filename, mode, encoding='utf-8') as f:
-            f.write(cell)
+        pass

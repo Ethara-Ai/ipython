@@ -116,21 +116,13 @@ class ConstexprDetector(ast.NodeVisitor):
 
     @contextlib.contextmanager
     def disallow_builtins_exceptions(self) -> Generator[None, None, None]:
-        prev_allow = self._allow_builtins_exceptions
-        self._allow_builtins_exceptions = False
-        try:
-            yield
-        finally:
-            self._allow_builtins_exceptions = prev_allow
+        pass
 
     def visit_Attribute(self, node: ast.Attribute) -> None:
-        with self.disallow_builtins_exceptions():
-            self.visit(node.value)
+        pass
 
     def visit_Name(self, node: ast.Name) -> None:
-        if self._allow_builtins_exceptions and hasattr(builtins, node.id):
-            return
-        self.is_constexpr = False
+        pass
 
     def visit(self, node: ast.AST) -> None:
         if not self.is_constexpr:
@@ -188,11 +180,11 @@ class DeduperReloader(DeduperReloaderPatchingMixin):
 
     @property
     def enabled(self) -> bool:
-        return self._enabled and platform.python_implementation() == "CPython"
+        pass
 
     @enabled.setter
     def enabled(self, value: bool) -> None:
-        self._enabled = value
+        pass
 
     def update_sources(self) -> None:
         """

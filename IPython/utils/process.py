@@ -46,10 +46,7 @@ def find_cmd(cmd):
     cmd : str
         The command line program to look for.
     """
-    path = shutil.which(cmd)
-    if path is None:
-        raise FindCmdError('command could not be found: %s' % cmd)
-    return path
+    pass
 
 
 def abbrev_cwd():

@@ -22,7 +22,7 @@ def pyfunc():
     ...
     0 1 1 2 2 3
     """
-    return "pyfunc"
+    pass
 
 
 def ipyfunc():
@@ -42,4 +42,4 @@ def ipyfunc():
        ...:
     Out[4]: 0 1 1 2 2 3
     """
-    return "ipyfunc"
+    pass

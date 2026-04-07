@@ -48,7 +48,7 @@ class PayloadManager(Configurable):
         self._payload.append(data)
 
     def read_payload(self):
-        return self._payload
+        pass
 
     def clear_payload(self):
-        self._payload = []
+        pass

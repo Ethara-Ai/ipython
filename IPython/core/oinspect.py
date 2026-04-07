@@ -91,7 +91,7 @@ class OInfo:
 
 
 def pylight(code):
-    return highlight(code, PythonLexer(), HtmlFormatter(noclasses=True))
+    pass
 
 # builtin docstrings to ignore
 _func_call_docstring = types.FunctionType.__call__.__doc__
@@ -173,15 +173,7 @@ def object_info(
     **kw,
 ) -> InfoDict:
     """Make an object info dict with all fields present."""
-    infodict = dict(kw)
-    infodict.update({k: None for k in _info_fields if k not in infodict})
-    infodict["name"] = name  # type: ignore
-    infodict["found"] = found  # type: ignore
-    infodict["isclass"] = isclass  # type: ignore
-    infodict["isalias"] = isalias  # type: ignore
-    infodict["ismagic"] = ismagic  # type: ignore
-
-    return InfoDict(**infodict)  # type:ignore
+    pass
 
 
 def get_encoding(obj):
@@ -189,23 +181,7 @@ def get_encoding(obj):
 
     Returns None if obj is not defined in a sourcefile.
     """
-    ofile = find_file(obj)
-    # run contents of file through pager starting at line where the object
-    # is defined, as long as the file isn't binary and is actually on the
-    # filesystem.
-    if ofile is None:
-        return None
-    elif ofile.endswith(('.so', '.dll', '.pyd')):
-        return None
-    elif not os.path.isfile(ofile):
-        return None
-    else:
-        # Print only text files, not extension binaries.  Note that
-        # getsourcelines returns lineno with 1-offset and page() uses
-        # 0-offset, so we must adjust.
-        with stdlib_io.open(ofile, 'rb') as buffer:   # Tweaked to use io.open for Python 2
-            encoding, _lines = openpy.detect_encoding(buffer.readline)
-        return encoding
+    pass
 
 
 def getdoc(obj) -> Union[str, None]:
@@ -365,20 +341,7 @@ def find_source_lines(obj):
     lineno : int
         The line number where the object definition starts.
     """
-    obj = _get_wrapped(obj)
-
-    try:
-        lineno = inspect.getsourcelines(obj)[1]
-    except TypeError:
-        # For instances, try the class object like getsource() does
-        try:
-            lineno = inspect.getsourcelines(obj.__class__)[1]
-        except (OSError, TypeError):
-            return None
-    except OSError:
-        return None
-
-    return lineno
+    pass
 
 
 _sentinel = object()
@@ -414,7 +377,7 @@ class Inspector(Configurable):
         self.set_theme_name(theme_name)
 
     def format(self, *args, **kwargs):
-        return self.parser.format(*args, **kwargs)
+        pass
 
     def _getdef(self,obj,oname='') -> Union[str,None]:
         """Return the call signature for any callable object.
@@ -430,7 +393,7 @@ class Inspector(Configurable):
 
     def __head(self, h: str) -> str:
         """Return a header string with proper colors."""
-        return PyColorize.theme_table[self._theme_name].format([(Token.Header, h)])
+        pass
 
     def set_theme_name(self, name: str):
         assert name == name.lower()
@@ -439,44 +402,17 @@ class Inspector(Configurable):
         self.parser.theme_name = name
 
     def set_active_scheme(self, scheme: str):
-        warnings.warn(
-            "set_active_scheme is deprecated and replaced by set_theme_name as of IPython 9.0",
-            DeprecationWarning,
-            stacklevel=2,
-        )
-        assert scheme == scheme.lower()
-        if scheme is not None and self._theme_name != scheme:
-            self._theme_name = scheme
-            self.parser.theme_name = scheme
+        pass
 
     def noinfo(self, msg, oname):
         """Generic message when no information is found."""
-        print('No %s found' % msg, end=' ')
-        if oname:
-            print('for %s' % oname)
-        else:
-            print()
+        pass
 
     def pdef(self, obj, oname=''):
         """Print the call signature for any callable object.
 
         If the object is a class, print the constructor information."""
-
-        if not callable(obj):
-            print('Object is not callable.')
-            return
-
-        header = ''
-
-        if inspect.isclass(obj):
-            header = self.__head('Class constructor information:\n')
-
-
-        output = self._getdef(obj,oname)
-        if output is None:
-            self.noinfo('definition header',oname)
-        else:
-            print(header,self.format(output), end=' ')
+        pass
 
     # In Python 3, all classes are new-style, so they all have __init__.
     @skip_doctest
@@ -512,68 +448,15 @@ class Inspector(Configurable):
         In [6]: %pdoc obj2
         No documentation found for obj2
         """
-
-        lines = []
-        ds = getdoc(obj)
-        if formatter:
-            ds = formatter(ds).get('plain/text', ds)
-        if ds:
-            lines.append(self.__head("Class docstring:"))
-            lines.append(indent(ds))
-        if inspect.isclass(obj) and hasattr(obj, '__init__'):
-            init_ds = getdoc(obj.__init__)
-            if init_ds is not None:
-                lines.append(self.__head("Init docstring:"))
-                lines.append(indent(init_ds))
-        elif hasattr(obj,'__call__'):
-            call_ds = getdoc(obj.__call__)
-            if call_ds:
-                lines.append(self.__head("Call docstring:"))
-                lines.append(indent(call_ds))
-
-        if not lines:
-            self.noinfo('documentation',oname)
-        else:
-            page.page('\n'.join(lines))
+        pass
 
     def psource(self, obj, oname=''):
         """Print the source code for an object."""
-
-        # Flush the source cache because inspect can return out-of-date source
-        linecache.checkcache()
-        try:
-            src = getsource(obj, oname=oname)
-        except Exception:
-            src = None
-
-        if src is None:
-            self.noinfo('source', oname)
-        else:
-            page.page(self.format(src))
+        pass
 
     def pfile(self, obj, oname=''):
         """Show the whole file where an object was defined."""
-
-        lineno = find_source_lines(obj)
-        if lineno is None:
-            self.noinfo('file', oname)
-            return
-
-        ofile = find_file(obj)
-        # run contents of file through pager starting at line where the object
-        # is defined, as long as the file isn't binary and is actually on the
-        # filesystem.
-        if ofile is None:
-            print("Could not find file for object")
-        elif ofile.endswith((".so", ".dll", ".pyd")):
-            print("File %r is binary, not printing." % ofile)
-        elif not os.path.isfile(ofile):
-            print('File %r does not exist, not printing.' % ofile)
-        else:
-            # Print only text files, not extension binaries.  Note that
-            # getsourcelines returns lineno with 1-offset and page() uses
-            # 0-offset, so we must adjust.
-            page.page(self.format(openpy.read_py_file(ofile, skip_encoding_cookie=False)), lineno - 1)
+        pass
 
 
     def _mime_format(self, text:str, formatter=None) -> dict:
@@ -592,61 +475,11 @@ class Inspector(Configurable):
         Formatters returning strings are supported but this behavior is deprecated.
 
         """
-        defaults = {
-            "text/plain": text,
-            "text/html": f"<pre>{html.escape(text)}</pre>",
-        }
-
-        if formatter is None:
-            return defaults
-        else:
-            formatted = formatter(text)
-
-            if not isinstance(formatted, dict):
-                # Handle the deprecated behavior of a formatter returning
-                # a string instead of a mime bundle.
-                return {"text/plain": formatted, "text/html": f"<pre>{formatted}</pre>"}
-
-            else:
-                return dict(defaults, **formatted)
+        pass
 
     def format_mime(self, bundle: UnformattedBundle) -> Bundle:
         """Format a mimebundle being created by _make_info_unformatted into a real mimebundle"""
-        # Format text/plain mimetype
-        assert isinstance(bundle["text/plain"], list)
-        for item in bundle["text/plain"]:
-            assert isinstance(item, tuple)
-
-        new_b: Bundle = {}
-        lines = []
-        _len = max(len(h) for h, _ in bundle["text/plain"])
-
-        for head, body in bundle["text/plain"]:
-            body = body.strip("\n")
-            delim = "\n" if "\n" in body else " "
-            lines.append(
-                f"{self.__head(head+':')}{(_len - len(head))*' '}{delim}{body}"
-            )
-
-        new_b["text/plain"] = "\n".join(lines)
-
-        if "text/html" in bundle:
-            assert isinstance(bundle["text/html"], list)
-            for item in bundle["text/html"]:
-                assert isinstance(item, tuple)
-            # Format the text/html mimetype
-            if isinstance(bundle["text/html"], (list, tuple)):
-                # bundle['text/html'] is a list of (head, formatted body) pairs
-                new_b["text/html"] = "\n".join(
-                    f"<h1>{head}</h1>\n{body}" for (head, body) in bundle["text/html"]
-                )
-
-        for k in bundle.keys():
-            if k in ("text/html", "text/plain"):
-                continue
-            else:
-                new_b[k] = bundle[k]  # type:ignore
-        return new_b
+        pass
 
     def _append_info_field(
         self,
@@ -658,91 +491,13 @@ class Inspector(Configurable):
         formatter,
     ):
         """Append an info value to the unformatted mimebundle being constructed by _make_info_unformatted"""
-        if title in omit_sections or key in omit_sections:
-            return
-        field = info[key]
-        if field is not None:
-            formatted_field = self._mime_format(field, formatter)
-            bundle["text/plain"].append((title, formatted_field["text/plain"]))
-            bundle["text/html"].append((title, formatted_field["text/html"]))
+        pass
 
     def _make_info_unformatted(
         self, obj, info, formatter, detail_level, omit_sections
     ) -> UnformattedBundle:
         """Assemble the mimebundle as unformatted lists of information"""
-        bundle: UnformattedBundle = {
-            "text/plain": [],
-            "text/html": [],
-        }
-
-        # A convenience function to simplify calls below
-        def append_field(
-            bundle: UnformattedBundle, title: str, key: str, formatter=None
-        ):
-            self._append_info_field(
-                bundle,
-                title=title,
-                key=key,
-                info=info,
-                omit_sections=omit_sections,
-                formatter=formatter,
-            )
-
-        def code_formatter(text) -> Bundle:
-            return {
-                'text/plain': self.format(text),
-                'text/html': pylight(text)
-            }
-
-        if info["isalias"]:
-            append_field(bundle, "Repr", "string_form")
-
-        elif info['ismagic']:
-            if detail_level > 0:
-                append_field(bundle, "Source", "source", code_formatter)
-            else:
-                append_field(bundle, "Docstring", "docstring", formatter)
-            append_field(bundle, "File", "file")
-
-        elif info['isclass'] or is_simple_callable(obj):
-            # Functions, methods, classes
-            append_field(bundle, "Signature", "definition", code_formatter)
-            append_field(bundle, "Init signature", "init_definition", code_formatter)
-            append_field(bundle, "Docstring", "docstring", formatter)
-            if detail_level > 0 and info["source"]:
-                append_field(bundle, "Source", "source", code_formatter)
-            else:
-                append_field(bundle, "Init docstring", "init_docstring", formatter)
-
-            append_field(bundle, "File", "file")
-            append_field(bundle, "Type", "type_name")
-            append_field(bundle, "Subclasses", "subclasses")
-
-        else:
-            # General Python objects
-            append_field(bundle, "Signature", "definition", code_formatter)
-            append_field(bundle, "Call signature", "call_def", code_formatter)
-            append_field(bundle, "Type", "type_name")
-            append_field(bundle, "String form", "string_form")
-
-            # Namespace
-            if info["namespace"] != "Interactive":
-                append_field(bundle, "Namespace", "namespace")
-
-            append_field(bundle, "Length", "length")
-            append_field(bundle, "File", "file")
-
-            # Source or docstring, depending on detail level and whether
-            # source found.
-            if detail_level > 0 and info["source"]:
-                append_field(bundle, "Source", "source", code_formatter)
-            else:
-                append_field(bundle, "Docstring", "docstring", formatter)
-
-            append_field(bundle, "Class docstring", "class_docstring", formatter)
-            append_field(bundle, "Init docstring", "init_docstring", formatter)
-            append_field(bundle, "Call docstring", "call_docstring", formatter)
-        return bundle
+        pass
 
 
     def _get_info(
@@ -770,45 +525,7 @@ class Inspector(Configurable):
         omit_sections : list[str]
             Titles or keys to omit from output (can be set, tuple, etc., anything supporting `in`)
         """
-
-        info_dict = self.info(obj, oname=oname, info=info, detail_level=detail_level)
-        omit_sections = list(omit_sections)
-
-        bundle = self._make_info_unformatted(
-            obj,
-            info_dict,
-            formatter,
-            detail_level=detail_level,
-            omit_sections=omit_sections,
-        )
-        if self.mime_hooks:
-            hook_data = InspectorHookData(
-                obj=obj,
-                info=info,
-                info_dict=info_dict,
-                detail_level=detail_level,
-                omit_sections=omit_sections,
-            )
-            for key, hook in self.mime_hooks.items():  # type:ignore
-                required_parameters = [
-                    parameter
-                    for parameter in inspect.signature(hook).parameters.values()
-                    if parameter.default != inspect.Parameter.default
-                ]
-                if len(required_parameters) == 1:
-                    res = hook(hook_data)
-                else:
-                    warnings.warn(
-                        "MIME hook format changed in IPython 8.22; hooks should now accept"
-                        " a single parameter (InspectorHookData); support for hooks requiring"
-                        " two-parameters (obj and info) will be removed in a future version",
-                        DeprecationWarning,
-                        stacklevel=2,
-                    )
-                    res = hook(obj, info)
-                if res is not None:
-                    bundle[key] = res
-        return self.format_mime(bundle)
+        pass
 
     def pinfo(
         self,
@@ -843,13 +560,7 @@ class Inspector(Configurable):
 
         - omit_sections: set of section keys and titles to omit
         """
-        assert info is not None
-        info_b: Bundle = self._get_info(
-            obj, oname, formatter, info, detail_level, omit_sections=omit_sections
-        )
-        if not enable_html_pager:
-            del info_b["text/html"]
-        page.page(info_b)
+        pass
 
     def info(self, obj, oname="", info=None, detail_level=0) -> InfoDict:
         """Compute a dict with detailed information about an object.
@@ -1128,48 +839,7 @@ class Inspector(Configurable):
 
           - list_types(False): list all available object types for object matching.
         """
-        # print('ps pattern:<%r>' % pattern)  # dbg
-
-        # defaults
-        type_pattern = 'all'
-        filter = ''
-
-        # list all object types
-        if list_types:
-            page.page('\n'.join(sorted(typestr2type)))
-            return
-
-        cmds = pattern.split()
-        len_cmds  =  len(cmds)
-        if len_cmds == 1:
-            # Only filter pattern given
-            filter = cmds[0]
-        elif len_cmds == 2:
-            # Both filter and type specified
-            filter,type_pattern = cmds
-        else:
-            raise ValueError('invalid argument string for psearch: <%s>' %
-                             pattern)
-
-        # filter search namespaces
-        for name in ns_search:
-            if name not in ns_table:
-                raise ValueError('invalid namespace <%s>. Valid names: %s' %
-                                 (name,ns_table.keys()))
-
-        # print('type_pattern:',type_pattern)  # dbg
-        search_result, namespaces_seen = set(), set()
-        for ns_name in ns_search:
-            ns = ns_table[ns_name]
-            # Normally, locals and globals are the same, so we just check one.
-            if id(ns) in namespaces_seen:
-                continue
-            namespaces_seen.add(id(ns))
-            tmp_res = list_namespace(ns, type_pattern, filter,
-                                    ignore_case=ignore_case, show_all=show_all)
-            search_result.update(tmp_res)
-
-        page.page('\n'.join(sorted(search_result)))
+        pass
 
 
 def _render_signature(obj_signature, obj_name) -> str:

@@ -51,10 +51,4 @@ def inputhook(context):
 
     :param context: An `InputHookContext` instance.
     """
-
-    def _main_quit(*a, **kw):
-        gtk.main_quit()
-        return False
-
-    gobject.io_add_watch(context.fileno(), gobject.IO_IN, _main_quit)
-    gtk.main()
+    pass

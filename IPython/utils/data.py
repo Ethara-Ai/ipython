@@ -30,19 +30,7 @@ def uniq_stable(elems: Iterable[T]) -> list[T]:
     Note: All elements in the input must be hashable for this routine
     to work, as it internally uses a set for efficiency reasons.
     """
-    warnings.warn(
-        "uniq_stable is deprecated since IPython 9.8 and will be removed in a future version. "
-        "It was never part of the public API.",
-        DeprecationWarning,
-        stacklevel=2,
-    )
-    seen: set[T] = set()
-    result: list[T] = []
-    for x in elems:
-        if x not in seen:
-            seen.add(x)
-            result.append(x)
-    return result
+    pass
 
 
 def chop(seq: Sequence[T], size: int) -> list[Sequence[T]]:

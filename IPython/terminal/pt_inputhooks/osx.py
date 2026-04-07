@@ -22,17 +22,15 @@ msg = objc.objc_msgSend
 
 def _utf8(s):
     """ensure utf8 bytes"""
-    if not isinstance(s, bytes):
-        s = s.encode('utf8')
-    return s
+    pass
 
 def n(name):
     """create a selector name (for ObjC methods)"""
-    return objc.sel_registerName(_utf8(name))
+    pass
 
 def C(classname):
     """get an ObjC Class by name"""
-    return objc.objc_getClass(_utf8(classname))
+    pass
 
 # end obj-c boilerplate from appnope
 
@@ -77,53 +75,17 @@ kCFRunLoopCommonModes = void_p.in_dll(CoreFoundation, 'kCFRunLoopCommonModes')
 
 def _NSApp():
     """Return the global NSApplication instance (NSApp)"""
-    objc.objc_msgSend.argtypes = [void_p, void_p]
-    return msg(C('NSApplication'), n('sharedApplication'))
+    pass
 
 
 def _wake(NSApp):
     """Wake the Application"""
-    objc.objc_msgSend.argtypes = [
-        void_p,
-        void_p,
-        void_p,
-        void_p,
-        void_p,
-        void_p,
-        void_p,
-        void_p,
-        void_p,
-        void_p,
-        void_p,
-    ]
-    event = msg(
-        C("NSEvent"),
-        n(
-            "otherEventWithType:location:modifierFlags:"
-            "timestamp:windowNumber:context:subtype:data1:data2:"
-        ),
-        15,  # Type
-        0,  # location
-        0,  # flags
-        0,  # timestamp
-        0,  # window
-        None,  # context
-        0,  # subtype
-        0,  # data1
-        0,  # data2
-    )
-    objc.objc_msgSend.argtypes = [void_p, void_p, void_p, void_p]
-    msg(NSApp, n('postEvent:atStart:'), void_p(event), True)
+    pass
 
 
 def _input_callback(fdref, flags, info):
     """Callback to fire when there's input to be read"""
-    CFFileDescriptorInvalidate(fdref)
-    CFRelease(fdref)
-    NSApp = _NSApp()
-    objc.objc_msgSend.argtypes = [void_p, void_p, void_p]
-    msg(NSApp, n('stop:'), NSApp)
-    _wake(NSApp)
+    pass
 
 _c_callback_func_type = ctypes.CFUNCTYPE(None, void_p, void_p, void_p)
 _c_input_callback = _c_callback_func_type(_input_callback)
@@ -131,17 +93,9 @@ _c_input_callback = _c_callback_func_type(_input_callback)
 
 def _stop_on_read(fd):
     """Register callback to stop eventloop when there's data on fd"""
-    fdref = CFFileDescriptorCreate(None, fd, False, _c_input_callback, None)
-    CFFileDescriptorEnableCallBacks(fdref, kCFFileDescriptorReadCallBack)
-    source = CFFileDescriptorCreateRunLoopSource(None, fdref, 0)
-    loop = CFRunLoopGetCurrent()
-    CFRunLoopAddSource(loop, source, kCFRunLoopCommonModes)
-    CFRelease(source)
+    pass
 
 
 def inputhook(context):
     """Inputhook for Cocoa (NSApp)"""
-    NSApp = _NSApp()
-    _stop_on_read(context.fileno())
-    objc.objc_msgSend.argtypes = [void_p, void_p]
-    msg(NSApp, n('run'))
+    pass

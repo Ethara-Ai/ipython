@@ -177,9 +177,7 @@ class Doc2UnitTester:
 def ipdocstring(func):
     """Change the function docstring via ip2py.
     """
-    if func.__doc__ is not None:
-        func.__doc__ = ip2py(func.__doc__)
-    return func
+    pass
 
         
 # Make an instance of the classes for public use

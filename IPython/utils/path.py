@@ -36,24 +36,11 @@ if sys.platform == 'win32':
         'c:\\\\Documents and Settings'
 
         """
-        try:
-            import ctypes
-        except ImportError as e: 
-            raise ImportError('you need to have ctypes installed for this to work') from e
-        _GetLongPathName = ctypes.windll.kernel32.GetLongPathNameW
-        _GetLongPathName.argtypes = [ctypes.c_wchar_p, ctypes.c_wchar_p,
-            ctypes.c_uint ]
-
-        buf = ctypes.create_unicode_buffer(260)
-        rv = _GetLongPathName(path, buf, 260)
-        if rv == 0 or rv > 260:
-            return path
-        else:
-            return buf.value
+        pass
 else:
     def _get_long_path_name(path):
         """Dummy no-op."""
-        return path
+        pass
 
 
 
@@ -63,7 +50,7 @@ def get_long_path_name(path):
     On Windows this expands any ~ in the paths. On other platforms, it is
     a null operation.
     """
-    return _get_long_path_name(path)
+    pass
 
 
 def compress_user(path: str) -> str:
@@ -127,26 +114,7 @@ def filefind(filename: str, path_dirs=None) -> str:
     ------
     IOError
     """
-
-    # If paths are quoted, abspath gets confused, strip them...
-    filename = filename.strip('"').strip("'")
-    # If the input is an absolute path, just check it exists
-    if os.path.isabs(filename) and os.path.isfile(filename):
-        return filename
-
-    if path_dirs is None:
-        path_dirs = ("",)
-    elif isinstance(path_dirs, str):
-        path_dirs = (path_dirs,)
-
-    for path in path_dirs:
-        if path == '.': path = os.getcwd()
-        testname = expand_path(os.path.join(path, filename))
-        if os.path.isfile(testname):
-            return os.path.abspath(testname)
-
-    raise IOError("File %r does not exist in any of the search paths: %r" %
-                  (filename, path_dirs) )
+    pass
 
 
 class HomeDirError(Exception):
@@ -220,18 +188,7 @@ def get_xdg_cache_dir():
 
     This is only for non-OS X posix (Linux,Unix,etc.) systems.
     """
-
-    env = os.environ
-
-    if os.name == "posix":
-        # Linux, Unix, AIX, etc.
-        # use ~/.cache if empty OR not set
-        xdg = env.get("XDG_CACHE_HOME", None) or os.path.join(get_home_dir(), '.cache')
-        if xdg and _writable_dir(xdg):
-            assert isinstance(xdg, str)
-            return xdg
-
-    return None
+    pass
 
 
 def expand_path(s: str) -> str:
@@ -259,11 +216,7 @@ def expand_path(s: str) -> str:
 
 def unescape_glob(string):
     """Unescape glob pattern in `string`."""
-    def unescape(s):
-        for pattern in '*[]!?':
-            s = s.replace(r'\{0}'.format(pattern), pattern)
-        return s
-    return '\\'.join(map(unescape, string.split('\\\\')))
+    pass
 
 
 def shellglob(args):
@@ -289,15 +242,7 @@ def link(src, dst):
     Note that the special errno ``ENOLINK`` will be returned if ``os.link`` isn't
     supported by the operating system.
     """
-
-    if not hasattr(os, "link"):
-        return ENOLINK
-    link_errno = 0
-    try:
-        os.link(src, dst)
-    except OSError as e:
-        link_errno = e.errno
-    return link_errno
+    pass
 
 
 def link_or_copy(src, dst):
@@ -309,32 +254,7 @@ def link_or_copy(src, dst):
     will be used if the target already exists, then that file will be moved
     into place.
     """
-
-    if os.path.isdir(dst):
-        dst = os.path.join(dst, os.path.basename(src))
-
-    link_errno = link(src, dst)
-    if link_errno == errno.EEXIST:
-        if os.stat(src).st_ino == os.stat(dst).st_ino:
-            # dst is already a hard link to the correct file, so we don't need
-            # to do anything else. If we try to link and rename the file
-            # anyway, we get duplicate files - see http://bugs.python.org/issue21876
-            return
-
-        new_dst = dst + "-temp-%04X" %(random.randint(1, 16**4), )
-        try:
-            link_or_copy(src, new_dst)
-        except:
-            try:
-                os.remove(new_dst)
-            except OSError:
-                pass
-            raise
-        os.rename(new_dst, dst)
-    elif link_errno != 0:
-        # Either link isn't supported, or the filesystem doesn't support
-        # linking, or 'src' and 'dst' are on different filesystems.
-        shutil.copy(src, dst)
+    pass
 
 def ensure_dir_exists(path: str, mode: int=0o755):
     """ensure that a directory exists
@@ -344,11 +264,4 @@ def ensure_dir_exists(path: str, mode: int=0o755):
 
     The default permissions are 755, which differ from os.makedirs default of 777.
     """
-    if not os.path.exists(path):
-        try:
-            os.makedirs(path, mode=mode)
-        except OSError as e:
-            if e.errno != errno.EEXIST:
-                raise
-    elif not os.path.isdir(path):
-        raise IOError("%r exists but is not a directory" % path)
+    pass

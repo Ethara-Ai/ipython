@@ -79,7 +79,7 @@ class Tee:
             self.close()
 
     def isatty(self):
-        return False
+        pass
 
 def ask_yes_no(prompt, default=None, interrupt=None):
     """Asks a question and returns a boolean (y/n) answer.
@@ -130,8 +130,4 @@ def temp_pyfile(src: str, ext: str='.py') -> str:
     (filename, open filehandle)
         It is the caller's responsibility to close the open file and unlink it.
     """
-    fname = tempfile.mkstemp(ext)[1]
-    with open(Path(fname), "w", encoding="utf-8") as f:
-        f.write(src)
-        f.flush()
-    return fname
+    pass

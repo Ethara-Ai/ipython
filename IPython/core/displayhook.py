@@ -63,7 +63,7 @@ class DisplayHook(Configurable):
 
     @property
     def prompt_count(self):
-        return self.shell.execution_count - 1
+        pass
 
     #-------------------------------------------------------------------------
     # Methods used in __call__. Override these methods to modify the behavior
@@ -72,29 +72,11 @@ class DisplayHook(Configurable):
 
     def check_for_underscore(self):
         """Check if the user has set the '_' variable by hand."""
-        # If something injected a '_' variable in __builtin__, delete
-        # ipython's automatic one so we don't clobber that.  gettext() in
-        # particular uses _, so we need to stay away from it.
-        if '_' in builtin_mod.__dict__:
-            try:
-                user_value = self.shell.user_ns['_']
-                if user_value is not self._:
-                    return
-                del self.shell.user_ns['_']
-            except KeyError:
-                pass
+        pass
 
     def quiet(self):
         """Should we silence the display hook because of ';'?"""
-        # do not print output if input ends in ';'
-
-        try:
-            cell = self.shell.history_manager.input_hist_parsed[-1]
-        except IndexError:
-            # some uses of ipshellembed may fail here
-            return False
-
-        return self.semicolon_at_end_of_expression(cell)
+        pass
 
     @staticmethod
     def semicolon_at_end_of_expression(expression):
@@ -113,11 +95,11 @@ class DisplayHook(Configurable):
 
     def start_displayhook(self):
         """Start the displayhook, initializing resources."""
-        self._is_active = True
+        pass
 
     @property
     def is_active(self):
-        return self._is_active
+        pass
 
     def write_output_prompt(self):
         """Write the output prompt.
@@ -125,11 +107,7 @@ class DisplayHook(Configurable):
         The default implementation simply writes the prompt to
         ``sys.stdout``.
         """
-        # Use write, not print which adds an extra space.
-        sys.stdout.write(self.shell.separate_out)
-        outprompt = 'Out[{}]: '.format(self.shell.execution_count - 1)
-        if self.do_full_cache:
-            sys.stdout.write(outprompt)
+        pass
 
     def compute_format_data(self, result):
         """Compute format data of the object to be displayed.
@@ -161,7 +139,7 @@ class DisplayHook(Configurable):
             of metadata associated with each output.
 
         """
-        return self.shell.display_formatter.format(result)
+        pass
 
     # This can be set to True by the write_output_prompt method in a subclass
     prompt_end_newline = False
@@ -181,90 +159,22 @@ class DisplayHook(Configurable):
         md_dict : dict (optional)
             The metadata dict to be associated with the display data.
         """
-        if 'text/plain' not in format_dict:
-            # nothing to do
-            return
-        # We want to print because we want to always make sure we have a
-        # newline, even if all the prompt separators are ''. This is the
-        # standard IPython behavior.
-        result_repr = format_dict['text/plain']
-        if '\n' in result_repr:
-            # So that multi-line strings line up with the left column of
-            # the screen, instead of having the output prompt mess up
-            # their first line.
-            # We use the prompt template instead of the expanded prompt
-            # because the expansion may add ANSI escapes that will interfere
-            # with our ability to determine whether or not we should add
-            # a newline.
-            if not self.prompt_end_newline:
-                # But avoid extraneous empty lines.
-                result_repr = '\n' + result_repr
-
-        try:
-            print(result_repr)
-        except UnicodeEncodeError:
-            # If a character is not supported by the terminal encoding replace
-            # it with its \u or \x representation
-            print(result_repr.encode(sys.stdout.encoding,'backslashreplace').decode(sys.stdout.encoding))
+        pass
 
     def update_user_ns(self, result):
         """Update user_ns with various things like _, __, _1, etc."""
-
-        # Avoid recursive reference when displaying _oh/Out
-        if self.cache_size and result is not self.shell.user_ns['_oh']:
-            if len(self.shell.user_ns['_oh']) >= self.cache_size and self.do_full_cache:
-                self.cull_cache()
-
-            # Don't overwrite '_' and friends if '_' is in __builtin__
-            # (otherwise we cause buggy behavior for things like gettext). and
-            # do not overwrite _, __ or ___ if one of these has been assigned
-            # by the user.
-            update_unders = True
-            for unders in ['_'*i for i in range(1,4)]:
-                if unders not in self.shell.user_ns:
-                    continue
-                if getattr(self, unders) is not self.shell.user_ns.get(unders):
-                    update_unders = False
-
-            self.___ = self.__
-            self.__ = self._
-            self._ = result
-
-            if ('_' not in builtin_mod.__dict__) and (update_unders):
-                self.shell.push({'_':self._,
-                                 '__':self.__,
-                                '___':self.___}, interactive=False)
-
-            # hackish access to top-level  namespace to create _1,_2... dynamically
-            to_main = {}
-            if self.do_full_cache:
-                new_result = '_%s' % self.prompt_count
-                to_main[new_result] = result
-                self.shell.push(to_main, interactive=False)
-                self.shell.user_ns['_oh'][self.prompt_count] = result
+        pass
 
     def fill_exec_result(self, result):
-        if self.exec_result is not None:
-            self.exec_result.result = result
+        pass
 
     def log_output(self, format_dict):
         """Log the output."""
-        self.shell.history_manager.outputs[self.prompt_count].append(
-            HistoryOutput(output_type="execute_result", bundle=format_dict)
-        )
-        if "text/plain" not in format_dict:
-            # nothing to do
-            return
-        if self.shell.logger.log_output:
-            self.shell.logger.log_write(format_dict['text/plain'], 'output')
-        self.shell.history_manager.output_hist_reprs[self.prompt_count] = \
-                                                    format_dict['text/plain']
+        pass
 
     def finish_displayhook(self):
         """Finish up all displayhook activities."""
-        sys.stdout.write(self.shell.separate_out2)
-        sys.stdout.flush()
-        self._is_active = False
+        pass
 
     def __call__(self, result=None):
         """Printing with history cache management.
@@ -286,17 +196,7 @@ class DisplayHook(Configurable):
 
     def cull_cache(self):
         """Output cache is full, cull the oldest entries"""
-        oh = self.shell.user_ns.get('_oh', {})
-        sz = len(oh)
-        cull_count = max(int(sz * self.cull_fraction), 2)
-        warn('Output cache limit (currently {sz} entries) hit.\n'
-             'Flushing oldest {cull_count} entries.'.format(sz=sz, cull_count=cull_count))
-
-        for i, n in enumerate(sorted(oh)):
-            if i >= cull_count:
-                break
-            self.shell.user_ns.pop('_%i' % n, None)
-            oh.pop(n, None)
+        pass
 
     def flush(self):
         if not self.do_full_cache:

@@ -30,8 +30,7 @@ class NamedFileInTemporaryDirectory:
         self.file = open(path, mode, bufsize, encoding=encoding)
 
     def cleanup(self):
-        self.file.close()
-        self._tmpdir.cleanup()
+        pass
 
     __del__ = cleanup
 

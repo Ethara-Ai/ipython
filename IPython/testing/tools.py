@@ -64,9 +64,7 @@ def full_path(startPath: str, files: list[str]) -> list[str]:
     ['/a.txt', '/b.txt']
 
     """
-    assert isinstance(files, list)
-    base = os.path.split(startPath)[0]
-    return [ os.path.join(base,f) for f in files ]
+    pass
 
 
 def parse_test_output(txt: str) -> Tuple[int, int]:
@@ -87,28 +85,7 @@ def parse_test_output(txt: str) -> Tuple[int, int]:
     nerr, nfail
       number of errors and failures.
     """
-
-    err_m = re.search(r'^FAILED \(errors=(\d+)\)', txt, re.MULTILINE)
-    if err_m:
-        nerr = int(err_m.group(1))
-        nfail = 0
-        return  nerr, nfail
-
-    fail_m = re.search(r'^FAILED \(failures=(\d+)\)', txt, re.MULTILINE)
-    if fail_m:
-        nerr = 0
-        nfail = int(fail_m.group(1))
-        return  nerr, nfail
-
-    both_m = re.search(r'^FAILED \(errors=(\d+), failures=(\d+)\)', txt,
-                       re.MULTILINE)
-    if both_m:
-        nerr = int(both_m.group(1))
-        nfail = int(both_m.group(2))
-        return  nerr, nfail
-
-    # If the input didn't match any of these forms, assume no error/failures
-    return 0, 0
+    pass
 
 
 # So nose doesn't think this is a test
@@ -271,25 +248,12 @@ class TempFileMixin(unittest.TestCase):
 
     def mktmp(self, src: str, ext: str='.py'):
         """Make a valid python temp file."""
-        fname = temp_pyfile(src, ext)
-        if not hasattr(self, 'tmps'):
-            self.tmps=[]
-        self.tmps.append(fname)
-        self.fname = fname
+        pass
 
     def tearDown(self):
         # If the tmpfile wasn't made because of skipped tests, like in
         # win32, there's nothing to cleanup.
-        if hasattr(self, 'tmps'):
-            for fname in self.tmps:
-                # If the tmpfile wasn't made because of skipped tests, like in
-                # win32, there's nothing to cleanup.
-                try:
-                    os.unlink(fname)
-                except:
-                    # On Windows, even though we close the file, we still can't
-                    # delete it.  I have no clue why
-                    pass
+        pass
 
     def __enter__(self):
         return self
@@ -387,11 +351,7 @@ class AssertNotPrints(AssertPrints):
 @contextmanager
 def make_tempfile(name):
     """Create an empty, named, temporary file for the duration of the context."""
-    open(name, "w", encoding="utf-8").close()
-    try:
-        yield
-    finally:
-        os.unlink(name)
+    pass
 
 def fake_input(inputs):
     """Temporarily replace the input() function to return the given values
@@ -404,33 +364,14 @@ def fake_input(inputs):
     Values are returned in order. If input() is called again after the last value
     was used, EOFError is raised.
     """
-    it = iter(inputs)
-    def mock_input(prompt=''):
-        try:
-            return next(it)
-        except StopIteration as e:
-            raise EOFError('No more inputs given') from e
-
-    return patch('builtins.input', mock_input)
+    pass
 
 def help_output_test(subcommand=''):
     """test that `ipython [subcommand] -h` works"""
-    cmd = get_ipython_cmd() + [subcommand, '-h']
-    out, err, rc = get_output_error_code(cmd)
-    assert rc == 0, err
-    assert "Traceback" not in err
-    assert "Options" in out
-    assert "--help-all" in out
-    return out, err
+    pass
 
 
 def help_all_output_test(subcommand=''):
     """test that `ipython [subcommand] --help-all` works"""
-    cmd = get_ipython_cmd() + [subcommand, '--help-all']
-    out, err, rc = get_output_error_code(cmd)
-    assert rc == 0, err
-    assert "Traceback" not in err
-    assert "Options" in out
-    assert "Class" in out
-    return out, err
+    pass
 

@@ -348,15 +348,7 @@ class Demo:
         """Get the current block index, validating and checking status.
 
         Returns None if the demo is finished"""
-
-        if index is None:
-            if self.finished:
-                print('Demo finished.  Use <demo_name>.reset() if you want to rerun it.')
-                return None
-            index = self.block_index
-        else:
-            self._validate_index(index)
-        return index
+        pass
 
     def seek(self,index):
         """Move the current seek pointer to the given block.
@@ -371,18 +363,17 @@ class Demo:
 
     def back(self,num=1):
         """Move the seek pointer back num blocks (default is 1)."""
-        self.seek(self.block_index-num)
+        pass
 
     def jump(self,num=1):
         """Jump a given number of blocks relative to the current one.
 
         The offset can be positive or negative, defaults to 1."""
-        self.seek(self.block_index+num)
+        pass
 
     def again(self):
         """Move the seek pointer back one block and re-execute."""
-        self.back(1)
-        self()
+        pass
 
     def edit(self,index=None):
         """Edit a block.
@@ -394,55 +385,15 @@ class Demo:
         an editor and use reload() when you make changes to the file.  This
         method is meant to let you change a block during a demonstration for
         explanatory purposes, without damaging your original script."""
-
-        index = self._get_index(index)
-        if index is None:
-            return
-        # decrease the index by one (unless we're at the very beginning), so
-        # that the default demo.edit() call opens up the sblock we've last run
-        if index>0:
-            index -= 1
-
-        filename = self.shell.mktempfile(self.src_blocks[index])
-        self.shell.hooks.editor(filename, 1)
-        with open(Path(filename), "r", encoding="utf-8") as f:
-            new_block = f.read()
-        # update the source and colored block
-        self.src_blocks[index] = new_block
-        self.src_blocks_colored[index] = self.highlight(new_block)
-        self.block_index = index
-        # call to run with the newly edited index
-        self()
+        pass
 
     def show(self,index=None):
         """Show a single block on screen"""
-
-        index = self._get_index(index)
-        if index is None:
-            return
-
-        print(self.marquee('<%s> block # %s (%s remaining)' %
-                           (self.title,index,self.nblocks-index-1)))
-        print(self.src_blocks_colored[index])
-        sys.stdout.flush()
+        pass
 
     def show_all(self):
         """Show entire demo on screen, block by block"""
-
-        fname = self.title
-        title = self.title
-        nblocks = self.nblocks
-        silent = self._silent
-        marquee = self.marquee
-        for index,block in enumerate(self.src_blocks_colored):
-            if silent[index]:
-                print(marquee('<%s> SILENT block # %s (%s remaining)' %
-                              (title,index,nblocks-index-1)))
-            else:
-                print(marquee('<%s> block # %s (%s remaining)' %
-                              (title,index,nblocks-index-1)))
-            print(block, end=' ')
-        sys.stdout.flush()
+        pass
 
     def run_cell(self,source):
         """Execute a string with one or more lines of code"""
@@ -507,7 +458,7 @@ class Demo:
     # customize the behavior of of their demos.
     def marquee(self,txt='',width=78,mark='*'):
         """Return the input string centered in a 'marquee'."""
-        return marquee(txt,width,mark)
+        pass
 
     def pre_cmd(self):
         """Method called before executing each block."""
@@ -519,25 +470,7 @@ class Demo:
 
     def highlight(self, block):
         """Method called on each block to highlight it content"""
-        tokens = pygments.lex(block, self.python_lexer)
-        if self.format_rst:
-            from pygments.token import Token
-            toks = []
-            for token in tokens:
-                if token[0] == Token.String.Doc and len(token[1]) > 6:
-                    toks += pygments.lex(token[1][:3], self.python_lexer)
-                    # parse doc string content by rst lexer
-                    toks += pygments.lex(token[1][3:-3], self.rst_lexer)
-                    toks += pygments.lex(token[1][-3:], self.python_lexer)
-                elif token[0] == Token.Comment.Single:
-                    toks.append((Token.Comment.Single, token[1][0]))
-                    # parse comment content by rst lexer
-                    # remove the extra newline added by rst lexer
-                    toks += list(pygments.lex(token[1][1:], self.rst_lexer))[:-1]
-                else:
-                    toks.append(token)
-            tokens = toks
-        return pygments.format(tokens, self.formatter)
+        pass
 
 
 class IPythonDemo(Demo):
@@ -615,14 +548,13 @@ class ClearMixin:
 
     def marquee(self,txt='',width=78,mark='*'):
         """Blank marquee that returns '' no matter what the input."""
-        return ''
+        pass
 
     def pre_cmd(self):
         """Method called before executing each block.
 
         This one simply clears the screen."""
-        from IPython.utils.terminal import _term_clear
-        _term_clear()
+        pass
 
 class ClearDemo(ClearMixin,Demo):
     pass

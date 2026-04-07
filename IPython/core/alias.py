@@ -220,8 +220,7 @@ class AliasManager(Configurable):
 
     @property
     def aliases(self) -> list:
-        return [(n, func.cmd) for (n, func) in self.linemagics.items()
-                            if isinstance(func, Alias)]
+        pass
 
     def soft_define_alias(self, name, cmd):
         """Define an alias, but don't raise on an AliasError."""
@@ -261,8 +260,4 @@ class AliasManager(Configurable):
 
     def retrieve_alias(self, name):
         """Retrieve the command to which an alias expands."""
-        caller = self.get_alias(name)
-        if caller:
-            return caller.cmd
-        else:
-            raise ValueError('%s is not an alias' % name)
+        pass

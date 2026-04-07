@@ -13,8 +13,7 @@ class _InputHook:
         )
 
     def quit(self, *args, **kwargs):
-        self._quit = True
-        return False
+        pass
 
     def run(self):
         context = GLib.MainContext.default()
@@ -23,5 +22,4 @@ class _InputHook:
 
 
 def inputhook(context):
-    hook = _InputHook(context)
-    hook.run()
+    pass

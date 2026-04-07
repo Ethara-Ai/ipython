@@ -140,13 +140,7 @@ class LineInfo:
         .. deprecated:: 9.8
             Use ``shell._ofind(line_info.ifun)`` directly instead.
         """
-        warnings.warn(
-            "LineInfo.ofind() is deprecated since IPython 9.9. "
-            "Use shell._ofind(line_info.ifun) directly instead.",
-            DeprecationWarning,
-            stacklevel=2,
-        )
-        return ip._ofind(self.ifun)
+        pass
 
     def __str__(self) -> str:
         return "LineInfo [%s|%s|%s|%s]" % (self.pre, self.esc, self.ifun, self.the_rest)

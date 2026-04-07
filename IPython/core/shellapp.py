@@ -240,9 +240,7 @@ class InteractiveShellApp(Configurable):
     user_ns = Instance(dict, args=None, allow_none=True)
     @observe('user_ns')
     def _user_ns_changed(self, change):
-        if self.shell is not None:
-            self.shell.user_ns = change['new']
-            self.shell.init_user_ns()
+        pass
 
     def init_path(self):
         """Add current working directory, '', to sys.path
@@ -260,59 +258,14 @@ class InteractiveShellApp(Configurable):
         .. versionchanged:: 9.7
             Respect sys.flags.safe_path (PYTHONSAFEPATH and -P flag)
         """
-        if "" in sys.path or self.ignore_cwd or sys.flags.safe_path:
-            return
-        for idx, path in enumerate(sys.path):
-            parent, last_part = os.path.split(path)
-            if last_part in {'site-packages', 'dist-packages'}:
-                break
-        else:
-            # no site-packages or dist-packages found (?!)
-            # back to original behavior of inserting at the front
-            idx = 0
-        sys.path.insert(idx, '')
+        pass
 
     def init_shell(self):
         raise NotImplementedError("Override in subclasses")
 
     def init_gui_pylab(self):
         """Enable GUI event loop integration, taking pylab into account."""
-        enable = False
-        shell = self.shell
-        if self.pylab:
-            enable = lambda key: shell.enable_pylab(key, import_all=self.pylab_import_all)
-            key = self.pylab
-        elif self.matplotlib:
-            enable = shell.enable_matplotlib
-            key = self.matplotlib
-        elif self.gui:
-            enable = shell.enable_gui
-            key = self.gui
-
-        if not enable:
-            return
-
-        try:
-            r = enable(key)
-        except ImportError:
-            self.log.warning("Eventloop or matplotlib integration failed. Is matplotlib installed?")
-            self.shell.showtraceback()
-            return
-        except Exception:
-            self.log.warning("GUI event loop or pylab initialization failed")
-            self.shell.showtraceback()
-            return
-
-        if isinstance(r, tuple):
-            gui, backend = r[:2]
-            self.log.info("Enabling GUI event loop integration, "
-                      "eventloop=%s, matplotlib=%s", gui, backend)
-            if key == "auto":
-                print("Using matplotlib backend: %s" % backend)
-        else:
-            gui = r
-            self.log.info("Enabling GUI event loop integration, "
-                      "eventloop=%s", gui)
+        pass
 
     def init_extensions(self):
         """Load all IPython extensions in IPythonApp.extensions.
@@ -320,181 +273,31 @@ class InteractiveShellApp(Configurable):
         This uses the :meth:`ExtensionManager.load_extensions` to load all
         the extensions listed in ``self.extensions``.
         """
-        try:
-            self.log.debug("Loading IPython extensions...")
-            extensions = (
-                self.default_extensions + self.extensions + self.extra_extensions
-            )
-            for ext in extensions:
-                try:
-                    self.log.info("Loading IPython extension: %s", ext)
-                    self.shell.extension_manager.load_extension(ext)
-                except:
-                    if self.reraise_ipython_extension_failures:
-                        raise
-                    msg = ("Error in loading extension: {ext}\n"
-                           "Check your config files in {location}".format(
-                               ext=ext,
-                               location=self.profile_dir.location
-                           ))
-                    self.log.warning(msg, exc_info=True)
-        except:
-            if self.reraise_ipython_extension_failures:
-                raise
-            self.log.warning("Unknown error in loading extensions:", exc_info=True)
+        pass
 
     def init_code(self):
         """run the pre-flight code, specified via exec_lines"""
-        self._run_startup_files()
-        self._run_exec_lines()
-        self._run_exec_files()
-
-        # Hide variables defined here from %who etc.
-        if self.hide_initial_ns:
-            self.shell.user_ns_hidden.update(self.shell.user_ns)
-
-        # command-line execution (ipython -i script.py, ipython -m module)
-        # should *not* be excluded from %whos
-        self._run_cmd_line_code()
-        self._run_module()
-
-        # flush output, so itwon't be attached to the first cell
-        sys.stdout.flush()
-        sys.stderr.flush()
-        self.shell._sys_modules_keys = set(sys.modules.keys())
+        pass
 
     def _run_exec_lines(self):
         """Run lines of code in IPythonApp.exec_lines in the user's namespace."""
-        if not self.exec_lines:
-            return
-        try:
-            self.log.debug("Running code from IPythonApp.exec_lines...")
-            for line in self.exec_lines:
-                try:
-                    self.log.info("Running code in user namespace: %s" %
-                                  line)
-                    self.shell.run_cell(line, store_history=False)
-                except:
-                    self.log.warning("Error in executing line in user "
-                                  "namespace: %s" % line)
-                    self.shell.showtraceback()
-        except:
-            self.log.warning("Unknown error in handling IPythonApp.exec_lines:")
-            self.shell.showtraceback()
+        pass
 
     def _exec_file(self, fname, shell_futures=False):
-        try:
-            full_filename = filefind(fname, [u'.', self.ipython_dir])
-        except IOError:
-            self.log.warning("File not found: %r"%fname)
-            return
-        # Make sure that the running script gets a proper sys.argv as if it
-        # were run from a system shell.
-        save_argv = sys.argv
-        sys.argv = [full_filename] + self.extra_args[1:]
-        try:
-            if os.path.isfile(full_filename):
-                self.log.info("Running file in user namespace: %s" %
-                              full_filename)
-                # Ensure that __file__ is always defined to match Python
-                # behavior.
-                with preserve_keys(self.shell.user_ns, '__file__'):
-                    self.shell.user_ns['__file__'] = fname
-                    if full_filename.endswith('.ipy') or full_filename.endswith('.ipynb'):
-                        self.shell.safe_execfile_ipy(full_filename,
-                                                     shell_futures=shell_futures)
-                    else:
-                        # default to python, even without extension
-                        self.shell.safe_execfile(full_filename,
-                                                 self.shell.user_ns,
-                                                 shell_futures=shell_futures,
-                                                 raise_exceptions=True)
-        finally:
-            sys.argv = save_argv
+        pass
 
     def _run_startup_files(self):
         """Run files from profile startup directory"""
-        startup_dirs = [self.profile_dir.startup_dir] + [
-            os.path.join(p, 'startup') for p in chain(ENV_CONFIG_DIRS, SYSTEM_CONFIG_DIRS)
-        ]
-        startup_files = []
-
-        if self.exec_PYTHONSTARTUP and os.environ.get('PYTHONSTARTUP', False) and \
-                not (self.file_to_run or self.code_to_run or self.module_to_run):
-            python_startup = os.environ['PYTHONSTARTUP']
-            self.log.debug("Running PYTHONSTARTUP file %s...", python_startup)
-            try:
-                self._exec_file(python_startup)
-            except:
-                self.log.warning("Unknown error in handling PYTHONSTARTUP file %s:", python_startup)
-                self.shell.showtraceback()
-        for startup_dir in startup_dirs[::-1]:
-            startup_files += glob.glob(os.path.join(startup_dir, '*.py'))
-            startup_files += glob.glob(os.path.join(startup_dir, '*.ipy'))
-        if not startup_files:
-            return
-
-        self.log.debug("Running startup files from %s...", startup_dir)
-        try:
-            for fname in sorted(startup_files):
-                self._exec_file(fname)
-        except:
-            self.log.warning("Unknown error in handling startup files:")
-            self.shell.showtraceback()
+        pass
 
     def _run_exec_files(self):
         """Run files from IPythonApp.exec_files"""
-        if not self.exec_files:
-            return
-
-        self.log.debug("Running files in IPythonApp.exec_files...")
-        try:
-            for fname in self.exec_files:
-                self._exec_file(fname)
-        except:
-            self.log.warning("Unknown error in handling IPythonApp.exec_files:")
-            self.shell.showtraceback()
+        pass
 
     def _run_cmd_line_code(self):
         """Run code or file specified at the command-line"""
-        if self.code_to_run:
-            line = self.code_to_run
-            try:
-                self.log.info("Running code given at command line (c=): %s" %
-                              line)
-                self.shell.run_cell(line, store_history=False)
-            except:
-                self.log.warning("Error in executing line in user namespace: %s" %
-                              line)
-                self.shell.showtraceback()
-                if not self.interact:
-                    self.exit(1)
-
-        # Like Python itself, ignore the second if the first of these is present
-        elif self.file_to_run:
-            fname = self.file_to_run
-            if os.path.isdir(fname):
-                fname = os.path.join(fname, "__main__.py")
-            if not os.path.exists(fname):
-                self.log.warning("File '%s' doesn't exist", fname)
-                if not self.interact:
-                    self.exit(2)
-            try:
-                self._exec_file(fname, shell_futures=True)
-            except:
-                self.shell.showtraceback(tb_offset=4)
-                if not self.interact:
-                    self.exit(1)
+        pass
 
     def _run_module(self):
         """Run module specified at the command-line."""
-        if self.module_to_run:
-            # Make sure that the module gets a proper sys.argv as if it were
-            # run using `python -m`.
-            save_argv = sys.argv
-            sys.argv = [sys.executable] + self.extra_args
-            try:
-                self.shell.safe_run_module(self.module_to_run,
-                                           self.shell.user_ns)
-            finally:
-                sys.argv = save_argv
+        pass

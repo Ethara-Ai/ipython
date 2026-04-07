@@ -112,16 +112,7 @@ base_flags.update(
 class ProfileAwareConfigLoader(PyFileConfigLoader):
     """A Python file config loader that is aware of IPython profiles."""
     def load_subconfig(self, fname, path=None, profile=None):
-        if profile is not None:
-            try:
-                profile_dir = ProfileDir.find_profile_dir_by_name(
-                        get_ipython_dir(),
-                        profile,
-                )
-            except ProfileDirError:
-                return
-            path = profile_dir.location
-        return super(ProfileAwareConfigLoader, self).load_subconfig(fname, path=path)
+        pass
 
 class BaseIPythonApplication(Application):
     name = "ipython"
@@ -142,11 +133,10 @@ class BaseIPythonApplication(Application):
     config_file_name = Unicode()
     @default('config_file_name')
     def _config_file_name_default(self):
-        return self.name.replace('-','_') + u'_config.py'
+        pass
     @observe('config_file_name')
     def _config_file_name_changed(self, change):
-        if change['new'] != change['old']:
-            self.config_file_specified.add(change['new'])
+        pass
 
     # The directory that contains IPython's builtin profiles.
     builtin_profile_dir = Unicode(
@@ -156,7 +146,7 @@ class BaseIPythonApplication(Application):
     config_file_paths = List(Unicode())
     @default('config_file_paths')
     def _config_file_paths_default(self):
-        return []
+        pass
 
     extra_config_file = Unicode(
     help="""Path to an extra config file to load.
@@ -165,14 +155,7 @@ class BaseIPythonApplication(Application):
     """).tag(config=True)
     @observe('extra_config_file')
     def _extra_config_file_changed(self, change):
-        old = change['old']
-        new = change['new']
-        try:
-            self.config_files.remove(old)
-        except ValueError:
-            pass
-        self.config_file_specified.add(new)
-        self.config_files.append(new)
+        pass
 
     profile = Unicode(u'default',
         help="""The IPython profile to use."""
@@ -180,9 +163,7 @@ class BaseIPythonApplication(Application):
     
     @observe('profile')
     def _profile_changed(self, change):
-        self.builtin_profile_dir = os.path.join(
-                get_ipython_package_dir(), u'config', u'profile', change['new']
-        )
+        pass
 
     add_ipython_dir_to_sys_path = Bool(
         False,
@@ -205,13 +186,7 @@ class BaseIPythonApplication(Application):
     ).tag(config=True)
     @default('ipython_dir')
     def _ipython_dir_default(self):
-        d = get_ipython_dir()
-        self._ipython_dir_changed({
-            'name': 'ipython_dir',
-            'old': d,
-            'new': d,
-        })
-        return d
+        pass
     
     _in_init_profile_dir = False
 
@@ -220,11 +195,7 @@ class BaseIPythonApplication(Application):
     @default('profile_dir')
     def _profile_dir_default(self):
         # avoid recursion
-        if self._in_init_profile_dir:
-            return
-        # profile_dir requested early, force initialization
-        self.init_profile_dir()
-        return self.profile_dir
+        pass
 
     overwrite = Bool(False,
         help="""Whether to overwrite existing config files when copying"""
@@ -238,7 +209,7 @@ class BaseIPythonApplication(Application):
 
     @default('config_files')
     def _config_files_default(self):
-        return [self.config_file_name]
+        pass
 
     copy_config_files = Bool(False,
         help="""Whether to install the default config files into the profile dir.
@@ -272,11 +243,7 @@ class BaseIPythonApplication(Application):
     
     def init_crash_handler(self):
         """Create a crash handler, typically setting sys.excepthook to it."""
-        self.crash_handler = self.crash_handler_class(self)
-        sys.excepthook = self.excepthook
-        def unset_crashhandler():
-            sys.excepthook = sys.__excepthook__
-        atexit.register(unset_crashhandler)
+        pass
     
     def excepthook(self, etype, evalue, tb):
         """this is sys.excepthook after init_crashhandler
@@ -284,38 +251,11 @@ class BaseIPythonApplication(Application):
         set self.verbose_crash=True to use our full crashhandler, instead of
         a regular traceback with a short message (crash_handler_lite)
         """
-        
-        if self.verbose_crash:
-            return self.crash_handler(etype, evalue, tb)
-        else:
-            return crashhandler.crash_handler_lite(etype, evalue, tb)
+        pass
 
     @observe('ipython_dir')
     def _ipython_dir_changed(self, change):
-        old = change['old']
-        new = change['new']
-        if old is not Undefined:
-            str_old = os.path.abspath(old)
-            if str_old in sys.path:
-                sys.path.remove(str_old)
-        if self.add_ipython_dir_to_sys_path:
-            str_path = os.path.abspath(new)
-            sys.path.append(str_path)
-            ensure_dir_exists(new)
-            readme = os.path.join(new, "README")
-            readme_src = os.path.join(
-                get_ipython_package_dir(), "config", "profile", "README"
-            )
-            if not os.path.exists(readme) and os.path.exists(readme_src):
-                shutil.copy(readme_src, readme)
-            for d in ("extensions", "nbextensions"):
-                path = os.path.join(new, d)
-                try:
-                    ensure_dir_exists(path)
-                except OSError as e:
-                    # this will not be EEXIST
-                    self.log.error("couldn't create path %s: %s", path, e)
-            self.log.debug("IPYTHONDIR set to: %s", new)
+        pass
 
     def load_config_file(self, suppress_errors=IPYTHON_SUPPRESS_CONFIG_ERRORS):
         """Load the config file.
@@ -334,52 +274,7 @@ class BaseIPythonApplication(Application):
 
         Any other value are invalid, and will make IPython exit with a non-zero return code.
         """
-
-
-        self.log.debug("Searching path %s for config files", self.config_file_paths)
-        base_config = 'ipython_config.py'
-        self.log.debug("Attempting to load config file: %s" %
-                       base_config)
-        try:
-            if suppress_errors is not None:
-                old_value = Application.raise_config_file_errors
-                Application.raise_config_file_errors = not suppress_errors
-            Application.load_config_file(
-                self,
-                base_config,
-                path=self.config_file_paths
-            )
-        except ConfigFileNotFound:
-            # ignore errors loading parent
-            self.log.debug("Config file %s not found", base_config)
-            pass
-        if suppress_errors is not None:
-            Application.raise_config_file_errors = old_value
-        
-        for config_file_name in self.config_files:
-            if not config_file_name or config_file_name == base_config:
-                continue
-            self.log.debug("Attempting to load config file: %s" %
-                           self.config_file_name)
-            try:
-                Application.load_config_file(
-                    self,
-                    config_file_name,
-                    path=self.config_file_paths
-                )
-            except ConfigFileNotFound:
-                # Only warn if the default config file was NOT being used.
-                if config_file_name in self.config_file_specified:
-                    msg = self.log.warning
-                else:
-                    msg = self.log.debug
-                msg("Config file not found, skipping: %s", config_file_name)
-            except Exception:
-                # For testing purposes.
-                if not suppress_errors:
-                    raise
-                self.log.warning("Error loading config file: %s" %
-                              self.config_file_name, exc_info=True)
+        pass
 
     def init_profile_dir(self):
         """initialize the profile dir"""
@@ -437,57 +332,14 @@ class BaseIPythonApplication(Application):
 
     def init_config_files(self):
         """[optionally] copy default config files into profile dir."""
-        self.config_file_paths.extend(ENV_CONFIG_DIRS)
-        self.config_file_paths.extend(SYSTEM_CONFIG_DIRS)
-        # copy config files
-        path = Path(self.builtin_profile_dir)
-        if self.copy_config_files:
-            src = self.profile
-
-            cfg = self.config_file_name
-            if path and (path / cfg).exists():
-                self.log.warning(
-                    "Staging %r from %s into %r [overwrite=%s]"
-                    % (cfg, src, self.profile_dir.location, self.overwrite)
-                )
-                self.profile_dir.copy_config_file(cfg, path=path, overwrite=self.overwrite)
-            else:
-                self.stage_default_config_file()
-        else:
-            # Still stage *bundled* config files, but not generated ones
-            # This is necessary for `ipython profile=sympy` to load the profile
-            # on the first go
-            files = path.glob("*.py")
-            for fullpath in files:
-                cfg = fullpath.name
-                if self.profile_dir.copy_config_file(cfg, path=path, overwrite=False):
-                    # file was copied
-                    self.log.warning("Staging bundled %s from %s into %r"%(
-                            cfg, self.profile, self.profile_dir.location)
-                    )
+        pass
 
 
     def stage_default_config_file(self):
         """auto generate default config file, and stage it into the profile."""
-        s = self.generate_config_file()
-        config_file = Path(self.profile_dir.location) / self.config_file_name
-        if self.overwrite or not config_file.exists():
-            self.log.warning("Generating default config file: %r", (config_file))
-            config_file.write_text(s, encoding="utf-8")
+        pass
 
     @catch_config_error
     def initialize(self, argv=None):
         # don't hook up crash handler before parsing command-line
-        self.parse_command_line(argv)
-        self.init_crash_handler()
-        if self.subapp is not None:
-            # stop here if subapp is taking over
-            return
-        # save a copy of CLI config to re-load after config files
-        # so that it has highest priority
-        cl_config = deepcopy(self.config)
-        self.init_profile_dir()
-        self.init_config_files()
-        self.load_config_file()
-        # enforce cl-opts override configfile opts:
-        self.update_config(cl_config)
+        pass

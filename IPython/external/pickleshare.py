@@ -56,7 +56,7 @@ import sys
 
 
 def gethashfile(key):
-    return ("%02x" % abs(hash(key) % 256))[-2:]
+    pass
 
 
 _sentinel = object()
@@ -120,55 +120,15 @@ class PickleShareDB(collections_abc.MutableMapping):
 
     def hset(self, hashroot, key, value):
         """hashed set"""
-        hroot = self.root / hashroot
-        if not hroot.is_dir():
-            hroot.mkdir()
-        hfile = hroot / gethashfile(key)
-        d = self.get(hfile, {})
-        d.update({key: value})
-        self[hfile] = d
+        pass
 
     def hget(self, hashroot, key, default=_sentinel, fast_only=True):
         """hashed get"""
-        hroot = self.root / hashroot
-        hfile = hroot / gethashfile(key)
-
-        d = self.get(hfile, _sentinel)
-        # print "got dict",d,"from",hfile
-        if d is _sentinel:
-            if fast_only:
-                if default is _sentinel:
-                    raise KeyError(key)
-
-                return default
-
-            # slow mode ok, works even after hcompress()
-            d = self.hdict(hashroot)
-
-        return d.get(key, default)
+        pass
 
     def hdict(self, hashroot):
         """Get all data contained in hashed category 'hashroot' as dict"""
-        hfiles = self.keys(hashroot + "/*")
-        hfiles.sort()
-        last = len(hfiles) and hfiles[-1] or ""
-        if last.endswith("xx"):
-            # print "using xx"
-            hfiles = [last] + hfiles[:-1]
-
-        all = {}
-
-        for f in hfiles:
-            # print "using",f
-            try:
-                all.update(self[f])
-            except KeyError:
-                print("Corrupt", f, "deleted - hset is not threadsafe!")
-                del self[f]
-
-            self.uncache(f)
-
-        return all
+        pass
 
     def hcompress(self, hashroot):
         """Compress category 'hashroot', so hset is fast again
@@ -177,19 +137,7 @@ class PickleShareDB(collections_abc.MutableMapping):
         hset before hcompress).
 
         """
-        hfiles = self.keys(hashroot + "/*")
-        all = {}
-        for f in hfiles:
-            # print "using",f
-            all.update(self[f])
-            self.uncache(f)
-
-        self[hashroot + "/xx"] = all
-        for f in hfiles:
-            p = self.root / f
-            if p.name == "xx":
-                continue
-            p.unlink()
+        pass
 
     def __delitem__(self, key):
         """del db["key"]"""
@@ -229,10 +177,7 @@ class PickleShareDB(collections_abc.MutableMapping):
         for a while.
 
         """
-        if not items:
-            self.cache = {}
-        for it in items:
-            self.cache.pop(it, None)
+        pass
 
     def waitget(self, key, maxwaittime=60):
         """Wait (poll) for a key to get a value
@@ -247,28 +192,11 @@ class PickleShareDB(collections_abc.MutableMapping):
         KeyError for the duration of pickling) won't screw up your program
         logic.
         """
-
-        wtimes = [0.2] * 3 + [0.5] * 2 + [1]
-        tries = 0
-        waited = 0
-        while 1:
-            try:
-                val = self[key]
-                return val
-            except KeyError:
-                pass
-
-            if waited > maxwaittime:
-                raise KeyError(key)
-
-            time.sleep(wtimes[tries])
-            waited += wtimes[tries]
-            if tries < len(wtimes) - 1:
-                tries += 1
+        pass
 
     def getlink(self, folder):
         """Get a convenient link for accessing items"""
-        return PickleShareLink(self, folder)
+        pass
 
     def __repr__(self):
         return "PickleShareDB('%s')" % self.root

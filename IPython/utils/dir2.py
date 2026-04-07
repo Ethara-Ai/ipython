@@ -33,24 +33,7 @@ def dir2(obj: object) -> list[str]:
     are later not really valid for attribute access (many extension libraries
     have such bugs).
     """
-
-    # Start building the attribute list via dir(), and then complete it
-    # with a few extra special-purpose calls.
-
-    try:
-        words = set(dir(obj))
-    except Exception:
-        # TypeError: dir(obj) does not return a list
-        words = set()
-
-    if safe_hasattr(obj, "__class__"):
-        words |= set(dir(obj.__class__))
-
-    # filter out non-string attributes which may be stuffed by dir() calls
-    # and poor coding in third-party modules
-
-    words = [w for w in words if isinstance(w, str)]
-    return sorted(words)
+    pass
 
 
 def get_real_method(obj: object, name: str) -> Callable[..., Any] | None:
@@ -63,24 +46,4 @@ def get_real_method(obj: object, name: str) -> Callable[..., Any] | None:
 
     Returns the method or None.
     """
-    try:
-        canary = getattr(obj, "_ipython_canary_method_should_not_exist_", None)
-    except Exception:
-        return None
-
-    if canary is not None:
-        # It claimed to have an attribute it should never have
-        return None
-
-    try:
-        m = getattr(obj, name, None)
-    except Exception:
-        return None
-
-    if inspect.isclass(obj) and not isinstance(m, types.MethodType):
-        return None
-
-    if callable(m):
-        return m
-
-    return None
+    pass

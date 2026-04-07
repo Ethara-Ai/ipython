@@ -24,23 +24,7 @@ def source_to_unicode(txt: str | bytes | BytesIO, errors: str = 'replace', skip_
     txt can be either a bytes buffer or a string containing the source
     code.
     """
-    if isinstance(txt, str):
-        return txt
-    if isinstance(txt, bytes):
-        buffer = BytesIO(txt)
-    else:
-        buffer = txt
-    try:
-        encoding, _ = detect_encoding(buffer.readline)
-    except SyntaxError:
-        encoding = "ascii"
-    buffer.seek(0)
-    with TextIOWrapper(buffer, encoding, errors=errors, line_buffering=True) as text:
-        text.mode = 'r'
-        if skip_encoding_cookie:
-            return u"".join(strip_encoding_cookie(text))
-        else:
-            return text.read()
+    pass
 
 def strip_encoding_cookie(filelike: Iterable[str]) -> Generator[str, None, None]:
     """Generator to pull lines from a text-mode file, skipping the encoding
@@ -74,12 +58,7 @@ def read_py_file(filename: str | Path, skip_encoding_cookie: bool = True) -> str
     -------
     A unicode string containing the contents of the file.
     """
-    filepath = Path(filename)
-    with open(filepath) as f:  # the open function defined in this module.
-        if skip_encoding_cookie:
-            return "".join(strip_encoding_cookie(f))
-        else:
-            return f.read()
+    pass
 
 def read_py_url(url: str, errors: str = 'replace', skip_encoding_cookie: bool = True) -> str:
     """Read a Python file from a URL, using the encoding declared inside the file.
@@ -99,8 +78,4 @@ def read_py_url(url: str, errors: str = 'replace', skip_encoding_cookie: bool = 
     -------
     A unicode string containing the contents of the file.
     """
-    # Deferred import for faster start
-    from urllib.request import urlopen 
-    response = urlopen(url)
-    buffer = io.BytesIO(response.read())
-    return source_to_unicode(buffer, errors, skip_encoding_cookie)
+    pass

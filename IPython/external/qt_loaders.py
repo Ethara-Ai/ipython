@@ -202,29 +202,7 @@ def import_pyqt4(version=2):
         default
     ImportErrors raised within this function are non-recoverable
     """
-    # The new-style string API (version=2) automatically
-    # converts QStrings to Unicode Python strings. Also, automatically unpacks
-    # QVariants to their underlying objects.
-    import sip
-
-    if version is not None:
-        sip.setapi('QString', version)
-        sip.setapi('QVariant', version)
-
-    from PyQt4 import QtGui, QtCore, QtSvg
-
-    if QtCore.PYQT_VERSION < 0x040700:
-        raise ImportError("IPython requires PyQt4 >= 4.7, found %s" %
-                          QtCore.PYQT_VERSION_STR)
-
-    # Alias PyQt-specific functions for PySide compatibility.
-    QtCore.Signal = QtCore.pyqtSignal
-    QtCore.Slot = QtCore.pyqtSlot
-
-    # query for the API version (in case version == None)
-    version = sip.getapi('QString')
-    api = QT_API_PYQTv1 if version == 1 else QT_API_PYQT
-    return QtCore, QtGui, QtSvg, api
+    pass
 
 
 def import_pyqt5():
@@ -233,20 +211,7 @@ def import_pyqt5():
 
     ImportErrors raised within this function are non-recoverable
     """
-
-    from PyQt5 import QtCore, QtSvg, QtWidgets, QtGui
-
-    # Alias PyQt-specific functions for PySide compatibility.
-    QtCore.Signal = QtCore.pyqtSignal
-    QtCore.Slot = QtCore.pyqtSlot
-
-    # Join QtGui and QtWidgets for Qt4 compatibility.
-    QtGuiCompat = types.ModuleType('QtGuiCompat')
-    QtGuiCompat.__dict__.update(QtGui.__dict__)
-    QtGuiCompat.__dict__.update(QtWidgets.__dict__)
-
-    api = QT_API_PYQT5
-    return QtCore, QtGuiCompat, QtSvg, api
+    pass
 
 
 def import_pyqt6():
@@ -255,20 +220,7 @@ def import_pyqt6():
 
     ImportErrors raised within this function are non-recoverable
     """
-
-    from PyQt6 import QtCore, QtSvg, QtWidgets, QtGui
-
-    # Alias PyQt-specific functions for PySide compatibility.
-    QtCore.Signal = QtCore.pyqtSignal
-    QtCore.Slot = QtCore.pyqtSlot
-
-    # Join QtGui and QtWidgets for Qt4 compatibility.
-    QtGuiCompat = types.ModuleType("QtGuiCompat")
-    QtGuiCompat.__dict__.update(QtGui.__dict__)
-    QtGuiCompat.__dict__.update(QtWidgets.__dict__)
-
-    api = QT_API_PYQT6
-    return QtCore, QtGuiCompat, QtSvg, api
+    pass
 
 
 def import_pyside():
@@ -277,8 +229,7 @@ def import_pyside():
 
     ImportErrors raised within this function are non-recoverable
     """
-    from PySide import QtGui, QtCore, QtSvg
-    return QtCore, QtGui, QtSvg, QT_API_PYSIDE
+    pass
 
 def import_pyside2():
     """
@@ -286,15 +237,7 @@ def import_pyside2():
 
     ImportErrors raised within this function are non-recoverable
     """
-    from PySide2 import QtGui, QtCore, QtSvg, QtWidgets, QtPrintSupport
-
-    # Join QtGui and QtWidgets for Qt4 compatibility.
-    QtGuiCompat = types.ModuleType('QtGuiCompat')
-    QtGuiCompat.__dict__.update(QtGui.__dict__)
-    QtGuiCompat.__dict__.update(QtWidgets.__dict__)
-    QtGuiCompat.__dict__.update(QtPrintSupport.__dict__)
-
-    return QtCore, QtGuiCompat, QtSvg, QT_API_PYSIDE2
+    pass
 
 
 def import_pyside6():
@@ -303,27 +246,7 @@ def import_pyside6():
 
     ImportErrors raised within this function are non-recoverable
     """
-
-    def get_attrs(module):
-        return {
-            name: getattr(module, name)
-            for name in dir(module)
-            if not name.startswith("_")
-        }
-
-    from PySide6 import QtGui, QtCore, QtSvg, QtWidgets, QtPrintSupport
-
-    # Join QtGui and QtWidgets for Qt4 compatibility.
-    QtGuiCompat = types.ModuleType("QtGuiCompat")
-    QtGuiCompat.__dict__.update(QtGui.__dict__)
-    if QtCore.__version_info__ < (6, 7):
-        QtGuiCompat.__dict__.update(QtWidgets.__dict__)
-        QtGuiCompat.__dict__.update(QtPrintSupport.__dict__)
-    else:
-        QtGuiCompat.__dict__.update(get_attrs(QtWidgets))
-        QtGuiCompat.__dict__.update(get_attrs(QtPrintSupport))
-
-    return QtCore, QtGuiCompat, QtSvg, QT_API_PYSIDE6
+    pass
 
 
 def load_qt(api_options):
@@ -416,8 +339,6 @@ def enum_factory(QT_API, QtCore):
     @lru_cache(None)
     def _enum(name):
         # foo.bar.Enum.Entry (PyQt6) <=> foo.bar.Entry (non-PyQt6).
-        return operator.attrgetter(
-            name if QT_API == QT_API_PYQT6 else name.rpartition(".")[0]
-        )(sys.modules[QtCore.__package__])
+        pass
 
     return _enum

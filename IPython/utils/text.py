@@ -52,34 +52,22 @@ class LSString(str):
     __paths: List[Path]
 
     def get_list(self) -> List[str]:
-        try:
-            return self.__list
-        except AttributeError:
-            self.__list = self.split('\n')
-            return self.__list
+        pass
 
     l = list = property(get_list)
 
     def get_spstr(self) -> str:
-        try:
-            return self.__spstr
-        except AttributeError:
-            self.__spstr = self.replace('\n',' ')
-            return self.__spstr
+        pass
 
     s = spstr = property(get_spstr)
 
     def get_nlstr(self) -> Self:
-        return self
+        pass
 
     n = nlstr = property(get_nlstr)
 
     def get_paths(self) -> List[Path]:
-        try:
-            return self.__paths
-        except AttributeError:
-            self.__paths = [Path(p) for p in self.split('\n') if os.path.exists(p)]
-            return self.__paths
+        pass
 
     p = paths = property(get_paths)
 
@@ -114,34 +102,22 @@ class SList(list[Any]):
     __paths: List[Path]
 
     def get_list(self) -> Self:
-        return self
+        pass
 
     l = list = property(get_list)
 
     def get_spstr(self) -> str:
-        try:
-            return self.__spstr
-        except AttributeError:
-            self.__spstr = ' '.join(self)
-            return self.__spstr
+        pass
 
     s = spstr = property(get_spstr)
 
     def get_nlstr(self) -> str:
-        try:
-            return self.__nlstr
-        except AttributeError:
-            self.__nlstr = '\n'.join(self)
-            return self.__nlstr
+        pass
 
     n = nlstr = property(get_nlstr)
 
     def get_paths(self) -> List[Path]:
-        try:
-            return self.__paths
-        except AttributeError:
-            self.__paths = [Path(p) for p in self if os.path.exists(p)]
-            return self.__paths
+        pass
 
     p = paths = property(get_paths)
 
@@ -165,25 +141,7 @@ class SList(list[Any]):
             a.grep('Cha.*log', prune=1)
             a.grep('chm', field=-1)
         """
-
-        def match_target(s: str) -> str:
-            if field is None:
-                return s
-            parts = s.split()
-            try:
-                tgt = parts[field]
-                return tgt
-            except IndexError:
-                return ""
-
-        if isinstance(pattern, str):
-            pred = lambda x : re.search(pattern, x, re.IGNORECASE)
-        else:
-            pred = pattern
-        if not prune:
-            return type(self)([el for el in self if pred(match_target(el))])  # type: ignore [no-untyped-call]
-        else:
-            return type(self)([el for el in self if not pred(match_target(el))])  # type: ignore [no-untyped-call]
+        pass
 
     def fields(self, *fields: List[str]) -> List[List[str]]:
         """Collect whitespace-separated fields from string list
@@ -307,11 +265,7 @@ def list_strings(arg: Union[str, List[str]]) -> List[str]:
         In [9]: list_strings(['A','list','of','strings'])
         Out[9]: ['A', 'list', 'of', 'strings']
     """
-
-    if isinstance(arg, str):
-        return [arg]
-    else:
-        return arg
+    pass
 
 
 def marquee(txt: str = "", width: int = 78, mark: str = "*") -> str:
@@ -331,22 +285,14 @@ def marquee(txt: str = "", width: int = 78, mark: str = "*") -> str:
         Out[18]: '                 A test                 '
 
     """
-    if not txt:
-        return (mark*width)[:width]
-    nmark = (width-len(txt)-2)//len(mark)//2
-    if nmark < 0: nmark =0
-    marks = mark*nmark
-    return '%s %s %s' % (marks,txt,marks)
+    pass
 
 
 def format_screen(strng: str) -> str:
     """Format a string for screen printing.
 
     This removes some latex-type format codes."""
-    # Paragraph continue
-    par_re = re.compile(r'\\$',re.MULTILINE)
-    strng = par_re.sub('',strng)
-    return strng
+    pass
 
 
 def dedent(text: str) -> str:
@@ -408,22 +354,7 @@ def strip_email_quotes(text: str) -> str:
         In [5]: strip_email_quotes('> > text\\n> > more\\nlast different')
         Out[5]: '> > text\\n> > more\\nlast different'
     """
-    lines = text.splitlines()
-    strip_len = 0
-
-    for characters in zip(*lines):
-        # Check if all characters in this position are the same
-        if len(set(characters)) > 1:
-            break
-        prefix_char = characters[0]
-
-        if prefix_char in string.whitespace or prefix_char == ">":
-            strip_len += 1
-        else:
-            break
-
-    text = "\n".join([ln[strip_len:] for ln in lines])
-    return text
+    pass
 
 
 class EvalFormatter(Formatter):
@@ -453,8 +384,7 @@ class EvalFormatter(Formatter):
     """
 
     def get_field(self, name: str, args: Any, kwargs: Any) -> Tuple[Any, str]:
-        v = eval(name, kwargs, kwargs)
-        return v, name
+        pass
 
 #XXX: As of Python 3.4, the format string parsing no longer splits on a colon
 # inside [], so EvalFormatter can handle slicing. Once we only support 3.4 and
@@ -576,30 +506,14 @@ def _col_chunks(
     l: List[int], max_rows: int, row_first: bool = False
 ) -> Iterator[List[int]]:
     """Yield successive max_rows-sized column chunks from l."""
-    if row_first:
-        ncols = (len(l) // max_rows) + (len(l) % max_rows > 0)
-        for i in range(ncols):
-            yield [l[j] for j in range(i, len(l), ncols)]
-    else:
-        for i in range(0, len(l), max_rows):
-            yield l[i:(i + max_rows)]
+    pass
 
 
 def _find_optimal(
     rlist: List[int], row_first: bool, separator_size: int, displaywidth: int
 ) -> Dict[str, Any]:
     """Calculate optimal info to columnize a list of string"""
-    for max_rows in range(1, len(rlist) + 1):
-        col_widths = list(map(max, _col_chunks(rlist, max_rows, row_first)))
-        sumlength = sum(col_widths)
-        ncols = len(col_widths)
-        if sumlength + separator_size * (ncols - 1) <= displaywidth:
-            break
-    return {'num_columns': ncols,
-            'optimal_separator_width': (displaywidth - sumlength) // (ncols - 1) if (ncols - 1) else 0,
-            'max_rows': max_rows,
-            'column_widths': col_widths
-            }
+    pass
 
 
 T = TypeVar("T")
@@ -607,10 +521,7 @@ T = TypeVar("T")
 
 def _get_or_default(mylist: List[T], i: int, default: T) -> T:
     """return list item number, or default if don't exist"""
-    if i >= len(mylist):
-        return default
-    else :
-        return mylist[i]
+    pass
 
 
 def get_text_list(
@@ -636,13 +547,4 @@ def get_text_list(
     >>> get_text_list(['a', 'b', 'c', 'd'], " = ", sep=" + ")
     'a + b + c = d'
     """
-    if len(list_) == 0:
-        return ''
-    if wrap_item_with:
-        list_ = ['%s%s%s' % (wrap_item_with, item, wrap_item_with) for
-                 item in list_]
-    if len(list_) == 1:
-        return list_[0]
-    return '%s%s%s' % (
-        sep.join(i for i in list_[:-1]),
-        last_sep, list_[-1])
+    pass

@@ -100,10 +100,7 @@ class DummyDB:
 @decorator
 def only_when_enabled(f, self, *a, **kw):  # type: ignore [no-untyped-def]
     """Decorator: return an empty list in the absence of sqlite."""
-    if not self.enabled:
-        return []
-    else:
-        return f(self, *a, **kw)
+    pass
 
 
 # use 16kB as threshold for whether a corrupt history db should be saved
@@ -120,49 +117,7 @@ def catch_corrupt_db(f, self, *a, **kw):  # type: ignore [no-untyped-def]
     We avoid clobbering larger databases because this may be triggered due to filesystem issues,
     not just a corrupt file.
     """
-    try:
-        return f(self, *a, **kw)
-    except (DatabaseError, OperationalError) as e:
-        self._corrupt_db_counter += 1
-        self.log.error("Failed to open SQLite history %s (%s).", self.hist_file, e)
-        if self.hist_file != ":memory:":
-            if self._corrupt_db_counter > self._corrupt_db_limit:
-                self.hist_file = ":memory:"
-                self.log.error(
-                    "Failed to load history too many times, history will not be saved."
-                )
-            elif self.hist_file.is_file():
-                # move the file out of the way
-                base = str(self.hist_file.parent / self.hist_file.stem)
-                ext = self.hist_file.suffix
-                size = self.hist_file.stat().st_size
-                if size >= _SAVE_DB_SIZE:
-                    # if there's significant content, avoid clobbering
-                    now = (
-                        datetime.datetime.now(datetime.timezone.utc)
-                        .isoformat()
-                        .replace(":", ".")
-                    )
-                    newpath = base + "-corrupt-" + now + ext
-                    # don't clobber previous corrupt backups
-                    for i in range(100):
-                        if not Path(newpath).exists():
-                            break
-                        else:
-                            newpath = base + "-corrupt-" + now + ("-%i" % i) + ext
-                else:
-                    # not much content, possibly empty; don't worry about clobbering
-                    # maybe we should just delete it?
-                    newpath = base + "-corrupt" + ext
-                self.hist_file.rename(newpath)
-                self.log.error(
-                    "History file was moved to %s and a new file created.", newpath
-                )
-            self.init_db()
-            return []
-        else:
-            # Failed with :memory:, something serious is wrong
-            raise
+    pass
 
 
 class HistoryAccessorBase(LoggingConfigurable):
@@ -257,7 +212,7 @@ class HistoryAccessor(HistoryAccessorBase):
 
     @default("connection_options")
     def _default_connection_options(self) -> dict[str, bool]:
-        return dict(check_same_thread=False)
+        pass
 
     # The SQLite database
     db = Any()
@@ -266,14 +221,7 @@ class HistoryAccessor(HistoryAccessorBase):
     @only_when_enabled
     def _db_changed(self, change):  # type: ignore [no-untyped-def]
         """validate the db, since it can be an Instance of two different types"""
-        new = change["new"]
-        connection_types = (DummyDB, sqlite3.Connection)
-        if not isinstance(new, connection_types):
-            msg = "%s.db must be sqlite3 Connection or DummyDB, not %r" % (
-                self.__class__.__name__,
-                new,
-            )
-            raise TraitError(msg)
+        pass
 
     def __init__(
         self, profile: str = "default", hist_file: str = "", **traits: typing.Any
@@ -425,8 +373,7 @@ class HistoryAccessor(HistoryAccessorBase):
         remark : str
             A manually set description.
         """
-        query = "SELECT * from sessions where session == ?"
-        return self.db.execute(query, (session,)).fetchone()
+        pass
 
     @catch_corrupt_db
     def get_last_session_id(self) -> Optional[int]:
@@ -435,9 +382,7 @@ class HistoryAccessor(HistoryAccessorBase):
         Within IPython, this should be the same as the value stored in
         :attr:`HistoryManager.session_number`.
         """
-        for record in self.get_tail(n=1, include_latest=True):
-            return record[0]
-        return None
+        pass
 
     @catch_corrupt_db
     def get_tail(
@@ -591,8 +536,7 @@ class HistoryAccessor(HistoryAccessorBase):
         -------
         Tuples as :meth:`get_range`
         """
-        for sess, s, e in extract_hist_ranges(rangestr):
-            yield from self.get_range(sess, s, e, raw=raw, output=output)
+        pass
 
 
 @dataclass
@@ -621,10 +565,7 @@ class HistoryManager(HistoryAccessor):
 
     @default("dir_hist")
     def _dir_hist_default(self) -> list[Path]:
-        try:
-            return [Path.cwd()]
-        except OSError:
-            return []
+        pass
 
     # A dict of output history, keyed with ints from the shell's
     # execution count.
@@ -656,9 +597,7 @@ class HistoryManager(HistoryAccessor):
 
     @property
     def save_flag(self) -> threading.Event | None:
-        if self.save_thread is not None:
-            return self.save_thread.save_flag
-        return None
+        pass
 
     # Private interface
     # Variables used to store the three last inputs from the user.  On each new
@@ -724,10 +663,7 @@ class HistoryManager(HistoryAccessor):
     @classmethod
     def _stop_thread(cls) -> None:
         # Used before forking so the thread isn't running at fork
-        for inst in cls._instances:
-            if inst.save_thread is not None:
-                inst.save_thread.stop()
-                inst.save_thread = None
+        pass
 
     def _restart_thread_if_stopped(self) -> None:
         # Start the thread again after it was stopped for forking
@@ -775,16 +711,7 @@ class HistoryManager(HistoryAccessor):
 
     def name_session(self, name: str) -> None:
         """Give the current session a name in the history database."""
-        warn(
-            "name_session is deprecated in IPython 9.0 and will be removed in future versions",
-            DeprecationWarning,
-            stacklevel=2,
-        )
-        with self.db:
-            self.db.execute(
-                "UPDATE sessions SET remark=? WHERE session==?",
-                (name, self.session_number),
-            )
+        pass
 
     def reset(self, new_session: bool = True) -> None:
         """Clear the session history, releasing all object references, and
@@ -830,10 +757,7 @@ class HistoryManager(HistoryAccessor):
         remark : str
             A manually set description.
         """
-        if session <= 0:
-            session += self.session_number
-
-        return super(HistoryManager, self).get_session_info(session=session)
+        pass
 
     @catch_corrupt_db
     def get_tail(
@@ -1216,48 +1140,9 @@ def extract_hist_ranges(ranges_str: str) -> Iterable[tuple[int, int, Optional[in
     >>> list(extract_hist_ranges("~4/4-"))
     [(-4, 4, None)]
     """
-    if ranges_str == "":
-        yield (0, 1, None)  # Everything from current session
-        return
-
-    for range_str in ranges_str.split():
-        rmatch = range_re.match(range_str)
-        if not rmatch:
-            continue
-        start = rmatch.group("start")
-        sep = rmatch.group("sep")
-        if start:
-            start = int(start)
-            end = rmatch.group("end")
-            if sep == "-":
-                end = (int(end) + 1) if end else None
-            else:
-                end = int(end) if end else start + 1
-        else:
-            if not rmatch.group("startsess"):
-                continue
-            start = 1
-            end = None
-        startsess = rmatch.group("startsess") or "0"
-        endsess = rmatch.group("endsess") or startsess
-        startsess = startsess.rstrip("/")
-        endsess = endsess.rstrip("/")
-        startsess = int(startsess.replace("~", "-"))
-        endsess = int(endsess.replace("~", "-"))
-        assert endsess >= startsess, "start session must be earlier than end session"
-
-        if endsess == startsess:
-            yield (startsess, start, end)
-            continue
-        # Multiple sessions in one range:
-        yield (startsess, start, None)
-        for sess in range(startsess + 1, endsess):
-            yield (sess, 1, None)
-        yield (endsess, 1, end)
+    pass
 
 
 def _format_lineno(session: int, line: int) -> str:
     """Helper function to format line numbers properly."""
-    if session == 0:
-        return str(line)
-    return "%s#%s" % (session, line)
+    pass

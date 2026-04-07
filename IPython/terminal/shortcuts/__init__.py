@@ -358,20 +358,10 @@ def create_ipython_shortcuts(shell, skip=None) -> KeyBindings:
         add_binding(kb, binding)
 
     def get_input_mode(self):
-        app = get_app()
-        app.ttimeoutlen = shell.ttimeoutlen
-        app.timeoutlen = shell.timeoutlen
-
-        return self._input_mode
+        pass
 
     def set_input_mode(self, mode):
-        shape = {InputMode.NAVIGATION: 2, InputMode.REPLACE: 4}.get(mode, 6)
-        cursor = "\x1b[{} q".format(shape)
-
-        sys.stdout.write(cursor)
-        sys.stdout.flush()
-
-        self._input_mode = mode
+        pass
 
     if shell.editing_mode == "vi" and shell.modal_cursor:
         ViState._input_mode = InputMode.INSERT  # type: ignore
@@ -382,80 +372,19 @@ def create_ipython_shortcuts(shell, skip=None) -> KeyBindings:
 
 def reformat_and_execute(event):
     """Reformat code and execute it"""
-    shell = get_ipython()
-    reformat_text_before_cursor(
-        event.current_buffer, event.current_buffer.document, shell
-    )
-    event.current_buffer.validate_and_handle()
+    pass
 
 
 def reformat_text_before_cursor(buffer, document, shell):
-    text = buffer.delete_before_cursor(len(document.text[: document.cursor_position]))
-    try:
-        formatted_text = shell.reformat_handler(text)
-        buffer.insert_text(formatted_text)
-    except Exception as e:
-        buffer.insert_text(text)
+    pass
 
 
 def handle_return_or_newline_or_execute(event):
-    shell = get_ipython()
-    if getattr(shell, "handle_return", None):
-        return shell.handle_return(shell)(event)
-    else:
-        return newline_or_execute_outer(shell)(event)
+    pass
 
 
 def newline_or_execute_outer(shell):
-    def newline_or_execute(event):
-        """When the user presses return, insert a newline or execute the code."""
-        b = event.current_buffer
-        d = b.document
-
-        if b.complete_state:
-            cc = b.complete_state.current_completion
-            if cc:
-                b.apply_completion(cc)
-            else:
-                b.cancel_completion()
-            return
-
-        # If there's only one line, treat it as if the cursor is at the end.
-        # See https://github.com/ipython/ipython/issues/10425
-        if d.line_count == 1:
-            check_text = d.text
-        else:
-            check_text = d.text[: d.cursor_position]
-        status, indent = shell.check_complete(check_text)
-
-        # if all we have after the cursor is whitespace: reformat current text
-        # before cursor
-        after_cursor = d.text[d.cursor_position :]
-        reformatted = False
-        if not after_cursor.strip():
-            reformat_text_before_cursor(b, d, shell)
-            reformatted = True
-        if not (
-            d.on_last_line
-            or d.cursor_position_row >= d.line_count - d.empty_line_count_at_the_end()
-        ):
-            if shell.autoindent:
-                b.insert_text("\n" + indent)
-            else:
-                b.insert_text("\n")
-            return
-
-        if (status != "incomplete") and b.accept_handler:
-            if not reformatted:
-                reformat_text_before_cursor(b, d, shell)
-            b.validate_and_handle()
-        else:
-            if shell.autoindent:
-                b.insert_text("\n" + indent)
-            else:
-                b.insert_text("\n")
-
-    return newline_or_execute
+    pass
 
 
 def previous_history_or_previous_completion(event):
@@ -464,7 +393,7 @@ def previous_history_or_previous_completion(event):
 
     If completer is open this still select previous completion.
     """
-    event.current_buffer.auto_up()
+    pass
 
 
 def next_history_or_next_completion(event):
@@ -473,36 +402,27 @@ def next_history_or_next_completion(event):
 
     If completer is open this still select next completion.
     """
-    event.current_buffer.auto_down()
+    pass
 
 
 def dismiss_completion(event):
     """Dismiss completion"""
-    b = event.current_buffer
-    if b.complete_state:
-        b.cancel_completion()
+    pass
 
 
 def reset_buffer(event):
     """Reset buffer"""
-    b = event.current_buffer
-    if b.complete_state:
-        b.cancel_completion()
-    else:
-        b.reset()
+    pass
 
 
 def reset_search_buffer(event):
     """Reset search buffer"""
-    if event.current_buffer.document.text:
-        event.current_buffer.reset()
-    else:
-        event.app.layout.focus(DEFAULT_BUFFER)
+    pass
 
 
 def suspend_to_bg(event):
     """Suspend to background"""
-    event.app.suspend_to_background()
+    pass
 
 
 def quit(event):
@@ -512,16 +432,12 @@ def quit(event):
     On platforms that support SIGQUIT, send SIGQUIT to the current process.
     On other platforms, just exit the process with a message.
     """
-    sigquit = getattr(signal, "SIGQUIT", None)
-    if sigquit is not None:
-        os.kill(0, signal.SIGQUIT)
-    else:
-        sys.exit("Quit")
+    pass
 
 
 def indent_buffer(event):
     """Indent buffer"""
-    event.current_buffer.insert_text(" " * 4)
+    pass
 
 
 def newline_autoindent(event):
@@ -532,21 +448,12 @@ def newline_autoindent(event):
     by 4 extra space after a function definition, class definition, context
     manager... And dedent by 4 space after ``pass``, ``return``, ``raise ...``.
     """
-    shell = get_ipython()
-    inputsplitter = shell.input_transformer_manager
-    b = event.current_buffer
-    d = b.document
-
-    if b.complete_state:
-        b.cancel_completion()
-    text = d.text[: d.cursor_position] + "\n"
-    _, indent = inputsplitter.check_complete(text)
-    b.insert_text("\n" + (" " * (indent or 0)), move_cursor=False)
+    pass
 
 
 def open_input_in_editor(event):
     """Open code from input in external editor"""
-    event.app.current_buffer.open_in_editor()
+    pass
 
 
 if sys.platform == "win32":
@@ -559,16 +466,7 @@ if sys.platform == "win32":
 
     @undoc
     def win_paste(event):
-        try:
-            text = win32_clipboard_get()
-        except TryNext:
-            try:
-                text = tkinter_clipboard_get()
-            except (TryNext, ClipboardEmpty):
-                return
-        except ClipboardEmpty:
-            return
-        event.current_buffer.insert_text(text.replace("\t", " " * 4))
+        pass
 
 else:
 

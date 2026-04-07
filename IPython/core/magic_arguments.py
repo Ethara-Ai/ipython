@@ -99,40 +99,16 @@ class MagicHelpFormatter(argparse.RawDescriptionHelpFormatter):
     """
     # Modified to dedent text.
     def _fill_text(self, text, width, indent):
-        return argparse.RawDescriptionHelpFormatter._fill_text(self, dedent(text), width, indent)
+        pass
 
     # Modified to wrap argument placeholders in <> where necessary.
     def _format_action_invocation(self, action):
-        if not action.option_strings:
-            metavar, = self._metavar_formatter(action, action.dest)(1)
-            return metavar
-
-        else:
-            parts = []
-
-            # if the Optional doesn't take a value, format is:
-            #    -s, --long
-            if action.nargs == 0:
-                parts.extend(action.option_strings)
-
-            # if the Optional takes a value, format is:
-            #    -s ARGS, --long ARGS
-            else:
-                default = action.dest.upper()
-                args_string = self._format_args(action, default)
-                # IPYTHON MODIFICATION: If args_string is not a plain name, wrap
-                # it in <> so it's valid RST.
-                if not NAME_RE.match(args_string):
-                    args_string = "<%s>" % args_string
-                for option_string in action.option_strings:
-                    parts.append('%s %s' % (option_string, args_string))
-
-            return ', '.join(parts)
+        pass
 
     # Override the default prefix ('usage') to our % magic escape,
     # in a code block.
     def add_usage(self, usage, actions, groups, prefix="::\n\n  %"):
-        super(MagicHelpFormatter, self).add_usage(usage, actions, groups, prefix)
+        pass
 
 class MagicArgumentParser(argparse.ArgumentParser):
     """ An ArgumentParser tweaked for use by IPython magics.
@@ -173,23 +149,7 @@ class MagicArgumentParser(argparse.ArgumentParser):
 def construct_parser(magic_func):
     """ Construct an argument parser using the function decorations.
     """
-    kwds = getattr(magic_func, 'argcmd_kwds', {})
-    if 'description' not in kwds:
-        kwds['description'] = getattr(magic_func, '__doc__', None)
-    arg_name = real_name(magic_func)
-    parser = MagicArgumentParser(arg_name, **kwds)
-    # Reverse the list of decorators in order to apply them in the
-    # order in which they appear in the source.
-    group = None
-    for deco in magic_func.decorators[::-1]:
-        result = deco.add_to_parser(parser, group)
-        if result is not None:
-            group = result
-
-    # Replace the magic function's docstring with the full help text.
-    magic_func.__doc__ = parser.format_help()
-
-    return parser
+    pass
 
 
 def parse_argstring(magic_func, argstring, *, partial=False):
@@ -201,10 +161,7 @@ def parse_argstring(magic_func, argstring, *, partial=False):
 def real_name(magic_func):
     """ Find the real name of the magic.
     """
-    magic_name = magic_func.__name__
-    if magic_name.startswith('magic_'):
-        magic_name = magic_name[len('magic_'):]
-    return getattr(magic_func, 'argcmd_name', magic_name)
+    pass
 
 
 class ArgDecorator:
@@ -262,10 +219,7 @@ class ArgMethodWrapper(ArgDecorator):
     def add_to_parser(self, parser, group):
         """ Add this object's information to the parser.
         """
-        if group is not None:
-            parser = group
-        getattr(parser, self._method_name)(*self.args, **self.kwds)
-        return None
+        pass
 
 
 class argument(ArgMethodWrapper):
@@ -293,7 +247,7 @@ class argument_group(ArgMethodWrapper):
     def add_to_parser(self, parser, group):
         """ Add this object's information to the parser.
         """
-        return parser.add_argument_group(*self.args, **self.kwds)
+        pass
 
 
 class kwds(ArgDecorator):

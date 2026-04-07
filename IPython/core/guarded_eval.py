@@ -153,48 +153,7 @@ def _has_original_dunder_external(
     access_path: Sequence[str],
     method_name: str,
 ):
-    if module_name not in sys.modules:
-        full_module_path = ".".join([module_name, *access_path])
-        if full_module_path not in sys.modules:
-            # LBYLB as it is faster
-            return False
-    try:
-        member_type = _get_external(module_name, access_path)
-        value_type = type(value)
-        if type(value) == member_type:
-            return True
-        if isinstance(member_type, ModuleType):
-            value_module = getmodule(value_type)
-            if not value_module or not value_module.__name__:
-                return False
-            if (
-                value_module.__name__ == member_type.__name__
-                or value_module.__name__.startswith(member_type.__name__ + ".")
-            ):
-                return True
-        if method_name == "__getattribute__":
-            # we have to short-circuit here due to an unresolved issue in
-            # `isinstance` implementation: https://bugs.python.org/issue32683
-            return False
-        if not isinstance(member_type, ModuleType) and isinstance(value, member_type):
-            method = getattr(value_type, method_name, None)
-            member_method = getattr(member_type, method_name, None)
-            if member_method == method:
-                return True
-        if isinstance(member_type, ModuleType):
-            method = getattr(value_type, method_name, None)
-            for base_class in value_type.__mro__[1:]:
-                base_module = getmodule(base_class)
-                if base_module and (
-                    base_module.__name__ == member_type.__name__
-                    or base_module.__name__.startswith(member_type.__name__ + ".")
-                ):
-                    # Check if the method comes from this trusted base class
-                    base_method = getattr(base_class, method_name, None)
-                    if base_method is not None and base_method == method:
-                        return True
-    except (AttributeError, KeyError):
-        return False
+    pass
 
 
 def _has_original_dunder(
@@ -355,23 +314,18 @@ class SelectivePolicy(EvaluationPolicy):
 
     @cached_property
     def _getitem_methods(self) -> set[Callable]:
-        return self._safe_get_methods(self.allowed_getitem, "__getitem__")
+        pass
 
     @cached_property
     def _getattr_methods(self) -> set[Callable]:
-        return self._safe_get_methods(self.allowed_getattr, "__getattr__")
+        pass
 
     @cached_property
     def _getattribute_methods(self) -> set[Callable]:
-        return self._safe_get_methods(self.allowed_getattr, "__getattribute__")
+        pass
 
     def _safe_get_methods(self, classes, name) -> set[Callable]:
-        return {
-            method
-            for class_ in classes
-            for method in [getattr(class_, name, None)]
-            if method
-        }
+        pass
 
 
 class _DummyNamedTuple(NamedTuple):
@@ -438,32 +392,7 @@ def guarded_eval(code: str, context: EvaluationContext):
     standard :func:`eval` will be used; finally, for any other,
     policy :func:`eval_node` will be called on parsed AST.
     """
-    locals_ = context.locals
-
-    if context.evaluation == "forbidden":
-        raise GuardRejection("Forbidden mode")
-
-    # note: not using `ast.literal_eval` as it does not implement
-    # getitem at all, for example it fails on simple `[0][1]`
-
-    if context.in_subscript:
-        # syntactic sugar for ellipsis (:) is only available in subscripts
-        # so we need to trick the ast parser into thinking that we have
-        # a subscript, but we need to be able to later recognise that we did
-        # it so we can ignore the actual __getitem__ operation
-        if not code:
-            return tuple()
-        locals_ = locals_.copy()
-        locals_[SUBSCRIPT_MARKER] = IDENTITY_SUBSCRIPT
-        code = SUBSCRIPT_MARKER + "[" + code + "]"
-        context = context.replace(locals=locals_)
-
-    if context.evaluation == "dangerous":
-        return eval(code, context.globals, context.locals)
-
-    node = ast.parse(code, mode="exec")
-
-    return eval_node(node, context)
+    pass
 
 
 BINARY_OP_DUNDERS: dict[type[ast.operator], tuple[str]] = {
@@ -533,7 +462,7 @@ class _Duck:
         return self.items[key]
 
     def _ipython_key_completions_(self):
-        return self.items.keys()
+        pass
 
 
 def _find_dunder(node_op, dunders) -> Union[tuple[str, ...], None]:
@@ -556,16 +485,7 @@ def get_policy(context: EvaluationContext) -> EvaluationPolicy:
 def _validate_policy_overrides(
     policy_name: EvaluationPolicyName, policy_overrides: dict
 ) -> bool:
-    policy = EVALUATION_POLICIES[policy_name]
-
-    all_good = True
-    for key, value in policy_overrides.items():
-        if not hasattr(policy, key):
-            warnings.warn(
-                f"Override {key!r} is not valid with {policy_name!r} evaluation policy"
-            )
-            all_good = False
-    return all_good
+    pass
 
 
 def _is_type_annotation(obj) -> bool:

@@ -24,10 +24,10 @@ ignore_termtitle = True
 
 if os.name == 'posix':
     def _term_clear():
-        os.system('clear')
+        pass
 elif sys.platform == 'win32':
     def _term_clear():
-        os.system('cls')
+        pass
 else:
     def _term_clear():
         pass
@@ -67,28 +67,12 @@ _xterm_term_title_saved = False
 
 def _set_term_title_xterm(title):
     """ Change virtual terminal title in xterm-workalikes """
-    global _xterm_term_title_saved
-    # Only save the title the first time we set, otherwise restore will only
-    # go back one title (probably undoing a %cd title change).
-    if not _xterm_term_title_saved:
-        # save the current title to the xterm "stack"
-        sys.stdout.write("\033[22;0t")
-        _xterm_term_title_saved = True
-    sys.stdout.write('\033]0;%s\007' % title)
+    pass
 
 
 def _restore_term_title_xterm():
     # Make sure the restore has at least one accompanying set.
-    global _xterm_term_title_saved
-    if not _xterm_term_title_saved:
-        warnings.warn(
-            "Expecting xterm_term_title_saved to be True, but is not; will not restore terminal title.",
-            stacklevel=1,
-        )
-        return
-
-    sys.stdout.write('\033[23;0t') 
-    _xterm_term_title_saved = False
+    pass
 
 
 if os.name == 'posix':

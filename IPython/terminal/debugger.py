@@ -52,7 +52,7 @@ class TerminalPdb(Pdb):
             methods_names = [m[3:] for m in dir(self) if m.startswith("do_")]
 
             def gen_comp(self, text):
-                return [m for m in methods_names if m.startswith(text)]
+                pass
             import types
             newcomp = types.MethodType(gen_comp, compl)
             compl.custom_matchers.insert(0, newcomp)
@@ -98,8 +98,7 @@ class TerminalPdb(Pdb):
         > If you need multiple applications running at the same time, you have to create a separate
         > `AppSession` using a `with create_app_session():` block.
         """
-        with create_app_session():
-            return self.pt_app.prompt()
+        pass
 
     def cmdloop(self, intro=None):
         """Repeatedly issue a prompt, accept input, parse an initial prefix
@@ -108,56 +107,10 @@ class TerminalPdb(Pdb):
 
         override the same methods from cmd.Cmd to provide prompt toolkit replacement.
         """
-        if not self.use_rawinput:
-            raise ValueError('Sorry ipdb does not support use_rawinput=False')
-
-        # In order to make sure that prompt, which uses asyncio doesn't
-        # interfere with applications in which it's used, we always run the
-        # prompt itself in a different thread (we can't start an event loop
-        # within an event loop). This new thread won't have any event loop
-        # running, and here we run our prompt-loop.
-        self.preloop()
-
-        try:
-            if intro is not None:
-                self.intro = intro
-            if self.intro:
-                print(self.intro, file=self.stdout)
-            stop = None
-            while not stop:
-                if self.cmdqueue:
-                    line = self.cmdqueue.pop(0)
-                else:
-                    self._ptcomp.ipy_completer.namespace = self.curframe_locals
-                    self._ptcomp.ipy_completer.global_namespace = self.curframe.f_globals
-
-                    # Run the prompt in a different thread.
-                    if not _use_simple_prompt:
-                        try:
-                            line = self.thread_executor.submit(self._prompt).result()
-                        except EOFError:
-                            line = "EOF"
-                    else:
-                        line = input("ipdb> ")
-
-                line = self.precmd(line)
-                stop = self.onecmd(line)
-                stop = self.postcmd(stop, line)
-            self.postloop()
-        except Exception:
-            raise
+        pass
 
     def do_interact(self, arg):
-        ipshell = embed.InteractiveShellEmbed(
-            config=self.shell.config,
-            banner1="*interactive*",
-            exit_msg="*exiting interactive console...*",
-        )
-        global_ns = self.curframe.f_globals
-        ipshell(
-            module=sys.modules.get(global_ns["__name__"], None),
-            local_ns=self.curframe_locals,
-        )
+        pass
 
 
 def set_trace(frame=None):
@@ -166,7 +119,7 @@ def set_trace(frame=None):
 
     If frame is not specified, debugging starts from caller's frame.
     """
-    TerminalPdb().set_trace(frame or sys._getframe().f_back)
+    pass
 
 
 if __name__ == '__main__':

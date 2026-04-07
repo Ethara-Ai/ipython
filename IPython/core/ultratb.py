@@ -422,12 +422,7 @@ class ListTB(TBTools):
         etype : exception type
         evalue : exception value
         """
-        # This method needs to use __call__ from *this* class, not the one from
-        # a subclass whose signature or behavior may be different
-        ostream = self.ostream
-        ostream.flush()
-        ostream.write("\n".join(self.get_exception_only(etype, evalue)))
-        ostream.flush()
+        pass
 
     def _some_str(self, value: Any) -> str:
         # Lifted from traceback.py
@@ -1150,13 +1145,13 @@ class FormattedTB(VerboseTB, ListTB):
 
     # some convenient shortcuts
     def plain(self) -> None:
-        self.set_mode(self.valid_modes[0])
+        pass
 
     def context(self) -> None:
-        self.set_mode(self.valid_modes[1])
+        pass
 
     def verbose(self) -> None:
-        self.set_mode(self.valid_modes[2])
+        pass
 
     def minimal(self) -> None:
         self.set_mode(self.valid_modes[3])
@@ -1287,9 +1282,7 @@ class SyntaxTB(ListTB):
 
     def clear_err_state(self) -> Any | None:
         """Return the current error state and clear it"""
-        e = self.last_syntax_error
-        self.last_syntax_error = None
-        return e
+        pass
 
     def stb2text(self, stb: list[str]) -> str:
         """Convert a structured traceback (a list) to a string."""

@@ -47,17 +47,7 @@ class AutoMagics(Magics):
         work for that function (you get the variable instead). However, if you
         delete the variable (del var), the previously shadowed magic function
         becomes visible to automagic again."""
-
-        arg = parameter_s.lower()
-        mman = self.shell.magics_manager
-        if arg in ('on', '1', 'true'):
-            val = True
-        elif arg in ('off', '0', 'false'):
-            val = False
-        else:
-            val = not mman.auto_magic
-        mman.auto_magic = val
-        print('\n' + self.shell.magics_manager.auto_status())
+        pass
 
     @skip_doctest
     @line_magic
@@ -103,42 +93,4 @@ class AutoMagics(Magics):
 
         # all-random (note for auto-testing)
         """
-
-        valid_modes = {
-            0: "Off",
-            1: "Smart",
-            2: "Full",
-        }
-
-        def errorMessage() -> str:
-            error = "Valid modes: "
-            for k, v in valid_modes.items():
-                error += str(k) + "->" + v + ", "
-            error = error[:-2]  # remove tailing `, ` after last element
-            return error
-
-        if parameter_s:
-            if parameter_s not in map(str, valid_modes.keys()):
-                error(errorMessage())
-                return
-            arg = int(parameter_s)
-        else:
-            arg = 'toggle'
-
-        if arg not in (*list(valid_modes.keys()), "toggle"):
-            error(errorMessage())
-            return
-
-        if arg in (valid_modes.keys()):
-            self.shell.autocall = arg
-        else: # toggle
-            if self.shell.autocall:
-                self._magic_state.autocall_save = self.shell.autocall
-                self.shell.autocall = 0
-            else:
-                try:
-                    self.shell.autocall = self._magic_state.autocall_save
-                except AttributeError:
-                    self.shell.autocall = self._magic_state.autocall_save = 1
-
-        print("Automatic calling is:", list(valid_modes.values())[self.shell.autocall])
+        pass

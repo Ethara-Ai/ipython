@@ -105,16 +105,7 @@ try:
     import docrepr.sphinxify as sphx
 
     def sphinxify(oinfo):
-        wrapped_docstring = sphx.wrap_main_docstring(oinfo)
-
-        def sphinxify_docstring(docstring):
-            with TemporaryDirectory() as dirname:
-                return {
-                    "text/html": sphx.sphinxify(wrapped_docstring, dirname),
-                    "text/plain": docstring,
-                }
-
-        return sphinxify_docstring
+        pass
 except ImportError:
     sphinxify = None
 
@@ -319,7 +310,7 @@ class ExecutionResult:
 
     @property
     def success(self):
-        return (self.error_before_exec is None) and (self.error_in_exec is None)
+        pass
 
     def raise_error(self):
         """Reraises error if `success` is `False`, otherwise does nothing"""
@@ -336,14 +327,7 @@ class ExecutionResult:
 
 @functools.wraps(io_open)
 def _modified_open(file, *args, **kwargs):
-    if file in {0, 1, 2}:
-        raise ValueError(
-            f"IPython won't let you open fd={file} by default "
-            "as it is likely to crash IPython. If you know what you are doing, "
-            "you can use builtins' open."
-        )
-
-    return io_open(file, *args, **kwargs)
+    pass
 
 
 class InteractiveShell(SingletonConfigurable):
@@ -400,22 +384,11 @@ class InteractiveShell(SingletonConfigurable):
 
     @default('loop_runner')
     def _default_loop_runner(self):
-        return import_item("IPython.core.interactiveshell._asyncio_runner")
+        pass
 
     @validate('loop_runner')
     def _import_runner(self, proposal):
-        if isinstance(proposal.value, str):
-            if proposal.value in self.loop_runner_map:
-                runner, autoawait = self.loop_runner_map[proposal.value]
-                self.autoawait = autoawait
-                return runner
-            runner = import_item(proposal.value)
-            if not callable(runner):
-                raise ValueError('loop_runner must be callable')
-            return runner
-        if not callable(proposal.value):
-            raise ValueError('loop_runner must be callable')
-        return proposal.value
+        pass
 
     automagic = Bool(True, help=
         """
@@ -464,8 +437,7 @@ class InteractiveShell(SingletonConfigurable):
 
     @observe("sphinxify_docstring")
     def _sphinxify_docstring_changed(self, change):
-        if change['new']:
-            warn("`sphinxify_docstring` is provisional since IPython 5.0 and might change in future versions." , ProvisionalWarning)
+        pass
 
     enable_html_pager = Bool(False, help=
         """
@@ -475,8 +447,7 @@ class InteractiveShell(SingletonConfigurable):
 
     @observe("enable_html_pager")
     def _enable_html_pager_changed(self, change):
-        if change['new']:
-            warn("`enable_html_pager` is provisional since IPython 5.0 and might change in future versions.", ProvisionalWarning)
+        pass
 
     data_pub_class = None
 
@@ -484,7 +455,7 @@ class InteractiveShell(SingletonConfigurable):
     exiter = Instance(ExitAutocall)
     @default('exiter')
     def _exiter_default(self):
-        return ExitAutocall(self)
+        pass
     # Monotonically increasing execution counter
     execution_count = Integer(1)
     filename = Unicode("<ipython console>")
@@ -496,7 +467,7 @@ class InteractiveShell(SingletonConfigurable):
 
     @property
     def input_transformers_cleanup(self):
-        return self.input_transformer_manager.cleanup_transforms
+        pass
 
     input_transformers_post: List = List(
         [],
@@ -603,9 +574,7 @@ class InteractiveShell(SingletonConfigurable):
     profile_dir = Instance('IPython.core.application.ProfileDir', allow_none=True)
     @property
     def profile(self):
-        if self.profile_dir is not None:
-            name = os.path.basename(self.profile_dir.location)
-            return name.replace('profile_','')
+        pass
 
 
     # Private interface
@@ -695,13 +664,11 @@ class InteractiveShell(SingletonConfigurable):
 
     @property
     def user_ns(self):
-        return self._user_ns
+        pass
 
     @user_ns.setter
     def user_ns(self, ns: dict):
-        assert hasattr(ns, "clear")
-        assert isinstance(ns, dict)
-        self._user_ns = ns
+        pass
 
     def get_ipython(self):
         """Return the currently running IPython instance."""
@@ -712,19 +679,16 @@ class InteractiveShell(SingletonConfigurable):
     #-------------------------------------------------------------------------
     @observe('ipython_dir')
     def _ipython_dir_changed(self, change):
-        ensure_dir_exists(change['new'])
+        pass
 
     def set_autoindent(self,value=None):
         """Set the autoindent flag.
 
         If called with no arguments, it acts as a toggle."""
-        if value is None:
-            self.autoindent = not self.autoindent
-        else:
-            self.autoindent = value
+        pass
 
     def set_trio_runner(self, tr):
-        self.trio_runner = tr
+        pass
 
     #-------------------------------------------------------------------------
     # init_* methods called by __init__
@@ -792,15 +756,7 @@ class InteractiveShell(SingletonConfigurable):
 
     @validate("colors")
     def _check_colors(self, proposal):
-        new = proposal["value"]
-        if not new == new.lower():
-            warn(
-                f"`TerminalInteractiveShell.colors` is now lowercase: `{new.lower()}`,"
-                " non lowercase, may be invalid in the future.",
-                DeprecationWarning,
-                stacklevel=2,
-            )
-        return new.lower()
+        pass
 
     @observe("colors")
     def init_syntax_highlighting(self, changes=None):
@@ -1009,14 +965,7 @@ class InteractiveShell(SingletonConfigurable):
 
     def restore_sys_module_state(self):
         """Restore the state of the sys module."""
-        try:
-            for k, v in self._orig_sys_module_state.items():
-                setattr(sys, k, v)
-        except AttributeError:
-            pass
-        # Reset what what done in self.init_sys_modules
-        if self._orig_sys_modules_main_mod is not None:
-            sys.modules[self._orig_sys_modules_main_name] = self._orig_sys_modules_main_mod
+        pass
 
     #-------------------------------------------------------------------------
     # Things related to the banner
@@ -1024,31 +973,10 @@ class InteractiveShell(SingletonConfigurable):
 
     @property
     def banner(self):
-        if (when := os.environ.get("SOURCE_DATE_EPOCH", None)) is not None:
-            from datetime import datetime
-
-            date = datetime.fromtimestamp(int(when))
-            return textwrap.dedent(
-                f"""
-            Python 3.y.z | Packaged with love | (main, {date.strftime("%A, %d %B %Y")}) [Compiler]
-            Type 'copyright', 'credits' or 'license' for more information
-            IPython 9.y.z -- An enhanced Interactive Python. Type '?' for help.
-            Tip: unset SOURCE_DATE_EPOCH to restore dynamic banner.
-            """
-            ).lstrip()
-        banner = self.banner1
-        if self.profile and self.profile != 'default':
-            banner += '\nIPython profile: %s\n' % self.profile
-        if self.banner2:
-            banner += '\n' + self.banner2
-        elif self.enable_tip:
-            banner += "Tip: {tip}\n".format(tip=pick_tip())
-        return banner
+        pass
 
     def show_banner(self, banner=None):
-        if banner is None:
-            banner = self.banner
-        print(banner, end="")
+        pass
 
     #-------------------------------------------------------------------------
     # Things related to hooks
@@ -1124,8 +1052,7 @@ class InteractiveShell(SingletonConfigurable):
         # clear the warning registry, so that different code blocks with
         # overlapping line number ranges don't cause spurious suppression of
         # warnings (see gh-6611 for details)
-        if "__warningregistry__" in self.user_global_ns:
-            del self.user_global_ns["__warningregistry__"]
+        pass
 
     #-------------------------------------------------------------------------
     # Things related to the "main" module
@@ -1200,18 +1127,11 @@ class InteractiveShell(SingletonConfigurable):
         self.call_pdb = self.pdb
 
     def _get_call_pdb(self):
-        return self._call_pdb
+        pass
 
     def _set_call_pdb(self,val):
 
-        if val not in (0,1,False,True):
-            raise ValueError('new call_pdb value must be boolean')
-
-        # store value in instance
-        self._call_pdb = val
-
-        # notify the actual exception handlers
-        self.InteractiveTB.call_pdb = val
+        pass
 
     call_pdb = property(_get_call_pdb,_set_call_pdb,None,
                         'Control auto-activation of pdb at exceptions')
@@ -1321,7 +1241,7 @@ class InteractiveShell(SingletonConfigurable):
 
     @property
     def user_global_ns(self):
-        return self.user_module.__dict__
+        pass
 
     def prepare_user_module(self, user_module=None, user_ns=None):
         """Prepare the module and namespace in which user code will be run.
@@ -1452,8 +1372,7 @@ class InteractiveShell(SingletonConfigurable):
 
         Note that this does not include the displayhook, which also caches
         objects from the output."""
-        return [self.user_ns, self.user_global_ns, self.user_ns_hidden] + \
-               [m.__dict__ for m in self._main_mod_cache.values()]
+        pass
 
     def reset(self, new_session=True, aggressive=False):
         """Clear all internal namespaces, and attempt to release references to
@@ -1532,38 +1451,7 @@ class InteractiveShell(SingletonConfigurable):
             namespace. If False (default), find the variable in the user
             namespace, and delete references to it.
         """
-        if varname in ('__builtin__', '__builtins__'):
-            raise ValueError("Refusing to delete %s" % varname)
-
-        ns_refs = self.all_ns_refs
-
-        if by_name:                    # Delete by name
-            for ns in ns_refs:
-                try:
-                    del ns[varname]
-                except KeyError:
-                    pass
-        else:                         # Delete by object
-            try:
-                obj = self.user_ns[varname]
-            except KeyError as e:
-                raise NameError("name '%s' is not defined" % varname) from e
-            # Also check in output history
-            assert self.history_manager is not None
-            ns_refs.append(self.history_manager.output_hist)
-            for ns in ns_refs:
-                to_delete = [n for n, o in ns.items() if o is obj]
-                for name in to_delete:
-                    del ns[name]
-
-            # Ensure it is removed from the last execution result
-            if self.last_execution_result.result is obj:
-                self.last_execution_result = None
-
-            # displayhook keeps extra references, but not in a dictionary
-            for name in ('_', '__', '___'):
-                if getattr(self.displayhook, name) is obj:
-                    setattr(self.displayhook, name, None)
+        pass
 
     def reset_selective(self, regex=None):
         """Clear selective variables from internal namespaces based on a
@@ -1575,17 +1463,7 @@ class InteractiveShell(SingletonConfigurable):
             A regular expression pattern that will be used in searching
             variable names in the users namespaces.
         """
-        if regex is not None:
-            try:
-                m = re.compile(regex)
-            except TypeError as e:
-                raise TypeError('regex must be a string or compiled pattern') from e
-            # Search for keys in each namespace that match the given regex
-            # If a match is found, delete the key/value pair.
-            for ns in self.all_ns_refs:
-                for var in ns:
-                    if m.search(var):
-                        del ns[var]
+        pass
 
     def push(self, variables, interactive=True):
         """Inject a group of variables into the IPython user namespace.
@@ -1648,10 +1526,7 @@ class InteractiveShell(SingletonConfigurable):
         variables : dict
             A dictionary mapping object names (as strings) to the objects.
         """
-        for name, obj in variables.items():
-            if name in self.user_ns and self.user_ns[name] is obj:
-                del self.user_ns[name]
-                self.user_ns_hidden.pop(name, None)
+        pass
 
     #-------------------------------------------------------------------------
     # Things related to object introspection
@@ -1867,56 +1742,22 @@ class InteractiveShell(SingletonConfigurable):
 
     def _object_find(self, oname, namespaces=None) -> OInfo:
         """Find an object and return a struct with info about it."""
-        return self._ofind(oname, namespaces)
+        pass
 
     def _inspect(self, meth, oname: str, namespaces=None, **kw):
         """Generic interface to the inspector system.
 
         This function is meant to be called by pdef, pdoc & friends.
         """
-        info: OInfo = self._object_find(oname, namespaces)
-        if self.sphinxify_docstring:
-            if sphinxify is None:
-                raise ImportError("Module ``docrepr`` required but missing")
-            docformat = sphinxify(self.object_inspect(oname))
-        else:
-            docformat = None
-        if info.found or hasattr(info.parent, oinspect.HOOK_NAME):
-            pmethod = getattr(self.inspector, meth)
-            # TODO: only apply format_screen to the plain/text repr of the mime
-            # bundle.
-            formatter = format_screen if info.ismagic else docformat
-            if meth == 'pdoc':
-                pmethod(info.obj, oname, formatter)
-            elif meth == 'pinfo':
-                pmethod(
-                    info.obj,
-                    oname,
-                    formatter,
-                    info,
-                    enable_html_pager=self.enable_html_pager,
-                    **kw,
-                )
-            else:
-                pmethod(info.obj, oname)
-        else:
-            print('Object `%s` not found.' % oname)
-            return 'not found'  # so callers can take other action
+        pass
 
     def object_inspect(self, oname, detail_level=0):
         """Get object info about oname"""
-        with self.builtin_trap:
-            info = self._object_find(oname)
-            if info.found:
-                return self.inspector.info(info.obj, oname, info=info,
-                            detail_level=detail_level
-                )
-            else:
-                return oinspect.object_info(name=oname, found=False)
+        pass
 
     def object_inspect_text(self, oname, detail_level=0):
         """Get object info as formatted text"""
-        return self.object_inspect_mime(oname, detail_level)['text/plain']
+        pass
 
     def object_inspect_mime(self, oname, detail_level=0, omit_sections=()):
         """Get object info as a mimebundle of formatted representations.
@@ -1924,25 +1765,7 @@ class InteractiveShell(SingletonConfigurable):
         A mimebundle is a dictionary, keyed by mime-type.
         It must always have the key `'text/plain'`.
         """
-        with self.builtin_trap:
-            info = self._object_find(oname)
-            if info.found:
-                if self.sphinxify_docstring:
-                    if sphinxify is None:
-                        raise ImportError("Module ``docrepr`` required but missing")
-                    docformat = sphinxify(self.object_inspect(oname))
-                else:
-                    docformat = None
-                return self.inspector._get_info(
-                    info.obj,
-                    oname,
-                    info=info,
-                    detail_level=detail_level,
-                    formatter=docformat,
-                    omit_sections=omit_sections,
-                )
-            else:
-                raise KeyError(oname)
+        pass
 
     #-------------------------------------------------------------------------
     # Things related to history management
@@ -2031,10 +1854,7 @@ class InteractiveShell(SingletonConfigurable):
             raise TypeError("The custom exceptions must be given as a tuple.")
 
         def dummy_handler(self, etype, value, tb, tb_offset=None):
-            print('*** Simple custom exception handler ***')
-            print('Exception type :', etype)
-            print('Exception value:', value)
-            print('Traceback      :', tb)
+            pass
 
         def validate_stb(stb):
             """validate structured traceback return type
@@ -2068,21 +1888,7 @@ class InteractiveShell(SingletonConfigurable):
                 This makes it harder (but not impossible) for custom exception
                 handlers to crash IPython.
                 """
-                try:
-                    stb = handler(self,etype,value,tb,tb_offset=tb_offset)
-                    return validate_stb(stb)
-                except:
-                    # clear custom handler immediately
-                    self.set_custom_exc((), None)
-                    print("Custom TB Handler failed, unregistering", file=sys.stderr)
-                    # show the exception in handler first
-                    stb = self.InteractiveTB.structured_traceback(*sys.exc_info())
-                    print(self.InteractiveTB.stb2text(stb))
-                    print("The original exception:")
-                    stb = self.InteractiveTB.structured_traceback(
-                        etype, value, tb, tb_offset=tb_offset
-                    )
-                return stb
+                pass
 
         self.CustomTB = types.MethodType(wrapped,self)
         self.custom_exceptions = exc_tuple
@@ -2109,7 +1915,7 @@ class InteractiveShell(SingletonConfigurable):
         This hook should be used sparingly, only in places which are not likely
         to be true IPython errors.
         """
-        self.showtraceback((etype, value, tb), tb_offset=0)
+        pass
 
     def _get_exc_info(self, exc_tuple=None):
         """get exc_info from a given tuple, sys.exc_info() or sys.last_type etc.
@@ -2302,7 +2108,7 @@ class InteractiveShell(SingletonConfigurable):
             In [1]: _ip.set_next_input("Hello Word")
             In [2]: Hello Word_  # cursor is here
         """
-        self.rl_next_input = s
+        pass
 
     #-------------------------------------------------------------------------
     # Things related to text completion
@@ -2382,10 +2188,7 @@ class InteractiveShell(SingletonConfigurable):
         In [2]: _ip.complete('x.l')
         Out[2]: ('x.l', ['x.ljust', 'x.lower', 'x.lstrip'])
         """
-
-        # Inject names into __builtin__ so we can complete on the added names.
-        with self.builtin_trap:
-            return self.Completer.complete(text, line, cursor_pos)
+        pass
 
     def set_custom_completer(self, completer, pos=0) -> None:
         """Adds a new custom completer function.
@@ -2401,9 +2204,7 @@ class InteractiveShell(SingletonConfigurable):
         It will be bound to the current Completer instance and pass some text
         and return a list with current completions to suggest to the user.
         """
-
-        newcomp = types.MethodType(completer, self.Completer)
-        self.Completer.custom_matchers.insert(pos,newcomp)
+        pass
 
     def set_completer_frame(self, frame=None):
         """Set the frame of the completer."""
@@ -2563,44 +2364,7 @@ class InteractiveShell(SingletonConfigurable):
         cell : str
             The body of the cell as a (possibly multiline) string.
         """
-        fn = self._find_with_lazy_load("cell", magic_name)
-        if fn is None:
-            lm = self.find_line_magic(magic_name)
-            etpl = "Cell magic `%%{0}` not found{1}."
-            extra = '' if lm is None else (' (But line magic `%{0}` exists, '
-                            'did you mean that instead?)'.format(magic_name))
-            raise UsageError(etpl.format(magic_name, extra))
-        elif cell == '':
-            message = '%%{0} is a cell magic, but the cell body is empty.'.format(magic_name)
-            if self.find_line_magic(magic_name) is not None:
-                message += ' Did you mean the line magic %{0} (single %)?'.format(magic_name)
-            raise UsageError(message)
-        else:
-            # Note: this is the distance in the stack to the user's frame.
-            # This will need to be updated if the internal calling logic gets
-            # refactored, or else we'll be expanding the wrong variables.
-            stack_depth = 2
-            if getattr(fn, magic.MAGIC_NO_VAR_EXPAND_ATTR, False):
-                # magic has opted out of var_expand
-                magic_arg_s = line
-            else:
-                magic_arg_s = self.var_expand(line, stack_depth)
-            kwargs = {}
-            if getattr(fn, "needs_local_scope", False):
-                kwargs['local_ns'] = self.user_ns
-
-            with self.builtin_trap:
-                args = (magic_arg_s, cell)
-                result = fn(*args, **kwargs)
-
-            # The code below prevents the output from being displayed
-            # when using magics with decorator @output_can_be_silenced
-            # when the last Python token in the expression is a ';'.
-            if getattr(fn, magic.MAGIC_OUTPUT_CAN_BE_SILENCED, False):
-                if DisplayHook.semicolon_at_end_of_expression(cell):
-                    return None
-
-            return result
+        pass
 
     def find_line_magic(self, magic_name):
         """Find and return a line magic by name.
@@ -2635,14 +2399,7 @@ class InteractiveShell(SingletonConfigurable):
             The action to do upon invoking the macro.  If a string, a new
             Macro object is created by passing the string to it.
         """
-
-        from IPython.core import macro
-
-        if isinstance(themacro, str):
-            themacro = macro.Macro(themacro)
-        if not isinstance(themacro, macro.Macro):
-            raise ValueError('A macro must be a string or a Macro instance.')
-        self.user_ns[name] = themacro
+        pass
 
     #-------------------------------------------------------------------------
     # Things related to the running of system commands
@@ -2658,23 +2415,7 @@ class InteractiveShell(SingletonConfigurable):
             not supported.  Should not be a command that expects input
             other than simple text.
         """
-        if cmd.rstrip().endswith('&'):
-            # this is *far* from a rigorous test
-            # We do not support backgrounding processes because we either use
-            # pexpect or pipes to read from.  Users can always just call
-            # os.system() or use ip.system=ip.system_raw
-            # if they really want a background process.
-            raise OSError("Background processes not supported.")
-
-        # we explicitly do NOT return the subprocess status code, because
-        # a non-None value would trigger :func:`sys.displayhook` calls.
-        # Instead, we store the exit_code in user_ns.
-        exit_code = system(self.var_expand(cmd, depth=1))
-        self.user_ns['_exit_code'] = exit_code
-
-        # Raise an exception if the command failed and system_raise_on_error is True
-        if self.system_raise_on_error and exit_code != 0:
-            raise CalledProcessError(exit_code, cmd)
+        pass
 
     def system_raw(self, cmd):
         """Call the given cmd in a subprocess using os.system on Windows or
@@ -2685,64 +2426,7 @@ class InteractiveShell(SingletonConfigurable):
         cmd : str
             Command to execute.
         """
-        cmd = self.var_expand(cmd, depth=1)
-        # warn if there is an IPython magic alternative.
-        if cmd == "":
-            main_cmd = ""
-        else:
-            main_cmd = cmd.split()[0]
-        has_magic_alternatives = ("pip", "conda", "cd")
-
-        if main_cmd in has_magic_alternatives:
-            warnings.warn(
-                (
-                    "You executed the system command !{0} which may not work "
-                    "as expected. Try the IPython magic %{0} instead."
-                ).format(main_cmd)
-            )
-
-        # protect os.system from UNC paths on Windows, which it can't handle:
-        if sys.platform == 'win32':
-            from IPython.utils._process_win32 import AvoidUNCPath
-            with AvoidUNCPath() as path:
-                if path is not None:
-                    cmd = '"pushd %s &&"%s' % (path, cmd)
-                try:
-                    ec = os.system(cmd)
-                except KeyboardInterrupt:
-                    print('\n' + self.get_exception_only(), file=sys.stderr)
-                    ec = -2
-        else:
-            # For posix the result of the subprocess.call() below is an exit
-            # code, which by convention is zero for success, positive for
-            # program failure.  Exit codes above 128 are reserved for signals,
-            # and the formula for converting a signal to an exit code is usually
-            # signal_number+128.  To more easily differentiate between exit
-            # codes and signals, ipython uses negative numbers.  For instance
-            # since control-c is signal 2 but exit code 130, ipython's
-            # _exit_code variable will read -2.  Note that some shells like
-            # csh and fish don't follow sh/bash conventions for exit codes.
-            executable = os.environ.get('SHELL', None)
-            try:
-                # Use env shell instead of default /bin/sh
-                ec = subprocess.call(cmd, shell=True, executable=executable)
-            except KeyboardInterrupt:
-                # intercept control-C; a long traceback is not useful here
-                print('\n' + self.get_exception_only(), file=sys.stderr)
-                ec = 130
-            if ec > 128:
-                ec = -(ec - 128)
-
-        # We explicitly do NOT return the subprocess status code, because
-        # a non-None value would trigger :func:`sys.displayhook` calls.
-        # Instead, we store the exit_code in user_ns.  Note the semantics
-        # of _exit_code: for control-c, _exit_code == -signal.SIGNIT,
-        # but raising SystemExit(_exit_code) will give status 254!
-        self.user_ns['_exit_code'] = ec
-
-        # Raise an exception if the command failed and system_raise_on_error is True
-        if self.system_raise_on_error and ec != 0:
-            raise CalledProcessError(ec, cmd)
+        pass
 
     # use piped system by default, because it is better behaved
     system = system_piped
@@ -2766,31 +2450,7 @@ class InteractiveShell(SingletonConfigurable):
             be expanded in the command string? The default (0) assumes that the
             expansion variables are in the stack frame calling this function.
         """
-        if cmd.rstrip().endswith('&'):
-            # this is *far* from a rigorous test
-            raise OSError("Background processes not supported.")
-
-        # Get output and exit code
-        expanded_cmd = self.var_expand(cmd, depth=depth+1)
-        if self.system_raise_on_error:
-            # Use get_output_error_code to get the exit code
-            out_str, err_str, exit_code = get_output_error_code(expanded_cmd)
-            # Combine stdout and stderr as getoutput does
-            out_combined = out_str if not err_str else out_str + err_str
-            self.user_ns['_exit_code'] = exit_code
-
-            # Raise an exception if the command failed
-            if exit_code != 0:
-                raise CalledProcessError(exit_code, cmd)
-        else:
-            # Use the original getoutput for backward compatibility
-            out_combined = getoutput(expanded_cmd)
-
-        if split:
-            out = SList(out_combined.splitlines())
-        else:
-            out = LSString(out_combined)
-        return out
+        pass
 
     #-------------------------------------------------------------------------
     # Things related to aliases
@@ -2858,32 +2518,14 @@ class InteractiveShell(SingletonConfigurable):
 
         for use in user_expressions
         """
-
-        etype, evalue, tb = self._get_exc_info()
-        stb = self.InteractiveTB.get_exception_only(etype, evalue)
-
-        exc_info = {
-            "status": "error",
-            "traceback": stb,
-            "ename": etype.__name__,
-            "evalue": py3compat.safe_unicode(evalue),
-        }
-
-        return exc_info
+        pass
 
     def _format_user_obj(self, obj):
         """format a user object to display dict
 
         for use in user_expressions
         """
-
-        data, md = self.display_formatter.format(obj)
-        value = {
-            'status' : 'ok',
-            'data' : data,
-            'metadata' : md,
-        }
-        return value
+        pass
 
     def user_expressions(self, expressions):
         """Evaluate a dict of expressions in the user's namespace.
@@ -2900,17 +2542,7 @@ class InteractiveShell(SingletonConfigurable):
         A dict, keyed like the input expressions dict, with the rich mime-typed
         display_data of each value.
         """
-        out = {}
-        user_ns = self.user_ns
-        global_ns = self.user_global_ns
-
-        for key, expr in expressions.items():
-            try:
-                value = self._format_user_obj(eval(expr, global_ns, user_ns))
-            except:
-                value = self._user_obj_error()
-            out[key] = value
-        return out
+        pass
 
     #-------------------------------------------------------------------------
     # Things related to the running of code
@@ -2918,16 +2550,14 @@ class InteractiveShell(SingletonConfigurable):
 
     def ex(self, cmd):
         """Execute a normal python statement in user namespace."""
-        with self.builtin_trap:
-            exec(cmd, self.user_global_ns, self.user_ns)
+        pass
 
     def ev(self, expr):
         """Evaluate python expression expr in user namespace.
 
         Returns the result of evaluation
         """
-        with self.builtin_trap:
-            return eval(expr, self.user_global_ns, self.user_ns)
+        pass
 
     def safe_execfile(self, fname, *where, exit_ignore=False, raise_exceptions=False, shell_futures=False):
         """A safe version of the builtin execfile().
@@ -2955,47 +2585,7 @@ class InteractiveShell(SingletonConfigurable):
             __future__ imports are not shared in either direction.
 
         """
-        fname = Path(fname).expanduser().resolve()
-
-        # Make sure we can open the file
-        try:
-            with fname.open("rb"):
-                pass
-        except:
-            warn('Could not open file <%s> for safe execution.' % fname)
-            return
-
-        # Find things also in current directory.  This is needed to mimic the
-        # behavior of running a script from the system command line, where
-        # Python inserts the script's directory into sys.path
-        dname = str(fname.parent)
-
-        with prepended_to_syspath(dname), self.builtin_trap:
-            try:
-                glob, loc = (where + (None, ))[:2]
-                py3compat.execfile(
-                    fname, glob, loc,
-                    self.compile if shell_futures else None)
-            except SystemExit as status:
-                # If the call was made with 0 or None exit status (sys.exit(0)
-                # or sys.exit() ), don't bother showing a traceback, as both of
-                # these are considered normal by the OS:
-                # > python -c'import sys;sys.exit(0)'; echo $?
-                # 0
-                # > python -c'import sys;sys.exit()'; echo $?
-                # 0
-                # For other exit status, we show the exception unless
-                # explicitly silenced, but only in short form.
-                if status.code:
-                    if raise_exceptions:
-                        raise
-                    if not exit_ignore:
-                        self.showtraceback(exception_only=True)
-            except:
-                if raise_exceptions:
-                    raise
-                # tb offset is 2 because we wrap execfile
-                self.showtraceback(tb_offset=2)
+        pass
 
     def safe_execfile_ipy(self, fname, shell_futures=False, raise_exceptions=False):
         """Like safe_execfile, but for .ipy or .ipynb files with IPython syntax.
@@ -3825,39 +3415,7 @@ class InteractiveShell(SingletonConfigurable):
             make sense in all contexts, for example a terminal ipython can't
             display figures inline.
         """
-        from .pylabtools import _matplotlib_manages_backends
-
-        if not _matplotlib_manages_backends() and gui in (None, "auto"):
-            # Early import of backend_inline required for its side effect of
-            # calling _enable_matplotlib_integration()
-            import matplotlib_inline.backend_inline
-
-        from IPython.core import pylabtools as pt
-        gui, backend = pt.find_gui_and_backend(gui, self.pylab_gui_select)
-
-        if gui != None:
-            # If we have our first gui selection, store it
-            if self.pylab_gui_select is None:
-                self.pylab_gui_select = gui
-            # Otherwise if they are different
-            elif gui != self.pylab_gui_select:
-                print('Warning: Cannot change to a different GUI toolkit: %s.'
-                        ' Using %s instead.' % (gui, self.pylab_gui_select))
-                gui, backend = pt.find_gui_and_backend(self.pylab_gui_select)
-
-        pt.activate_matplotlib(backend)
-
-        from matplotlib_inline.backend_inline import configure_inline_support
-
-        configure_inline_support(self, backend)
-
-        # Now we must activate the gui pylab wants to use, and fix %run to take
-        # plot updates into account
-        self.enable_gui(gui)
-        self.magics_manager.registry['ExecutionMagics'].default_runner = \
-            pt.mpl_runner(self.safe_execfile)
-
-        return gui, backend
+        pass
 
     def enable_pylab(self, gui=None, import_all=True):
         """Activate pylab support at runtime.
@@ -3883,23 +3441,7 @@ class InteractiveShell(SingletonConfigurable):
             Whether to do `from numpy import *` and `from pylab import *`
             in addition to module imports.
         """
-        from IPython.core.pylabtools import import_pylab
-
-        gui, backend = self.enable_matplotlib(gui)
-
-        # We want to prevent the loading of pylab to pollute the user's
-        # namespace as shown by the %who* magics, so we execute the activation
-        # code in an empty namespace, and we update *both* user_ns and
-        # user_ns_hidden with this information.
-        ns = {}
-        import_pylab(ns, import_all)
-        # warn about clobbered names
-        ignored = {"__builtins__"}
-        both = set(ns).intersection(self.user_ns).difference(ignored)
-        clobbered = [ name for name in both if self.user_ns[name] is not ns[name] ]
-        self.user_ns.update(ns)
-        self.user_ns_hidden.update(ns)
-        return gui, backend, clobbered
+        pass
 
     #-------------------------------------------------------------------------
     # Utilities
@@ -3945,19 +3487,7 @@ class InteractiveShell(SingletonConfigurable):
 
           - data(None): if data is given, it gets written out to the temp file
             immediately, and the file is closed again."""
-
-        dir_path = Path(tempfile.mkdtemp(prefix=prefix))
-        self.tempdirs.append(dir_path)
-
-        handle, filename = tempfile.mkstemp(".py", prefix, dir=str(dir_path))
-        os.close(handle)  # On Windows, there can only be one open handle on a file
-
-        file_path = Path(filename)
-        self.tempfiles.append(file_path)
-
-        if data:
-            file_path.write_text(data, encoding="utf-8")
-        return filename
+        pass
 
     def ask_yes_no(self, prompt, default=None, interrupt=None):
         if self.quiet:
@@ -3966,7 +3496,7 @@ class InteractiveShell(SingletonConfigurable):
 
     def show_usage(self):
         """Show a usage message"""
-        page.page(IPython.core.usage.interactive_usage)
+        pass
 
     def extract_input_lines(self, range_str, raw=False):
         """Return as a string a set of input history slices.
@@ -3993,17 +3523,7 @@ class InteractiveShell(SingletonConfigurable):
         * ``N:M`` -> standard python form, means including items N...(M-1).
         * ``N-M`` -> include items N..M (closed endpoint).
         """
-        lines = self.history_manager.get_range_by_str(range_str, raw=raw)
-        text = "\n".join(x for _, _, x in lines)
-
-        # Skip the last line, as it's probably the magic that called this
-        if not range_str:
-            if "\n" not in text:
-                text = ""
-            else:
-                text = text[: text.rfind("\n")]
-
-        return text
+        pass
 
     def find_user_code(self, target, raw=True, py_only=False, skip_encoding_cookie=True, search_ns=False):
         """Get a code string from history, file, url, or a string or macro.
@@ -4036,57 +3556,7 @@ class InteractiveShell(SingletonConfigurable):
         to an object of another type. In each case, .args[0] is a printable
         message.
         """
-        code = self.extract_input_lines(target, raw=raw)  # Grab history
-        if code:
-            return code
-        try:
-            if target.startswith(('http://', 'https://')):
-                return openpy.read_py_url(target, skip_encoding_cookie=skip_encoding_cookie)
-        except UnicodeDecodeError as e:
-            if not py_only :
-                # Deferred import
-                from urllib.request import urlopen
-                response = urlopen(target)
-                return response.read().decode('latin1')
-            raise ValueError(("'%s' seem to be unreadable.") % target) from e
-
-        potential_target = [target]
-        try :
-            potential_target.insert(0,get_py_filename(target))
-        except IOError:
-            pass
-
-        for tgt in potential_target :
-            if os.path.isfile(tgt):                        # Read file
-                try :
-                    return openpy.read_py_file(tgt, skip_encoding_cookie=skip_encoding_cookie)
-                except UnicodeDecodeError as e:
-                    if not py_only :
-                        with io_open(tgt,'r', encoding='latin1') as f :
-                            return f.read()
-                    raise ValueError(("'%s' seem to be unreadable.") % target) from e
-            elif os.path.isdir(os.path.expanduser(tgt)):
-                raise ValueError("'%s' is a directory, not a regular file." % target)
-
-        if search_ns:
-            # Inspect namespace to load object source
-            object_info = self.object_inspect(target, detail_level=1)
-            if object_info['found'] and object_info['source']:
-                return object_info['source']
-
-        try:                                              # User namespace
-            codeobj = eval(target, self.user_ns)
-        except Exception as e:
-            raise ValueError(("'%s' was not found in history, as a file, url, "
-                                "nor in the user namespace.") % target) from e
-
-        if isinstance(codeobj, str):
-            return codeobj
-        elif isinstance(codeobj, Macro):
-            return codeobj.value
-
-        raise TypeError("%s is neither a string nor a macro." % target,
-                        codeobj)
+        pass
 
     def _atexit_once(self):
         """
@@ -4119,31 +3589,10 @@ class InteractiveShell(SingletonConfigurable):
         code that has the appropriate information, rather than trying to
         clutter
         """
-        self._atexit_once()
-
-        # Cleanup all tempfiles and folders left around
-        for tfile in self.tempfiles:
-            try:
-                tfile.unlink()
-                self.tempfiles.remove(tfile)
-            except FileNotFoundError:
-                pass
-        del self.tempfiles
-        for tdir in self.tempdirs:
-            try:
-                shutil.rmtree(tdir)
-                self.tempdirs.remove(tdir)
-            except FileNotFoundError:
-                pass
-        del self.tempdirs
-
-        # Restore user's cursor
-        if hasattr(self, "editing_mode") and self.editing_mode == "vi":
-            sys.stdout.write("\x1b[0 q")
-            sys.stdout.flush()
+        pass
 
     def cleanup(self):
-        self.restore_sys_module_state()
+        pass
 
 
     # Overridden in terminal subclass to change prompts

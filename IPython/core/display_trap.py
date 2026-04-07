@@ -60,15 +60,13 @@ class DisplayTrap(Configurable):
 
     @property
     def is_active(self) -> bool:
-        return self._nested_level != 0
+        pass
 
     def set(self):
         """Set the hook."""
-        if sys.displayhook is not self.hook:
-            self.old_hook = sys.displayhook
-            sys.displayhook = self.hook
+        pass
 
     def unset(self):
         """Unset the hook."""
-        sys.displayhook = self.old_hook
+        pass
 

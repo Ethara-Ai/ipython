@@ -207,23 +207,15 @@ class ModuleReloader:
 
     def mark_module_skipped(self, module_name):
         """Skip reloading the named module in the future"""
-        try:
-            del self.modules[module_name]
-        except KeyError:
-            pass
-        self.skip_modules[module_name] = True
+        pass
 
     def mark_module_reloadable(self, module_name):
         """Reload the named module in the future (if it is imported)"""
-        try:
-            del self.skip_modules[module_name]
-        except KeyError:
-            pass
-        self.modules[module_name] = True
+        pass
 
     def clear_import_tracker(self):
         """Clear the persistent import tracker state"""
-        self.import_from_tracker = ImportFromTracker({}, {})
+        pass
 
     def aimport_module(self, module_name):
         """Import a module, and mark it reloadable
@@ -236,12 +228,7 @@ class ModuleReloader:
             Name of top_module
 
         """
-        self.mark_module_reloadable(module_name)
-
-        import_module(module_name)
-        top_name = module_name.split(".")[0]
-        top_module = sys.modules[top_name]
-        return top_module, top_name
+        pass
 
     def filename_and_mtime(self, module):
         if not hasattr(module, "__file__") or module.__file__ is None:
@@ -369,61 +356,18 @@ def update_instances(old, new):
     """Use garbage collector to find all instances that refer to the old
     class definition and update their __class__ to point to the new class
     definition"""
-
-    refs = gc.get_referrers(old)
-
-    for ref in refs:
-        if type(ref) is old:
-            object.__setattr__(ref, "__class__", new)
+    pass
 
 
 def update_class(old, new):
     """Replace stuff in the __dict__ of a class, and upgrade
     method code objects, and add new methods, if any"""
-    for key in list(old.__dict__.keys()):
-        old_obj = getattr(old, key)
-        try:
-            new_obj = getattr(new, key)
-            # explicitly checking that comparison returns True to handle
-            # cases where `==` doesn't return a boolean.
-            if (old_obj == new_obj) is True:
-                continue
-        except AttributeError:
-            # obsolete attribute: remove it
-            try:
-                delattr(old, key)
-            except (AttributeError, TypeError):
-                pass
-            continue
-        except ValueError:
-            # can't compare nested structures containing
-            # numpy arrays using `==`
-            pass
-
-        if update_generic(old_obj, new_obj):
-            continue
-
-        try:
-            setattr(old, key, getattr(new, key))
-        except (AttributeError, TypeError):
-            pass  # skip non-writable attributes
-
-    for key in list(new.__dict__.keys()):
-        if key not in list(old.__dict__.keys()):
-            try:
-                setattr(old, key, getattr(new, key))
-            except (AttributeError, TypeError):
-                pass  # skip non-writable attributes
-
-    # update all instances of class
-    update_instances(old, new)
+    pass
 
 
 def update_property(old, new):
     """Replace get/set/del functions of a property"""
-    update_generic(old.fdel, new.fdel)
-    update_generic(old.fget, new.fget)
-    update_generic(old.fset, new.fset)
+    pass
 
 
 def isinstance2(a, b, typ):
@@ -754,55 +698,7 @@ class AutoreloadMagics(Magics):
           autoreloaded.
 
         """
-        args = magic_arguments.parse_argstring(self.autoreload, line)
-        mode = args.mode.lower()
-
-        enable_deduperreload = not args.full
-        if mode.endswith("-"):
-            enable_deduperreload = False
-            mode = mode[:-1]
-        self._reloader.deduper_reloader.enabled = enable_deduperreload
-
-        p = print
-
-        logger = logging.getLogger("autoreload")
-
-        l = logger.info
-
-        def pl(msg):
-            p(msg)
-            l(msg)
-
-        if args.print is False and args.log is False:
-            self._reloader._report = lambda msg: None
-        elif args.print is True:
-            if args.log is True:
-                self._reloader._report = pl
-            else:
-                self._reloader._report = p
-        elif args.log is True:
-            self._reloader._report = l
-
-        self._reloader.hide_errors = args.hide_errors
-
-        if mode == "" or mode == "now":
-            self._reloader.check(True)
-        elif mode == "0" or mode == "off":
-            self._reloader.enabled = False
-        elif mode == "1" or mode == "explicit":
-            self._reloader.enabled = True
-            self._reloader.check_all = False
-            self._reloader.autoload_obj = False
-        elif mode == "2" or mode == "all":
-            self._reloader.enabled = True
-            self._reloader.check_all = True
-            self._reloader.autoload_obj = False
-        elif mode == "3" or mode == "complete":
-            self._reloader.enabled = True
-            self._reloader.check_all = True
-            self._reloader.autoload_obj = True
-        else:
-            raise ValueError(f'Unrecognized autoreload mode "{mode}".')
+        pass
 
     @line_magic
     def aimport(self, parameter_s="", stream=None):
@@ -821,27 +717,7 @@ class AutoreloadMagics(Magics):
         Mark module 'foo' to not be autoreloaded for %autoreload explicit, all, or complete, and 'bar'
         to be autoreloaded for mode explicit.
         """
-        modname = parameter_s
-        if not modname:
-            to_reload = sorted(self._reloader.modules.keys())
-            to_skip = sorted(self._reloader.skip_modules.keys())
-            if stream is None:
-                stream = sys.stdout
-            if self._reloader.check_all:
-                stream.write("Modules to reload:\nall-except-skipped\n")
-            else:
-                stream.write("Modules to reload:\n%s\n" % " ".join(to_reload))
-            stream.write("\nModules to skip:\n%s\n" % " ".join(to_skip))
-        else:
-            for _module in [_.strip() for _ in modname.split(",")]:
-                if _module.startswith("-"):
-                    _module = _module[1:].strip()
-                    self._reloader.mark_module_skipped(_module)
-                else:
-                    top_module, top_name = self._reloader.aimport_module(_module)
-
-                    # Inject module to user namespace
-                    self.shell.push({top_name: top_module})
+        pass
 
     def pre_run_cell(self, info):
         # Store the execution info for later use in post_execute_hook
@@ -909,7 +785,4 @@ class AutoreloadMagics(Magics):
 
 def load_ipython_extension(ip):
     """Load the extension in IPython."""
-    auto_reload = AutoreloadMagics(ip)
-    ip.register_magics(auto_reload)
-    ip.events.register("pre_run_cell", auto_reload.pre_run_cell)
-    ip.events.register("post_execute", auto_reload.post_execute_hook)
+    pass

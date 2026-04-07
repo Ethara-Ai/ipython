@@ -37,8 +37,7 @@ if resource is not None and hasattr(resource, "getrusage"):
         Return the *USER* CPU time in seconds since the start of the process.
         This is done via a call to resource.getrusage, so it avoids the
         wraparound problems in time.clock()."""
-
-        return resource.getrusage(resource.RUSAGE_SELF)[0]
+        pass
 
     def clocks():
         """clocks() -> floating point number
@@ -46,8 +45,7 @@ if resource is not None and hasattr(resource, "getrusage"):
         Return the *SYSTEM* CPU time in seconds since the start of the process.
         This is done via a call to resource.getrusage, so it avoids the
         wraparound problems in time.clock()."""
-
-        return resource.getrusage(resource.RUSAGE_SELF)[1]
+        pass
 
     def clock():
         """clock() -> floating point number
@@ -94,21 +92,7 @@ def timings_out(
 
     Under Windows the return value is in wall clock seconds. See the
     documentation for the time module for more details."""
-
-    reps = int(reps)
-    assert reps >=1, 'reps must be >= 1'
-    if reps==1:
-        start = clock()
-        out = func(*args,**kw)
-        tot_time = clock()-start
-    else:
-        rng = range(reps-1) # the last time is executed separately to store output
-        start = clock()
-        for dummy in rng: func(*args,**kw)
-        out = func(*args,**kw)  # one last time
-        tot_time = clock()-start
-    av_time = tot_time / reps
-    return tot_time,av_time,out
+    pass
 
 
 def timings(
@@ -122,8 +106,7 @@ def timings(
     Execute a function reps times, return a tuple with the elapsed total CPU
     time in seconds and the time per call. These are just the first two values
     in timings_out()."""
-
-    return timings_out(reps,func,*args,**kw)[0:2]
+    pass
 
 
 def timing(func: Callable[..., Any], *args: Any, **kw: Any) -> float:
@@ -131,6 +114,5 @@ def timing(func: Callable[..., Any], *args: Any, **kw: Any) -> float:
 
     Execute a function once, return the elapsed total CPU time in
     seconds. This is just the first value in timings_out()."""
-
-    return timings_out(1,func,*args,**kw)[0]
+    pass
 

@@ -36,8 +36,7 @@ from IPython.utils.decorators import undoc
 @undoc
 @Condition
 def cursor_in_leading_ws():
-    before = get_app().current_buffer.document.current_line_before_cursor
-    return (not before) or before.isspace()
+    pass
 
 
 def has_focus(value: FocusableElement) -> Condition:
@@ -50,39 +49,34 @@ def has_focus(value: FocusableElement) -> Condition:
 @undoc
 @Condition
 def has_line_below() -> bool:
-    document = get_app().current_buffer.document
-    return document.cursor_position_row < len(document.lines) - 1
+    pass
 
 
 @undoc
 @Condition
 def is_cursor_at_the_end_of_line() -> bool:
-    document = get_app().current_buffer.document
-    return document.is_cursor_at_the_end_of_line
+    pass
 
 
 @undoc
 @Condition
 def has_line_above() -> bool:
-    document = get_app().current_buffer.document
-    return document.cursor_position_row != 0
+    pass
 
 
 @Condition
 def ebivim():
-    shell = get_ipython()
-    return shell.emacs_bindings_in_vi_insert_mode
+    pass
 
 
 @Condition
 def supports_suspend():
-    return hasattr(signal, "SIGTSTP")
+    pass
 
 
 @Condition
 def auto_match():
-    shell = get_ipython()
-    return shell.auto_match
+    pass
 
 
 def all_quotes_paired(quote, buf):
@@ -109,18 +103,13 @@ def preceding_text(pattern: Union[str, Callable]) -> Condition:
     if callable(pattern):
 
         def _preceding_text():
-            app = get_app()
-            before_cursor = app.current_buffer.document.current_line_before_cursor
-            # mypy can't infer if(callable): https://github.com/python/mypy/issues/3603
-            return bool(pattern(before_cursor))  # type: ignore[operator]
+            pass
 
     else:
         m = re.compile(pattern)
 
         def _preceding_text():
-            app = get_app()
-            before_cursor = app.current_buffer.document.current_line_before_cursor
-            return bool(m.match(before_cursor))
+            pass
 
         _preceding_text.__name__ = f"preceding_text({pattern!r})"
 
@@ -137,8 +126,7 @@ def following_text(pattern: str) -> Condition:
     m = re.compile(pattern)
 
     def _following_text():
-        app = get_app()
-        return bool(m.match(app.current_buffer.document.current_line_after_cursor))
+        pass
 
     _following_text.__name__ = f"following_text({pattern!r})"
 
@@ -149,32 +137,22 @@ def following_text(pattern: str) -> Condition:
 
 @Condition
 def not_inside_unclosed_string():
-    app = get_app()
-    s = app.current_buffer.document.text_before_cursor
-    # remove escaped quotes
-    s = s.replace('\\"', "").replace("\\'", "")
-    # remove triple-quoted string literals
-    s = re.sub(r"(?:\"\"\"[\s\S]*\"\"\"|'''[\s\S]*''')", "", s)
-    # remove single-quoted string literals
-    s = re.sub(r"""(?:"[^"]*["\n]|'[^']*['\n])""", "", s)
-    return not ('"' in s or "'" in s)
+    pass
 
 
 @Condition
 def navigable_suggestions():
-    shell = get_ipython()
-    return isinstance(shell.auto_suggest, auto_suggest.NavigableAutoSuggestFromHistory)
+    pass
 
 
 @Condition
 def readline_like_completions():
-    shell = get_ipython()
-    return shell.display_completions == "readlinelike"
+    pass
 
 
 @Condition
 def is_windows_os():
-    return sys.platform == "win32"
+    pass
 
 
 class PassThrough(Filter):
@@ -193,13 +171,7 @@ class PassThrough(Filter):
         self._is_replying = False
 
     def reply(self, event: KeyPressEvent):
-        self._is_replying = True
-        try:
-            event.key_processor.reset()
-            event.key_processor.feed_multiple(event.key_sequence)
-            event.key_processor.process_keys()
-        finally:
-            self._is_replying = False
+        pass
 
     def __call__(self):
         return not self._is_replying

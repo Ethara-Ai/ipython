@@ -33,8 +33,4 @@ def inputhook(context):
     """
     Inputhook for asyncio event loop integration.
     """
-    # For prompt_toolkit 3.0, this input hook literally doesn't do anything.
-    # The event loop integration here is implemented in `interactiveshell.py`
-    # by running the prompt itself in the current asyncio loop. The main reason
-    # for this is that nesting asyncio event loops is unreliable.
-    return
+    pass

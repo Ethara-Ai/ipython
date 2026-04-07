@@ -79,23 +79,7 @@ def _backward_compat_continuation_prompt_tokens(
 
     make sure to pass only width if method only support width
     """
-    sig = inspect.signature(method)
-    extra = {}
-    params = inspect.signature(method).parameters
-    if "lineno" in inspect.signature(method).parameters or any(
-        [p.kind == p.VAR_KEYWORD for p in sig.parameters.values()]
-    ):
-        extra["lineno"] = lineno
-    if "line_number" in inspect.signature(method).parameters or any(
-        [p.kind == p.VAR_KEYWORD for p in sig.parameters.values()]
-    ):
-        extra["line_number"] = lineno
-
-    if "wrap_count" in inspect.signature(method).parameters or any(
-        [p.kind == p.VAR_KEYWORD for p in sig.parameters.values()]
-    ):
-        extra["wrap_count"] = wrap_count
-    return method(width, **extra)
+    pass
 
 
 def get_default_editor():
@@ -139,28 +123,11 @@ def black_reformat_handler(text_before_cursor):
     this is taken care at a higher level where any reformat error is ignored.
     Indeed we may call reformatting on incomplete code.
     """
-    import black
-
-    formatted_text = black.format_str(text_before_cursor, mode=black.FileMode())
-    if not text_before_cursor.endswith("\n") and formatted_text.endswith("\n"):
-        formatted_text = formatted_text[:-1]
-    return formatted_text
+    pass
 
 
 def yapf_reformat_handler(text_before_cursor):
-    from yapf.yapflib import file_resources
-    from yapf.yapflib import yapf_api
-
-    style_config = file_resources.GetDefaultStyleForDir(os.getcwd())
-    formatted_text, was_formatted = yapf_api.FormatCode(
-        text_before_cursor, style_config=style_config
-    )
-    if was_formatted:
-        if not text_before_cursor.endswith("\n") and formatted_text.endswith("\n"):
-            formatted_text = formatted_text[:-1]
-        return formatted_text
-    else:
-        return text_before_cursor
+    pass
 
 
 class PtkHistoryAdapter(History):
@@ -177,8 +144,7 @@ class PtkHistoryAdapter(History):
 
     def append_string(self, string):
         # we rely on sql for that.
-        self._loaded = False
-        self._refresh()
+        pass
 
     def _refresh(self):
         if not self._loaded:
@@ -314,20 +280,11 @@ class TerminalInteractiveShell(InteractiveShell):
 
     @validate('editing_mode')
     def _validate_editing_mode(self, proposal):
-        if proposal['value'].lower() == 'vim':
-            proposal['value']= 'vi'
-        elif proposal['value'].lower() == 'default':
-            proposal['value']= 'emacs'
-
-        if hasattr(EditingMode, proposal['value'].upper()):
-            return proposal['value'].lower()
-
-        return self.editing_mode
+        pass
 
     @observe('editing_mode')
     def _editing_mode(self, change):
-        if self.pt_app:
-            self.pt_app.editing_mode = getattr(EditingMode, change.new.upper())
+        pass
 
     def _set_formatter(self, formatter):
         if formatter is None:
@@ -341,18 +298,12 @@ class TerminalInteractiveShell(InteractiveShell):
 
     @observe("autoformatter")
     def _autoformatter_changed(self, change):
-        formatter = change.new
-        self._set_formatter(formatter)
+        pass
 
     @observe('highlighting_style')
     @observe('colors')
     def _highlighting_style_changed(self, change):
-        assert change.new == change.new.lower()
-        if change.new != "legacy":
-            warn(
-                "highlighting_style is deprecated since 9.0 and have no effect, use themeing."
-            )
-            return
+        pass
 
     def refresh_style(self):
         self._style = self._make_style_from_name_or_cls("legacy")
@@ -381,7 +332,7 @@ class TerminalInteractiveShell(InteractiveShell):
 
     @default('prompts')
     def _prompts_default(self):
-        return self.prompts_class(self)
+        pass
 
 #    @observe('prompts')
 #    def _(self, change):
@@ -389,7 +340,7 @@ class TerminalInteractiveShell(InteractiveShell):
 
     @default('displayhook_class')
     def _displayhook_class_default(self):
-        return RichPromptDisplayHook
+        pass
 
     term_title = Bool(True,
         help="Automatically set the terminal title"
@@ -466,9 +417,7 @@ class TerminalInteractiveShell(InteractiveShell):
 
     @observe("llm_prefix_from_history")
     def _llm_prefix_from_history_changed(self, change):
-        name = change.new
-        self._llm_prefix_from_history = name
-        self._set_autosuggestions()
+        pass
 
     llm_provider_class = DottedObjectName(
         None,
@@ -488,9 +437,7 @@ class TerminalInteractiveShell(InteractiveShell):
 
     @observe("llm_provider_class")
     def _llm_provider_class_changed(self, change):
-        provider_class = change.new
-        self._llm_provider_class = provider_class
-        self._set_autosuggestions()
+        pass
 
     def _set_autosuggestions(self, provider=None):
         if provider is None:
@@ -509,8 +456,7 @@ class TerminalInteractiveShell(InteractiveShell):
             if self._llm_provider_class:
 
                 def init_llm_provider():
-                    llm_provider_constructor = import_item(self._llm_provider_class)
-                    return llm_provider_constructor(**self.llm_constructor_kwargs)
+                    pass
 
             else:
                 init_llm_provider = None
@@ -523,14 +469,14 @@ class TerminalInteractiveShell(InteractiveShell):
             if name == "no_prefix":
 
                 def no_prefix(history_manager):
-                    return ""
+                    pass
 
                 fun = no_prefix
 
             elif name == "input_history":
 
                 def input_history(history_manager):
-                    return "\n".join([s[2] for s in history_manager.get_range()]) + "\n"
+                    pass
 
                 fun = input_history
 
@@ -544,8 +490,7 @@ class TerminalInteractiveShell(InteractiveShell):
 
     @observe("autosuggestions_provider")
     def _autosuggestions_provider_changed(self, change):
-        provider = change.new
-        self._set_autosuggestions(provider)
+        pass
 
     shortcuts = List(
         trait=Dict(
@@ -625,8 +570,7 @@ class TerminalInteractiveShell(InteractiveShell):
 
     @observe("shortcuts")
     def _shortcuts_changed(self, change):
-        if self.pt_app:
-            self.pt_app.key_bindings = self._merge_shortcuts(user_shortcuts=change.new)
+        pass
 
     def _merge_shortcuts(self, user_shortcuts):
         # rebuild the bindings list from scratch
@@ -853,25 +797,14 @@ class TerminalInteractiveShell(InteractiveShell):
 
     @property
     def pt_complete_style(self):
-        return {
-            'multicolumn': CompleteStyle.MULTI_COLUMN,
-            'column': CompleteStyle.COLUMN,
-            'readlinelike': CompleteStyle.READLINE_LIKE,
-        }[self.display_completions]
+        pass
 
     @property
     def color_depth(self):
-        return (ColorDepth.TRUE_COLOR if self.true_color else None)
+        pass
 
     def _ptk_prompt_cont(self, width: int, line_number: int, wrap_count: int):
-        return PygmentsTokens(
-            _backward_compat_continuation_prompt_tokens(
-                self.prompts.continuation_prompt_tokens,
-                width,
-                lineno=line_number,
-                wrap_count=wrap_count,
-            )
-        )
+        pass
 
     def _extra_prompt_options(self):
         """
@@ -1037,59 +970,12 @@ class TerminalInteractiveShell(InteractiveShell):
 
     _inputhook = None
     def inputhook(self, context):
-        warn(
-            "inputkook seem unused, and marked for deprecation/Removal as of IPython 9.0. "
-            "Please open an issue if you are using it.",
-            category=DeprecationWarning,
-            stacklevel=2,
-        )
-        if self._inputhook is not None:
-            self._inputhook(context)
+        pass
 
     active_eventloop: Optional[str] = None
 
     def enable_gui(self, gui: Optional[str] = None) -> None:
-        if gui:
-            from ..core.pylabtools import _convert_gui_from_matplotlib
-
-            gui = _convert_gui_from_matplotlib(gui)
-
-        if self.simple_prompt is True and gui is not None:
-            print(
-                f'Cannot install event loop hook for "{gui}" when running with `--simple-prompt`.'
-            )
-            print(
-                "NOTE: Tk is supported natively; use Tk apps and Tk backends with `--simple-prompt`."
-            )
-            return
-
-        if self._inputhook is None and gui is None:
-            print("No event loop hook running.")
-            return
-
-        if self._inputhook is not None and gui is not None:
-            newev, newinhook = get_inputhook_name_and_func(gui)
-            if self._inputhook == newinhook:
-                # same inputhook, do nothing
-                self.log.info(
-                    f"Shell is already running the {self.active_eventloop} eventloop. Doing nothing"
-                )
-                return
-            self.log.warning(
-                f"Shell is already running a different gui event loop for {self.active_eventloop}. "
-                "Call with no arguments to disable the current loop."
-            )
-            return
-        if self._inputhook is not None and gui is None:
-            self.active_eventloop = self._inputhook = None
-
-        if gui and (gui not in {None, "webagg"}):
-            # This hook runs with each cycle of the `prompt_toolkit`'s event loop.
-            self.active_eventloop, self._inputhook = get_inputhook_name_and_func(gui)
-        else:
-            self.active_eventloop = self._inputhook = None
-
-        self._use_asyncio_inputhook = gui == "asyncio"
+        pass
 
     # Run !system commands directly, not through pipes, so terminal programs
     # work correctly.
@@ -1112,12 +998,7 @@ class TerminalInteractiveShell(InteractiveShell):
     _prompts_before = None
     def switch_doctest_mode(self, mode):
         """Switch prompts to classic for %doctest_mode"""
-        if mode:
-            self._prompts_before = self.prompts
-            self.prompts = ClassicPrompts(self)
-        elif self._prompts_before:
-            self.prompts = self._prompts_before
-            self._prompts_before = None
+        pass
 #        self._update_layout()
 
 

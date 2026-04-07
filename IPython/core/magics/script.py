@@ -28,44 +28,7 @@ from IPython.utils.process import arg_split
 
 def script_args(f):
     """single decorator for adding script args"""
-    args = [
-        magic_arguments.argument(
-            '--out', type=str,
-            help="""The variable in which to store stdout from the script.
-            If the script is backgrounded, this will be the stdout *pipe*,
-            instead of the stderr text itself and will not be auto closed.
-            """
-        ),
-        magic_arguments.argument(
-            '--err', type=str,
-            help="""The variable in which to store stderr from the script.
-            If the script is backgrounded, this will be the stderr *pipe*,
-            instead of the stderr text itself and will not be autoclosed.
-            """
-        ),
-        magic_arguments.argument(
-            '--bg', action="store_true",
-            help="""Whether to run the script in the background.
-            If given, the only way to see the output of the command is
-            with --out/err.
-            """
-        ),
-        magic_arguments.argument(
-            '--proc', type=str,
-            help="""The variable in which to store Popen instance.
-            This is used only when --bg option is given.
-            """
-        ),
-        magic_arguments.argument(
-            '--no-raise-error', action="store_false", dest='raise_error',
-            help="""Whether you should raise an error message in addition to
-            a stream on stderr if you get a nonzero exit code.
-            """,
-        ),
-    ]
-    for arg in args:
-        f = arg(f)
-    return f
+    pass
 
 
 class RaiseAfterInterrupt(Exception):
@@ -104,23 +67,7 @@ class ScriptMagics(Magics):
     @default('script_magics')
     def _script_magics_default(self):
         """default to a common list of programs"""
-        
-        defaults = [
-            'sh',
-            'bash',
-            'perl',
-            'ruby',
-            'python',
-            'python2',
-            'python3',
-            'pypy',
-        ]
-        if os.name == 'nt':
-            defaults.extend([
-                'cmd',
-            ])
-        
-        return defaults
+        pass
     
     script_paths = Dict(
         help="""Dict mapping short 'ruby' names to full paths, such as '/opt/secret/bin/ruby'
@@ -153,11 +100,7 @@ class ScriptMagics(Magics):
         @script_args
         def named_script_magic(line, cell):
             # if line, add it as cl-flags
-            if line:
-                line = "%s %s" % (script, line)
-            else:
-                line = script
-            return self.shebang(line, cell)
+            pass
         
         # write a basic docstring:
         named_script_magic.__doc__ = \
@@ -366,40 +309,11 @@ class ScriptMagics(Magics):
     @line_magic("killbgscripts")
     def killbgscripts(self, _nouse_=''):
         """Kill all BG processes started by %%script and its family."""
-        self.kill_bg_processes()
-        print("All background processes were killed.")
+        pass
 
     def kill_bg_processes(self):
         """Kill all BG processes which are still running."""
-        if not self.bg_processes:
-            return
-        for p in self.bg_processes:
-            if p.returncode is None:
-                try:
-                    p.send_signal(signal.SIGINT)
-                except:
-                    pass
-        time.sleep(0.1)
-        self._gc_bg_processes()
-        if not self.bg_processes:
-            return
-        for p in self.bg_processes:
-            if p.returncode is None:
-                try:
-                    p.terminate()
-                except:
-                    pass
-        time.sleep(0.1)
-        self._gc_bg_processes()
-        if not self.bg_processes:
-            return
-        for p in self.bg_processes:
-            if p.returncode is None:
-                try:
-                    p.kill()
-                except:
-                    pass
-        self._gc_bg_processes()
+        pass
 
     def _gc_bg_processes(self):
         self.bg_processes = [p for p in self.bg_processes if p.returncode is None]

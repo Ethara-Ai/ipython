@@ -331,9 +331,7 @@ def provisionalcompleter(action='ignore'):
         We'll be happy to get your feedback, feature requests, and improvements on
         any of the unstable APIs!
     """
-    with warnings.catch_warnings():
-        warnings.filterwarnings(action, category=ProvisionalCompleterWarning)
-        yield
+    pass
 
 
 def has_open_quotes(s: str) -> Union[str, bool]:
@@ -347,25 +345,12 @@ def has_open_quotes(s: str) -> Union[str, bool]:
     If there is an open quote, the quote character is returned.  Else, return
     False.
     """
-    # We check " first, then ', so complex cases with nested quotes will get
-    # the " to take precedence.
-    if s.count('"') % 2:
-        return '"'
-    elif s.count("'") % 2:
-        return "'"
-    else:
-        return False
+    pass
 
 
 def protect_filename(s: str, protectables: str = PROTECTABLES) -> str:
     """Escape a string to protect certain characters."""
-    if set(s) & set(protectables):
-        if sys.platform == "win32":
-            return '"' + s + '"'
-        else:
-            return "".join(("\\" + c if c in protectables else c) for c in s)
-    else:
-        return s
+    pass
 
 
 def expand_user(path: str) -> tuple[str, bool, str]:
@@ -391,21 +376,7 @@ def expand_user(path: str) -> tuple[str, bool, str]:
     tilde_val : str
         The value that ~ was replaced with.
     """
-    # Default values
-    tilde_expand = False
-    tilde_val = ''
-    newpath = path
-
-    if path.startswith('~'):
-        tilde_expand = True
-        rest = len(path)-1
-        newpath = os.path.expanduser(path)
-        if rest:
-            tilde_val = newpath[:-rest]
-        else:
-            tilde_val = newpath
-
-    return newpath, tilde_expand, tilde_val
+    pass
 
 
 def compress_user(path:str, tilde_expand:bool, tilde_val:str) -> str:
@@ -426,27 +397,7 @@ def completions_sorting_key(word):
     - Insert any %magic and %%cellmagic completions in the alphabetical order
       by their name
     """
-    prio1, prio2 = 0, 0
-
-    if word.startswith('__'):
-        prio1 = 2
-    elif word.startswith('_'):
-        prio1 = 1
-
-    if word.endswith('='):
-        prio1 = -1
-
-    if word.startswith('%%'):
-        # If there's another % in there, this is something else, so leave it alone
-        if "%" not in word[2:]:
-            word = word[2:]
-            prio2 = 2
-    elif word.startswith('%'):
-        if "%" not in word[1:]:
-            word = word[1:]
-            prio2 = 1
-
-    return prio1, word, prio2
+    pass
 
 
 class _FakeJediCompletion:
@@ -645,11 +596,11 @@ class CompletionContext:
 
     @cached_property
     def text_until_cursor(self) -> str:
-        return self.line_with_cursor[: self.cursor_position]
+        pass
 
     @cached_property
     def line_with_cursor(self) -> str:
-        return self.full_text.split("\n")[self.cursor_line]
+        pass
 
 
 #: Matcher results for API v2.
@@ -696,44 +647,26 @@ Matcher: TypeAlias = Union[MatcherAPIv1, MatcherAPIv2]
 
 
 def _is_matcher_v1(matcher: Matcher) -> TypeGuard[MatcherAPIv1]:
-    api_version = _get_matcher_api_version(matcher)
-    return api_version == 1
+    pass
 
 
 def _is_matcher_v2(matcher: Matcher) -> TypeGuard[MatcherAPIv2]:
-    api_version = _get_matcher_api_version(matcher)
-    return api_version == 2
+    pass
 
 
 def _is_sizable(value: Any) -> TypeGuard[Sized]:
     """Determines whether objects is sizable"""
-    return hasattr(value, "__len__")
+    pass
 
 
 def _is_iterator(value: Any) -> TypeGuard[Iterator]:
     """Determines whether objects is sizable"""
-    return hasattr(value, "__next__")
+    pass
 
 
 def has_any_completions(result: MatcherResult) -> bool:
     """Check if any result includes any completions."""
-    completions = result["completions"]
-    if _is_sizable(completions):
-        return len(completions) != 0
-    if _is_iterator(completions):
-        try:
-            old_iterator = completions
-            first = next(old_iterator)
-            result["completions"] = cast(
-                Iterator[SimpleCompletion],
-                itertools.chain([first], old_iterator),
-            )
-            return True
-        except StopIteration:
-            return False
-    raise ValueError(
-        "Completions returned by matcher need to be an Iterator or a Sizable"
-    )
+    pass
 
 
 def completion_matcher(
@@ -763,21 +696,13 @@ def completion_matcher(
     """
 
     def wrapper(func: Matcher):
-        func.matcher_priority = priority or 0  # type: ignore
-        func.matcher_identifier = identifier or func.__qualname__  # type: ignore
-        func.matcher_api_version = api_version  # type: ignore
-        if TYPE_CHECKING:
-            if api_version == 1:
-                func = cast(MatcherAPIv1, func)
-            elif api_version == 2:
-                func = cast(MatcherAPIv2, func)
-        return func
+        pass
 
     return wrapper
 
 
 def _get_matcher_priority(matcher: Matcher):
-    return getattr(matcher, "matcher_priority", 0)
+    pass
 
 
 def _get_matcher_id(matcher: Matcher):
@@ -785,7 +710,7 @@ def _get_matcher_id(matcher: Matcher):
 
 
 def _get_matcher_api_version(matcher):
-    return getattr(matcher, "matcher_api_version", 1)
+    pass
 
 
 context_matcher = partial(completion_matcher, api_version=2)
@@ -821,19 +746,7 @@ def _deduplicate_completions(text: str, completions: _IC)-> _IC:
     the IPython completer does return things that Jedi does not, but should be
     at some point.
     """
-    completions = list(completions)
-    if not completions:
-        return
-
-    new_start = min(c.start for c in completions)
-    new_end = max(c.end for c in completions)
-
-    seen = set()
-    for c in completions:
-        new_text = text[new_start:c.start] + c.text + text[c.end:new_end]
-        if new_text not in seen:
-            yield c
-            seen.add(new_text)
+    pass
 
 
 def rectify_completions(text: str, completions: _IC, *, _debug: bool = False) -> _IC:
@@ -867,32 +780,7 @@ def rectify_completions(text: str, completions: _IC, *, _debug: bool = False) ->
     completion are return by the IPython completer and not found in Jedi in
     order to make upstream bug report.
     """
-    warnings.warn("`rectify_completions` is a provisional API (as of IPython 6.0). "
-                 "It may change without warnings. "
-                 "Use in corresponding context manager.",
-                  category=ProvisionalCompleterWarning, stacklevel=2)
-
-    completions = list(completions)
-    if not completions:
-        return
-    starts = (c.start for c in completions)
-    ends = (c.end for c in completions)
-
-    new_start = min(starts)
-    new_end = max(ends)
-
-    seen_jedi = set()
-    seen_python_matches = set()
-    for c in completions:
-        new_text = text[new_start:c.start] + c.text + text[c.end:new_end]
-        if c._origin == 'jedi':
-            seen_jedi.add(new_text)
-        elif c._origin == "IPCompleter.python_matcher":
-            seen_python_matches.add(new_text)
-        yield Completion(new_start, new_end, new_text, type=c.type, _origin=c._origin, signature=c.signature)
-    diff = seen_python_matches.difference(seen_jedi)
-    if diff and _debug:
-        print('IPython.python matches have extras:', diff)
+    pass
 
 
 if sys.platform == 'win32':
@@ -937,21 +825,17 @@ class CompletionSplitter:
     @property
     def delims(self):
         """Return the string of delimiter characters."""
-        return self._delims
+        pass
 
     @delims.setter
     def delims(self, delims):
         """Set the delimiters for line splitting."""
-        expr = '[' + ''.join('\\'+ c for c in delims) + ']'
-        self._delim_re = re.compile(expr)
-        self._delims = delims
-        self._delim_expr = expr
+        pass
 
     def split_line(self, line, cursor_pos=None):
         """Split a line of text with a cursor at the given position.
         """
-        cut_line = line if cursor_pos is None else line[:cursor_pos]
-        return self._delim_re.split(cut_line)[-1]
+        pass
 
 
 class Completer(Configurable):
@@ -1047,15 +931,11 @@ class Completer(Configurable):
 
     @observe("evaluation")
     def _evaluation_changed(self, _change):
-        _validate_policy_overrides(
-            policy_name=self.evaluation, policy_overrides=self.policy_overrides
-        )
+        pass
 
     @observe("policy_overrides")
     def _policy_overrides_changed(self, _change):
-        _validate_policy_overrides(
-            policy_name=self.evaluation, policy_overrides=self.policy_overrides
-        )
+        pass
 
     auto_import_method = DottedObjectName(
         default_value="importlib.import_module",
@@ -1112,18 +992,7 @@ class Completer(Configurable):
         returns None.  The completion should begin with 'text'.
 
         """
-        if self.use_main_ns:
-            self.namespace = __main__.__dict__
-
-        if state == 0:
-            if "." in text:
-                self.matches = self.attr_matches(text)
-            else:
-                self.matches = self.global_matches(text)
-        try:
-            return self.matches[state]
-        except IndexError:
-            return None
+        pass
 
     def global_matches(self, text: str, context: Optional[CompletionContext] = None):
         """Compute matches when text is a simple name.
@@ -1132,60 +1001,7 @@ class Completer(Configurable):
         defined in self.namespace or self.global_namespace that match.
 
         """
-        matches = []
-        match_append = matches.append
-        n = len(text)
-
-        search_lists = [
-            keyword.kwlist,
-            builtin_mod.__dict__.keys(),
-            list(self.namespace.keys()),
-            list(self.global_namespace.keys()),
-        ]
-        if context and context.full_text.count("\n") > 1:
-            # try to evaluate on full buffer
-            previous_lines = "\n".join(
-                context.full_text.split("\n")[: context.cursor_line]
-            )
-            if previous_lines:
-                all_code_lines_before_cursor = (
-                    self._extract_code(previous_lines) + "\n" + text
-                )
-                context = EvaluationContext(
-                    globals=self.global_namespace,
-                    locals=self.namespace,
-                    evaluation=self.evaluation,
-                    auto_import=self._auto_import,
-                    policy_overrides=self.policy_overrides,
-                )
-                try:
-                    obj = guarded_eval(
-                        all_code_lines_before_cursor,
-                        context,
-                    )
-                except Exception as e:
-                    if self.debug:
-                        warnings.warn(f"Evaluation exception {e}")
-
-                search_lists.append(list(context.transient_locals.keys()))
-
-        for lst in search_lists:
-            for word in lst:
-                if word[:n] == text and word != "__builtins__":
-                    match_append(word)
-
-        snake_case_re = re.compile(r"[^_]+(_[^_]+)+?\Z")
-        for lst in [list(self.namespace.keys()), list(self.global_namespace.keys())]:
-            shortened = {
-                "_".join([sub[0] for sub in word.split("_")]): word
-                for word in lst
-                if snake_case_re.match(word)
-            }
-            for word in shortened.keys():
-                if word[:n] == text and word != "__builtins__":
-                    match_append(shortened[word])
-
-        return matches
+        pass
 
     def attr_matches(self, text):
         """Compute matches when text contains a dot.
@@ -1200,56 +1016,17 @@ class Completer(Configurable):
         with a __getattr__ hook is evaluated.
 
         """
-        return self._attr_matches(text)[0]
+        pass
 
     # we simple attribute matching with normal identifiers.
     _ATTR_MATCH_RE = re.compile(r"(.+)\.(\w*)$")
 
     def _strip_code_before_operator(self, code: str) -> str:
-        o_parens = {"(", "[", "{"}
-        c_parens = {")", "]", "}"}
-
-        # Dry-run tokenize to catch errors
-        try:
-            _ = list(tokenize.generate_tokens(iter(code.splitlines()).__next__))
-        except tokenize.TokenError:
-            # Try trimming the expression and retrying
-            trimmed_code = self._trim_expr(code)
-            try:
-                _ = list(
-                    tokenize.generate_tokens(iter(trimmed_code.splitlines()).__next__)
-                )
-                code = trimmed_code
-            except tokenize.TokenError:
-                return code
-
-        tokens = _parse_tokens(code)
-        encountered_operator = False
-        after_operator = []
-        nesting_level = 0
-
-        for t in tokens:
-            if t.type == tokenize.OP:
-                if t.string in o_parens:
-                    nesting_level += 1
-                elif t.string in c_parens:
-                    nesting_level -= 1
-                elif t.string != "." and nesting_level == 0:
-                    encountered_operator = True
-                    after_operator = []
-                    continue
-
-            if encountered_operator:
-                after_operator.append(t.string)
-
-        if encountered_operator:
-            return "".join(after_operator)
-        else:
-            return code
+        pass
 
     def _extract_code(self, line: str):
         """No-op in Completer, but can be used in subclasses to customise behaviour"""
-        return line
+        pass
 
     def _attr_matches(
         self,
@@ -1257,82 +1034,7 @@ class Completer(Configurable):
         include_prefix: bool = True,
         context: Optional[CompletionContext] = None,
     ) -> tuple[Sequence[str], str]:
-        m2 = self._ATTR_MATCH_RE.match(text)
-        if not m2:
-            return [], ""
-        expr, attr = m2.group(1, 2)
-        try:
-            expr = self._strip_code_before_operator(expr)
-        except tokenize.TokenError:
-            pass
-
-        obj = self._evaluate_expr(expr)
-        if obj is not_found:
-            if context:
-                # try to evaluate on full buffer
-                previous_lines = "\n".join(
-                    context.full_text.split("\n")[: context.cursor_line]
-                )
-                if previous_lines:
-                    all_code_lines_before_cursor = (
-                        self._extract_code(previous_lines) + "\n" + expr
-                    )
-                    obj = self._evaluate_expr(all_code_lines_before_cursor)
-
-            if obj is not_found:
-                return [], ""
-
-        if self.limit_to__all__ and hasattr(obj, '__all__'):
-            words = get__all__entries(obj)
-        else:
-            words = dir2(obj)
-
-        try:
-            words = generics.complete_object(obj, words)
-        except TryNext:
-            pass
-        except AssertionError:
-            raise
-        except Exception:
-            # Silence errors from completion function
-            pass
-        # Build match list to return
-        n = len(attr)
-
-        # Note: ideally we would just return words here and the prefix
-        # reconciliator would know that we intend to append to rather than
-        # replace the input text; this requires refactoring to return range
-        # which ought to be replaced (as does jedi).
-        if include_prefix:
-            tokens = _parse_tokens(expr)
-            rev_tokens = reversed(tokens)
-            skip_over = {tokenize.ENDMARKER, tokenize.NEWLINE}
-            name_turn = True
-
-            parts = []
-            for token in rev_tokens:
-                if token.type in skip_over:
-                    continue
-                if token.type == tokenize.NAME and name_turn:
-                    parts.append(token.string)
-                    name_turn = False
-                elif (
-                    token.type == tokenize.OP and token.string == "." and not name_turn
-                ):
-                    parts.append(token.string)
-                    name_turn = True
-                else:
-                    # short-circuit if not empty nor name token
-                    break
-
-            prefix_after_space = "".join(reversed(parts))
-        else:
-            prefix_after_space = ""
-
-        return (
-            ["%s.%s" % (prefix_after_space, w) for w in words if w[:n] == attr],
-            "." + attr,
-        )
+        pass
 
     def _trim_expr(self, code: str) -> str:
         """
@@ -1340,78 +1042,19 @@ class Completer(Configurable):
 
         return the trimmed expression for guarded_eval.
         """
-        while code:
-            code = code[1:]
-            try:
-                res = ast.parse(code)
-            except SyntaxError:
-                continue
-
-            assert res is not None
-            if len(res.body) != 1:
-                continue
-            if not isinstance(res.body[0], ast.Expr):
-                continue
-            expr = res.body[0].value
-            if isinstance(expr, ast.Tuple) and not code[-1] == ")":
-                # we skip implicit tuple, like when trimming `fun(a,b`<completion>
-                # as `a,b` would be a tuple, and we actually expect to get only `b`
-                continue
-            return code
-        return ""
+        pass
 
     def _evaluate_expr(self, expr):
-        obj = not_found
-        done = False
-        while not done and expr:
-            try:
-                obj = guarded_eval(
-                    expr,
-                    EvaluationContext(
-                        globals=self.global_namespace,
-                        locals=self.namespace,
-                        evaluation=self.evaluation,
-                        auto_import=self._auto_import,
-                        policy_overrides=self.policy_overrides,
-                    ),
-                )
-                done = True
-            except (SyntaxError, TypeError) as e:
-                if self.debug:
-                    warnings.warn(f"Trimming because of {e}")
-                # TypeError can show up with something like `+ d`
-                # where `d` is a dictionary.
-
-                # trim the expression to remove any invalid prefix
-                # e.g. user starts `(d[`, so we get `expr = '(d'`,
-                # where parenthesis is not closed.
-                # TODO: make this faster by reusing parts of the computation?
-                expr = self._trim_expr(expr)
-            except Exception as e:
-                if self.debug:
-                    warnings.warn(f"Evaluation exception {e}")
-                done = True
-        if self.debug:
-            warnings.warn(f"Resolved to {obj}")
-        return obj
+        pass
 
     @property
     def _auto_import(self):
-        if self.auto_import_method is None:
-            return None
-        if not hasattr(self, "_auto_import_func"):
-            self._auto_import_func = import_item(self.auto_import_method)
-        return self._auto_import_func
+        pass
 
 
 def get__all__entries(obj):
     """returns the strings in the __all__ attribute"""
-    try:
-        words = getattr(obj, '__all__')
-    except Exception:
-        return []
-
-    return [w for w in words if isinstance(w, str)]
+    pass
 
 
 class _DictKeyState(enum.Flag):
@@ -1668,10 +1311,7 @@ def cursor_to_position(text:str, line:int, column:int)->int:
     position_to_cursor : reciprocal of this function
 
     """
-    lines = text.split('\n')
-    assert line <= len(lines), '{} <= {}'.format(str(line), str(len(lines)))
-
-    return sum(len(line) + 1 for line in lines[:line]) + column
+    pass
 
 
 def position_to_cursor(text: str, offset: int) -> tuple[int, int]:
@@ -1698,24 +1338,13 @@ def position_to_cursor(text: str, offset: int) -> tuple[int, int]:
     cursor_to_position : reciprocal of this function
 
     """
-
-    assert 0 <= offset <= len(text) , "0 <= %s <= %s" % (offset , len(text))
-
-    before = text[:offset]
-    blines = before.split('\n')  # ! splitnes trim trailing \n
-    line = before.count('\n')
-    col = len(blines[-1])
-    return line, col
+    pass
 
 
 def _safe_isinstance(obj, module, class_name, *attrs):
     """Checks if obj is an instance of module.class_name if loaded
     """
-    if module in sys.modules:
-        m = sys.modules[module]
-        for attr in [class_name, *attrs]:
-            m = getattr(m, attr)
-        return isinstance(obj, m)
+    pass
 
 
 @context_matcher()
@@ -1724,10 +1353,7 @@ def back_unicode_name_matcher(context: CompletionContext):
 
     Same as :any:`back_unicode_name_matches`, but adopted to new Matcher API.
     """
-    fragment, matches = back_unicode_name_matches(context.text_until_cursor)
-    return _convert_matcher_v1_result_to_v2(
-        matches, type="unicode", fragment=fragment, suppress_if_matches=True
-    )
+    pass
 
 
 def back_unicode_name_matches(text: str) -> tuple[str, Sequence[str]]:
@@ -1753,23 +1379,7 @@ def back_unicode_name_matches(text: str) -> tuple[str, Sequence[str]]:
     - a sequence (of 1), name for the match Unicode character, preceded by
         backslash, or empty if no match.
     """
-    if len(text)<2:
-        return '', ()
-    maybe_slash = text[-2]
-    if maybe_slash != '\\':
-        return '', ()
-
-    char = text[-1]
-    # no expand on quote for completion in strings.
-    # nor backcomplete standard ascii keys
-    if char in string.ascii_letters or char in ('"',"'"):
-        return '', ()
-    try :
-        unic = unicodedata.name(char)
-        return '\\'+char,('\\'+unic,)
-    except KeyError:
-        pass
-    return '', ()
+    pass
 
 
 @context_matcher()
@@ -1778,36 +1388,7 @@ def back_latex_name_matcher(context: CompletionContext) -> SimpleMatcherResult:
 
     This does ``\\ℵ`` -> ``\\aleph``
     """
-
-    text = context.text_until_cursor
-    no_match = {
-        "completions": [],
-        "suppress": False,
-    }
-
-    if len(text)<2:
-        return no_match
-    maybe_slash = text[-2]
-    if maybe_slash != '\\':
-        return no_match
-
-    char = text[-1]
-    # no expand on quote for completion in strings.
-    # nor backcomplete standard ascii keys
-    if char in string.ascii_letters or char in ('"',"'"):
-        return no_match
-    try :
-        latex = reverse_latex_symbol[char]
-        # '\\' replace the \ as well
-        return {
-            "completions": [SimpleCompletion(text=latex, type="latex")],
-            "suppress": True,
-            "matched_fragment": "\\" + char,
-        }
-    except KeyError:
-        pass
-
-    return no_match
+    pass
 
 def _formatparamchildren(parameter) -> str:
     """
@@ -1825,11 +1406,7 @@ def _formatparamchildren(parameter) -> str:
     A string like 'a', 'b=1', '*args', '**kwargs'
 
     """
-    description = parameter.description
-    if not description.startswith('param '):
-        raise ValueError('Jedi function parameter description have change format.'
-                         'Expected "param ...", found %r".' % description)
-    return description[6:]
+    pass
 
 def _make_signature(completion)-> str:
     """
@@ -1847,18 +1424,7 @@ def _make_signature(completion)-> str:
     `(a, *args, b=1, **kwargs)`
 
     """
-
-    # it looks like this might work on jedi 0.17
-    if hasattr(completion, 'get_signatures'):
-        signatures = completion.get_signatures()
-        if not signatures:
-            return  '(?)'
-
-        c0 = completion.get_signatures()[0]
-        return '('+c0.to_string().split('(', maxsplit=1)[1]
-
-    return '(%s)'% ', '.join([f for f in (_formatparamchildren(p) for signature in completion.get_signatures()
-                                          for p in signature.defined_names()) if f])
+    pass
 
 
 _CompleteResult = dict[str, MatcherResult]
@@ -1918,10 +1484,7 @@ def _convert_matcher_v1_result_to_v2_no_no(
     type: str,
 ) -> SimpleMatcherResult:
     """same as _convert_matcher_v1_result_to_v2 but fragment=None, and suppress_if_matches is False by construction"""
-    return SimpleMatcherResult(
-        completions=[SimpleCompletion(text=match, type=type) for match in matches],
-        suppress=False,
-    )
+    pass
 
 
 def _convert_matcher_v1_result_to_v2(
@@ -1931,13 +1494,7 @@ def _convert_matcher_v1_result_to_v2(
     suppress_if_matches: bool = False,
 ) -> SimpleMatcherResult:
     """Utility to help with transition"""
-    result = {
-        "completions": [SimpleCompletion(text=match, type=type) for match in matches],
-        "suppress": (True if matches else False) if suppress_if_matches else False,
-    }
-    if fragment is not None:
-        result["matched_fragment"] = fragment
-    return cast(SimpleMatcherResult, result)
+    pass
 
 
 class IPCompleter(Completer):
@@ -1946,14 +1503,7 @@ class IPCompleter(Completer):
     @observe('greedy')
     def _greedy_changed(self, change):
         """update the splitter and readline delims when greedy is changed"""
-        if change["new"]:
-            self.evaluation = "unsafe"
-            self.auto_close_dict_keys = True
-            self.splitter.delims = GREEDY_DELIMS
-        else:
-            self.evaluation = "limited"
-            self.auto_close_dict_keys = False
-            self.splitter.delims = DELIMS
+        pass
 
     dict_keys_only = Bool(
         False,
@@ -2049,10 +1599,7 @@ class IPCompleter(Completer):
 
     @observe('limit_to__all__')
     def _limit_to_all_changed(self, change):
-        warnings.warn('`IPython.core.IPCompleter.limit_to__all__` configuration '
-            'value has been deprecated since IPython 5.0, will be made to have '
-            'no effects and then removed in future version of IPython.',
-            UserWarning)
+        pass
 
     def __init__(
         self, shell=None, namespace=None, global_namespace=None, config=None, **kwargs
@@ -2147,50 +1694,19 @@ class IPCompleter(Completer):
     @property
     def matchers(self) -> list[Matcher]:
         """All active matcher routines for completion"""
-        if self.dict_keys_only:
-            return [self.dict_key_matcher]
-
-        if self.use_jedi:
-            return [
-                *self.custom_matchers,
-                *self._backslash_combining_matchers,
-                *self.magic_arg_matchers,
-                self.custom_completer_matcher,
-                self.magic_matcher,
-                self._jedi_matcher,
-                self.dict_key_matcher,
-                self.file_matcher,
-            ]
-        else:
-            return [
-                *self.custom_matchers,
-                *self._backslash_combining_matchers,
-                *self.magic_arg_matchers,
-                self.custom_completer_matcher,
-                self.dict_key_matcher,
-                self.magic_matcher,
-                self.python_matcher,
-                self.file_matcher,
-                self.python_func_kw_matcher,
-            ]
+        pass
 
     def all_completions(self, text: str) -> list[str]:
         """
         Wrapper around the completion methods for the benefit of emacs.
         """
-        prefix = text.rpartition('.')[0]
-        with provisionalcompleter():
-            return ['.'.join([prefix, c.text]) if prefix and self.use_jedi else c.text
-                    for c in self.completions(text, len(text))]
-
-        return self.complete(text)[1]
+        pass
 
     def _clean_glob(self, text:str):
-        return self.glob("%s*" % text)
+        pass
 
     def _clean_glob_win32(self, text:str):
-        return [f.replace("\\","/")
-                for f in self.glob("%s*" % text)]
+        pass
 
     @context_matcher()
     def file_matcher(self, context: CompletionContext) -> SimpleMatcherResult:
@@ -2207,216 +1723,21 @@ class IPCompleter(Completer):
         current (as of Python 2.3) Python readline it's possible to do
         better.
         """
-        # TODO: add a heuristic for suppressing (e.g. if it has OS-specific delimiter,
-        #  starts with `/home/`, `C:\`, etc)
-
-        text = context.token
-        code_until_cursor = self._extract_code(context.text_until_cursor)
-        completion_type = self._determine_completion_context(code_until_cursor)
-        in_cli_context = self._is_completing_in_cli_context(code_until_cursor)
-        if (
-            completion_type == self._CompletionContextType.ATTRIBUTE
-            and not in_cli_context
-        ):
-            return {
-                "completions": [],
-                "suppress": False,
-            }
-
-        # chars that require escaping with backslash - i.e. chars
-        # that readline treats incorrectly as delimiters, but we
-        # don't want to treat as delimiters in filename matching
-        # when escaped with backslash
-        if text.startswith('!'):
-            text = text[1:]
-            text_prefix = u'!'
-        else:
-            text_prefix = u''
-
-        text_until_cursor = self.text_until_cursor
-        # track strings with open quotes
-        open_quotes = has_open_quotes(text_until_cursor)
-
-        if '(' in text_until_cursor or '[' in text_until_cursor:
-            lsplit = text
-        else:
-            try:
-                # arg_split ~ shlex.split, but with unicode bugs fixed by us
-                lsplit = arg_split(text_until_cursor)[-1]
-            except ValueError:
-                # typically an unmatched ", or backslash without escaped char.
-                if open_quotes:
-                    lsplit = text_until_cursor.split(open_quotes)[-1]
-                else:
-                    return {
-                        "completions": [],
-                        "suppress": False,
-                    }
-            except IndexError:
-                # tab pressed on empty line
-                lsplit = ""
-
-        if not open_quotes and lsplit != protect_filename(lsplit):
-            # if protectables are found, do matching on the whole escaped name
-            has_protectables = True
-            text0,text = text,lsplit
-        else:
-            has_protectables = False
-            text = os.path.expanduser(text)
-
-        if text == "":
-            return {
-                "completions": [
-                    SimpleCompletion(
-                        text=text_prefix + protect_filename(f), type="path"
-                    )
-                    for f in self.glob("*")
-                ],
-                "suppress": False,
-            }
-
-        # Compute the matches from the filesystem
-        if sys.platform == 'win32':
-            m0 = self.clean_glob(text)
-        else:
-            m0 = self.clean_glob(text.replace('\\', ''))
-
-        if has_protectables:
-            # If we had protectables, we need to revert our changes to the
-            # beginning of filename so that we don't double-write the part
-            # of the filename we have so far
-            len_lsplit = len(lsplit)
-            matches = [text_prefix + text0 +
-                       protect_filename(f[len_lsplit:]) for f in m0]
-        else:
-            if open_quotes:
-                # if we have a string with an open quote, we don't need to
-                # protect the names beyond the quote (and we _shouldn't_, as
-                # it would cause bugs when the filesystem call is made).
-                matches = m0 if sys.platform == "win32" else\
-                    [protect_filename(f, open_quotes) for f in m0]
-            else:
-                matches = [text_prefix +
-                           protect_filename(f) for f in m0]
-
-        # Mark directories in input list by appending '/' to their names.
-        return {
-            "completions": [
-                SimpleCompletion(text=x + "/" if os.path.isdir(x) else x, type="path")
-                for x in matches
-            ],
-            "suppress": False,
-        }
+        pass
 
     def _extract_code(self, line: str) -> str:
         """Extract code from magics if any."""
-
-        if not line:
-            return line
-        maybe_magic, *rest = line.split(maxsplit=1)
-        if not rest:
-            return line
-        args = rest[0]
-        known_magics = self.shell.magics_manager.lsmagic()
-        line_magics = known_magics["line"]
-        magic_name = maybe_magic.lstrip(self.magic_escape)
-        if magic_name not in line_magics:
-            return line
-
-        if not maybe_magic.startswith(self.magic_escape):
-            all_variables = [*self.namespace.keys(), *self.global_namespace.keys()]
-            if magic_name in all_variables:
-                # short circuit if we see a line starting with say `time`
-                # but time is defined as a variable (in addition to being
-                # a magic). In these cases users need to use explicit `%time`.
-                return line
-
-        magic_method = line_magics[magic_name]
-
-        try:
-            if magic_name == "timeit":
-                opts, stmt = magic_method.__self__.parse_options(
-                    args,
-                    "n:r:tcp:qov:",
-                    posix=False,
-                    strict=False,
-                    preserve_non_opts=True,
-                )
-                return stmt
-            elif magic_name == "prun":
-                opts, stmt = magic_method.__self__.parse_options(
-                    args, "D:l:rs:T:q", list_all=True, posix=False
-                )
-                return stmt
-            elif hasattr(magic_method, "parser") and getattr(
-                magic_method, "has_arguments", False
-            ):
-                # e.g. %debug, %time
-                args, extra = magic_method.parser.parse_argstring(args, partial=True)
-                return " ".join(extra)
-        except UsageError:
-            return line
-
-        return line
+        pass
 
     @context_matcher()
     def magic_matcher(self, context: CompletionContext) -> SimpleMatcherResult:
         """Match magics."""
-
-        # Get all shell magics now rather than statically, so magics loaded at
-        # runtime show up too.
-        text = context.token
-        lsm = self.shell.magics_manager.lsmagic()
-        line_magics = lsm['line']
-        cell_magics = lsm['cell']
-        pre = self.magic_escape
-        pre2 = pre + pre
-
-        explicit_magic = text.startswith(pre)
-
-        # Completion logic:
-        # - user gives %%: only do cell magics
-        # - user gives %: do both line and cell magics
-        # - no prefix: do both
-        # In other words, line magics are skipped if the user gives %% explicitly
-        #
-        # We also exclude magics that match any currently visible names:
-        # https://github.com/ipython/ipython/issues/4877, unless the user has
-        # typed a %:
-        # https://github.com/ipython/ipython/issues/10754
-        bare_text = text.lstrip(pre)
-        global_matches = self.global_matches(bare_text)
-        if not explicit_magic:
-            def matches(magic):
-                """
-                Filter magics, in particular remove magics that match
-                a name present in global namespace.
-                """
-                return ( magic.startswith(bare_text) and
-                         magic not in global_matches )
-        else:
-            def matches(magic):
-                return magic.startswith(bare_text)
-
-        completions = [pre2 + m for m in cell_magics if matches(m)]
-        if not text.startswith(pre2):
-            completions += [pre + m for m in line_magics if matches(m)]
-
-        is_magic_prefix = len(text) > 0 and text[0] == "%"
-
-        return {
-            "completions": [
-                SimpleCompletion(text=comp, type="magic") for comp in completions
-            ],
-            "suppress": is_magic_prefix and len(completions) > 0,
-        }
+        pass
 
     @context_matcher()
     def magic_config_matcher(self, context: CompletionContext) -> SimpleMatcherResult:
         """Match class names and attributes for %config magic."""
-        # NOTE: uses `line_buffer` equivalent for compatibility
-        matches = self.magic_config_matches(context.line_with_cursor)
-        return _convert_matcher_v1_result_to_v2_no_no(matches, type="param")
+        pass
 
     def magic_config_matches(self, text: str) -> list[str]:
         """Match class names and attributes for %config magic.
@@ -2424,77 +1745,16 @@ class IPCompleter(Completer):
         .. deprecated:: 8.6
             You can use :meth:`magic_config_matcher` instead.
         """
-        texts = text.strip().split()
-
-        if len(texts) > 0 and (texts[0] == 'config' or texts[0] == '%config'):
-            # get all configuration classes
-            classes = sorted(set([ c for c in self.shell.configurables
-                                   if c.__class__.class_traits(config=True)
-                                   ]), key=lambda x: x.__class__.__name__)
-            classnames = [ c.__class__.__name__ for c in classes ]
-
-            # return all classnames if config or %config is given
-            if len(texts) == 1:
-                return classnames
-
-            # match classname
-            classname_texts = texts[1].split('.')
-            classname = classname_texts[0]
-            classname_matches = [ c for c in classnames
-                                  if c.startswith(classname) ]
-
-            # return matched classes or the matched class with attributes
-            if texts[1].find('.') < 0:
-                return classname_matches
-            elif len(classname_matches) == 1 and \
-                            classname_matches[0] == classname:
-                cls = classes[classnames.index(classname)].__class__
-                help = cls.class_get_help()
-                # strip leading '--' from cl-args:
-                help = re.sub(re.compile(r'^--', re.MULTILINE), '', help)
-                return [ attr.split('=')[0]
-                         for attr in help.strip().splitlines()
-                         if attr.startswith(texts[1]) ]
-        return []
+        pass
 
     @context_matcher()
     def magic_color_matcher(self, context: CompletionContext) -> SimpleMatcherResult:
         """Match color schemes for %colors magic."""
-        text = context.line_with_cursor
-        texts = text.split()
-        if text.endswith(' '):
-            # .split() strips off the trailing whitespace. Add '' back
-            # so that: '%colors ' -> ['%colors', '']
-            texts.append('')
-
-        if len(texts) == 2 and (texts[0] == 'colors' or texts[0] == '%colors'):
-            prefix = texts[1]
-            return SimpleMatcherResult(
-                completions=[
-                    SimpleCompletion(color, type="param")
-                    for color in theme_table.keys()
-                    if color.startswith(prefix)
-                ],
-                suppress=False,
-            )
-        return SimpleMatcherResult(
-            completions=[],
-            suppress=False,
-        )
+        pass
 
     @context_matcher(identifier="IPCompleter.jedi_matcher")
     def _jedi_matcher(self, context: CompletionContext) -> _JediMatcherResult:
-        matches = self._jedi_matches(
-            cursor_column=context.cursor_position,
-            cursor_line=context.cursor_line,
-            text=context.full_text,
-        )
-        return {
-            "completions": matches,
-            # static analysis should not suppress other matcher
-            # NOTE: file_matcher is automatically suppressed on attribute completions
-            "suppress": False,
-        }
+        pass
 
     def _jedi_matches(
         self, cursor_column: int, cursor_line: int, text: str
@@ -2520,65 +1780,7 @@ class IPCompleter(Completer):
         .. deprecated:: 8.6
             You can use :meth:`_jedi_matcher` instead.
         """
-        namespaces = [self.namespace]
-        if self.global_namespace is not None:
-            namespaces.append(self.global_namespace)
-
-        completion_filter = lambda x:x
-        offset = cursor_to_position(text, cursor_line, cursor_column)
-        # filter output if we are completing for object members
-        if offset:
-            pre = text[offset-1]
-            if pre == '.':
-                if self.omit__names == 2:
-                    completion_filter = lambda c:not c.name.startswith('_')
-                elif self.omit__names == 1:
-                    completion_filter = lambda c:not (c.name.startswith('__') and c.name.endswith('__'))
-                elif self.omit__names == 0:
-                    completion_filter = lambda x:x
-                else:
-                    raise ValueError("Don't understand self.omit__names == {}".format(self.omit__names))
-
-        interpreter = jedi.Interpreter(text[:offset], namespaces)
-        try_jedi = True
-
-        try:
-            # find the first token in the current tree -- if it is a ' or " then we are in a string
-            completing_string = False
-            try:
-                first_child = next(c for c in interpreter._get_module().tree_node.children if hasattr(c, 'value'))
-            except StopIteration:
-                pass
-            else:
-                # note the value may be ', ", or it may also be ''' or """, or
-                # in some cases, """what/you/typed..., but all of these are
-                # strings.
-                completing_string = len(first_child.value) > 0 and first_child.value[0] in {"'", '"'}
-
-            # if we are in a string jedi is likely not the right candidate for
-            # now. Skip it.
-            try_jedi = not completing_string
-        except Exception as e:
-            # many of things can go wrong, we are using private API just don't crash.
-            if self.debug:
-                print("Error detecting if completing a non-finished string :", e, '|')
-
-        if not try_jedi:
-            return iter([])
-        try:
-            return filter(completion_filter, interpreter.complete(column=cursor_column, line=cursor_line + 1))
-        except Exception as e:
-            if self.debug:
-                return iter(
-                    [
-                        _FakeJediCompletion(
-                            'Oops Jedi has crashed, please report a bug with the following:\n"""\n%s\ns"""'
-                            % (e)
-                        )
-                    ]
-                )
-            else:
-                return iter([])
+        pass
 
     class _CompletionContextType(enum.Enum):
         ATTRIBUTE = "attribute"  # For attribute completion
@@ -2588,67 +1790,13 @@ class IPCompleter(Completer):
         """
         Determine whether the cursor is in an attribute or global completion context.
         """
-        # Cursor in string/comment → GLOBAL.
-        is_string, is_in_expression = self._is_in_string_or_comment(line)
-        if is_string and not is_in_expression:
-            return self._CompletionContextType.GLOBAL
-
-        # If we're in a template string expression, handle specially
-        if is_string and is_in_expression:
-            # Extract the expression part - look for the last { that isn't closed
-            expr_start = line.rfind("{")
-            if expr_start >= 0:
-                # We're looking at the expression inside a template string
-                expr = line[expr_start + 1 :]
-                # Recursively determine the context of the expression
-                return self._determine_completion_context(expr)
-
-        # Handle plain number literals - should be global context
-        # Ex: 3. -42.14 but not 3.1.
-        if re.search(r"(?<!\w)(?<!\d\.)([-+]?\d+\.(\d+)?)(?!\w)$", line):
-            return self._CompletionContextType.GLOBAL
-
-        # Handle all other attribute matches np.ran, d[0].k, (a,b).count, obj._private
-        chain_match = re.search(r".*(.+(?<!\s)\.(?:[a-zA-Z_]\w*)?)$", line)
-        if chain_match:
-            return self._CompletionContextType.ATTRIBUTE
-
-        return self._CompletionContextType.GLOBAL
+        pass
 
     def _is_completing_in_cli_context(self, text: str) -> bool:
         """
         Determine if we are completing in a CLI alias, line magic, or bang expression context.
         """
-        stripped = text.lstrip()
-        if stripped.startswith("!") or stripped.startswith("%"):
-            return True
-        # Check for CLI aliases
-        try:
-            tokens = stripped.split(None, 1)
-            if not tokens:
-                return False
-            first_token = tokens[0]
-
-            # Must have arguments after the command for this to apply
-            if len(tokens) < 2:
-                return False
-
-            # Check if first token is a known alias
-            if not any(
-                alias[0] == first_token for alias in self.shell.alias_manager.aliases
-            ):
-                return False
-
-            try:
-                if first_token in self.shell.user_ns:
-                    # There's a variable defined, so the alias is overshadowed
-                    return False
-            except (AttributeError, KeyError):
-                pass
-
-            return True
-        except Exception:
-            return False
+        pass
 
     def _is_in_string_or_comment(self, text):
         """
@@ -2657,160 +1805,12 @@ class IPCompleter(Completer):
         - is_string: True if in any kind of string
         - is_in_expression: True if inside an f-string/t-string expression
         """
-        in_single_quote = False
-        in_double_quote = False
-        in_triple_single = False
-        in_triple_double = False
-        in_template_string = False  # Covers both f-strings and t-strings
-        in_expression = False  # For expressions in f/t-strings
-        expression_depth = 0  # Track nested braces in expressions
-        i = 0
-
-        while i < len(text):
-            # Check for f-string or t-string start
-            if (
-                i + 1 < len(text)
-                and text[i] in ("f", "t")
-                and (text[i + 1] == '"' or text[i + 1] == "'")
-                and not (
-                    in_single_quote
-                    or in_double_quote
-                    or in_triple_single
-                    or in_triple_double
-                )
-            ):
-                in_template_string = True
-                i += 1  # Skip the 'f' or 't'
-
-            # Handle triple quotes
-            if i + 2 < len(text):
-                if (
-                    text[i : i + 3] == '"""'
-                    and not in_single_quote
-                    and not in_triple_single
-                ):
-                    in_triple_double = not in_triple_double
-                    if not in_triple_double:
-                        in_template_string = False
-                    i += 3
-                    continue
-                if (
-                    text[i : i + 3] == "'''"
-                    and not in_double_quote
-                    and not in_triple_double
-                ):
-                    in_triple_single = not in_triple_single
-                    if not in_triple_single:
-                        in_template_string = False
-                    i += 3
-                    continue
-
-            # Handle escapes
-            if text[i] == "\\" and i + 1 < len(text):
-                i += 2
-                continue
-
-            # Handle nested braces within f-strings
-            if in_template_string:
-                # Special handling for consecutive opening braces
-                if i + 1 < len(text) and text[i : i + 2] == "{{":
-                    i += 2
-                    continue
-
-                # Detect start of an expression
-                if text[i] == "{":
-                    # Only increment depth and mark as expression if not already in an expression
-                    # or if we're at a top-level nested brace
-                    if not in_expression or (in_expression and expression_depth == 0):
-                        in_expression = True
-                        expression_depth += 1
-                    i += 1
-                    continue
-
-                # Detect end of an expression
-                if text[i] == "}":
-                    expression_depth -= 1
-                    if expression_depth <= 0:
-                        in_expression = False
-                        expression_depth = 0
-                    i += 1
-                    continue
-
-            in_triple_quote = in_triple_single or in_triple_double
-
-            # Handle quotes - also reset template string when closing quotes are encountered
-            if text[i] == '"' and not in_single_quote and not in_triple_quote:
-                in_double_quote = not in_double_quote
-                if not in_double_quote and not in_triple_quote:
-                    in_template_string = False
-            elif text[i] == "'" and not in_double_quote and not in_triple_quote:
-                in_single_quote = not in_single_quote
-                if not in_single_quote and not in_triple_quote:
-                    in_template_string = False
-
-            # Check for comment
-            if text[i] == "#" and not (
-                in_single_quote or in_double_quote or in_triple_quote
-            ):
-                return True, False
-
-            i += 1
-
-        is_string = (
-            in_single_quote or in_double_quote or in_triple_single or in_triple_double
-        )
-
-        # Return tuple (is_string, is_in_expression)
-        return (
-            is_string or (in_template_string and not in_expression),
-            in_expression and expression_depth > 0,
-        )
+        pass
 
     @context_matcher()
     def python_matcher(self, context: CompletionContext) -> SimpleMatcherResult:
         """Match attributes or global python names"""
-        text = context.text_until_cursor
-        text = self._extract_code(text)
-        in_cli_context = self._is_completing_in_cli_context(text)
-        if in_cli_context:
-            completion_type = self._CompletionContextType.GLOBAL
-        else:
-            completion_type = self._determine_completion_context(text)
-        if completion_type == self._CompletionContextType.ATTRIBUTE:
-            try:
-                matches, fragment = self._attr_matches(
-                    text, include_prefix=False, context=context
-                )
-                if text.endswith(".") and self.omit__names:
-                    if self.omit__names == 1:
-                        # true if txt is _not_ a __ name, false otherwise:
-                        no__name = lambda txt: re.match(r".*\.__.*?__", txt) is None
-                    else:
-                        # true if txt is _not_ a _ name, false otherwise:
-                        no__name = (
-                            lambda txt: re.match(r"\._.*?", txt[txt.rindex(".") :])
-                            is None
-                        )
-                    matches = filter(no__name, matches)
-                matches = _convert_matcher_v1_result_to_v2(
-                    matches, type="attribute", fragment=fragment
-                )
-                return matches
-            except NameError:
-                # catches <undefined attributes>.<tab>
-                return SimpleMatcherResult(completions=[], suppress=False)
-        else:
-            try:
-                matches = self.global_matches(context.token, context=context)
-            except TypeError:
-                matches = self.global_matches(context.token)
-            # TODO: maybe distinguish between functions, modules and just "variables"
-            return SimpleMatcherResult(
-                completions=[
-                    SimpleCompletion(text=match, type="variable") for match in matches
-                ],
-                suppress=False,
-            )
+        pass
 
     @completion_matcher(api_version=1)
     def python_matches(self, text: str) -> Iterable[str]:
@@ -2818,25 +1818,7 @@ class IPCompleter(Completer):
 
         .. deprecated:: 8.27
             You can use :meth:`python_matcher` instead."""
-        if "." in text:
-            try:
-                matches = self.attr_matches(text)
-                if text.endswith('.') and self.omit__names:
-                    if self.omit__names == 1:
-                        # true if txt is _not_ a __ name, false otherwise:
-                        no__name = (lambda txt:
-                                    re.match(r'.*\.__.*?__',txt) is None)
-                    else:
-                        # true if txt is _not_ a _ name, false otherwise:
-                        no__name = (lambda txt:
-                                    re.match(r'\._.*?',txt[txt.rindex('.'):]) is None)
-                    matches = filter(no__name, matches)
-            except NameError:
-                # catches <undefined attributes>.<tab>
-                matches = []
-        else:
-            matches = self.global_matches(text)
-        return matches
+        pass
 
     def _default_arguments_from_docstring(self, doc):
         """Parse the first line of docstring for call signature.
@@ -2845,64 +1827,17 @@ class IPCompleter(Completer):
         It can also parse cython docstring of the form
         'Minuit.migrad(self, int ncall=10000, resume=True, int nsplit=1)'.
         """
-        if doc is None:
-            return []
-
-        #care only the firstline
-        line = doc.lstrip().splitlines()[0]
-
-        #p = re.compile(r'^[\w|\s.]+\(([^)]*)\).*')
-        #'min(iterable[, key=func])\n' -> 'iterable[, key=func]'
-        sig = self.docstring_sig_re.search(line)
-        if sig is None:
-            return []
-        # iterable[, key=func]' -> ['iterable[' ,' key=func]']
-        sig = sig.groups()[0].split(',')
-        ret = []
-        for s in sig:
-            #re.compile(r'[\s|\[]*(\w+)(?:\s*=\s*.*)')
-            ret += self.docstring_kwd_re.findall(s)
-        return ret
+        pass
 
     def _default_arguments(self, obj):
         """Return the list of default arguments of obj if it is callable,
         or empty list otherwise."""
-        call_obj = obj
-        ret = []
-        if inspect.isbuiltin(obj):
-            pass
-        elif not (inspect.isfunction(obj) or inspect.ismethod(obj)):
-            if inspect.isclass(obj):
-                #for cython embedsignature=True the constructor docstring
-                #belongs to the object itself not __init__
-                ret += self._default_arguments_from_docstring(
-                            getattr(obj, '__doc__', ''))
-                # for classes, check for __init__,__new__
-                call_obj = (getattr(obj, '__init__', None) or
-                       getattr(obj, '__new__', None))
-            # for all others, check if they are __call__able
-            elif hasattr(obj, '__call__'):
-                call_obj = obj.__call__
-        ret += self._default_arguments_from_docstring(
-                 getattr(call_obj, '__doc__', ''))
-
-        _keeps = (inspect.Parameter.KEYWORD_ONLY,
-                  inspect.Parameter.POSITIONAL_OR_KEYWORD)
-
-        try:
-            sig = inspect.signature(obj)
-            ret.extend(k for k, v in sig.parameters.items() if
-                       v.kind in _keeps)
-        except ValueError:
-            pass
-
-        return list(set(ret))
+        pass
 
     @context_matcher()
     def python_func_kw_matcher(self, context: CompletionContext) -> SimpleMatcherResult:
         """Match named parameters (kwargs) of the last open function."""
-        matches = self.python_func_kw_matches(context.token)
-        return _convert_matcher_v1_result_to_v2_no_no(matches, type="param")
+        pass
 
     def python_func_kw_matches(self, text):
         """Match named parameters (kwargs) of the last open function.
@@ -2910,113 +1845,18 @@ class IPCompleter(Completer):
         .. deprecated:: 8.6
             You can use :meth:`python_func_kw_matcher` instead.
         """
-
-        if "." in text: # a parameter cannot be dotted
-            return []
-        try: regexp = self.__funcParamsRegex
-        except AttributeError:
-            regexp = self.__funcParamsRegex = re.compile(r'''
-                '.*?(?<!\\)' |    # single quoted strings or
-                ".*?(?<!\\)" |    # double quoted strings or
-                \w+          |    # identifier
-                \S                # other characters
-                ''', re.VERBOSE | re.DOTALL)
-        # 1. find the nearest identifier that comes before an unclosed
-        # parenthesis before the cursor
-        # e.g. for "foo (1+bar(x), pa<cursor>,a=1)", the candidate is "foo"
-        tokens = regexp.findall(self.text_until_cursor)
-        iterTokens = reversed(tokens)
-        openPar = 0
-
-        for token in iterTokens:
-            if token == ')':
-                openPar -= 1
-            elif token == '(':
-                openPar += 1
-                if openPar > 0:
-                    # found the last unclosed parenthesis
-                    break
-        else:
-            return []
-        # 2. Concatenate dotted names ("foo.bar" for "foo.bar(x, pa" )
-        ids = []
-        isId = re.compile(r'\w+$').match
-
-        while True:
-            try:
-                ids.append(next(iterTokens))
-                if not isId(ids[-1]):
-                    ids.pop()
-                    break
-                if not next(iterTokens) == '.':
-                    break
-            except StopIteration:
-                break
-
-        # Find all named arguments already assigned to, as to avoid suggesting
-        # them again
-        usedNamedArgs = set()
-        par_level = -1
-        for token, next_token in zip(tokens, tokens[1:]):
-            if token == '(':
-                par_level += 1
-            elif token == ')':
-                par_level -= 1
-
-            if par_level != 0:
-                continue
-
-            if next_token != '=':
-                continue
-
-            usedNamedArgs.add(token)
-
-        argMatches = []
-        try:
-            callableObj = '.'.join(ids[::-1])
-            namedArgs = self._default_arguments(eval(callableObj,
-                                                    self.namespace))
-
-            # Remove used named arguments from the list, no need to show twice
-            for namedArg in set(namedArgs) - usedNamedArgs:
-                if namedArg.startswith(text):
-                    argMatches.append("%s=" %namedArg)
-        except:
-            pass
-
-        return argMatches
+        pass
 
     @staticmethod
     def _get_keys(obj: Any) -> list[Any]:
         # Objects can define their own completions by defining an
         # _ipy_key_completions_() method.
-        method = get_real_method(obj, '_ipython_key_completions_')
-        if method is not None:
-            return method()
-
-        # Special case some common in-memory dict-like types
-        if isinstance(obj, dict) or _safe_isinstance(obj, "pandas", "DataFrame"):
-            try:
-                return list(obj.keys())
-            except Exception:
-                return []
-        elif _safe_isinstance(obj, "pandas", "core", "indexing", "_LocIndexer"):
-            try:
-                return list(obj.obj.keys())
-            except Exception:
-                return []
-        elif _safe_isinstance(obj, 'numpy', 'ndarray') or\
-             _safe_isinstance(obj, 'numpy', 'void'):
-            return obj.dtype.names or []
-        return []
+        pass
 
     @context_matcher()
     def dict_key_matcher(self, context: CompletionContext) -> SimpleMatcherResult:
         """Match string keys in a dictionary, after e.g. ``foo[``."""
-        matches = self.dict_key_matches(context.token)
-        return _convert_matcher_v1_result_to_v2(
-            matches, type="dict key", suppress_if_matches=True
-        )
+        pass
 
     def dict_key_matches(self, text: str) -> list[str]:
         """Match string keys in a dictionary, after e.g. ``foo[``.
@@ -3024,118 +1864,7 @@ class IPCompleter(Completer):
         .. deprecated:: 8.6
             You can use :meth:`dict_key_matcher` instead.
         """
-
-        # Short-circuit on closed dictionary (regular expression would
-        # not match anyway, but would take quite a while).
-        if self.text_until_cursor.strip().endswith("]"):
-            return []
-
-        match = DICT_MATCHER_REGEX.search(self.text_until_cursor)
-
-        if match is None:
-            return []
-
-        expr, prior_tuple_keys, key_prefix = match.groups()
-
-        obj = self._evaluate_expr(expr)
-
-        if obj is not_found:
-            return []
-
-        keys = self._get_keys(obj)
-        if not keys:
-            return keys
-
-        tuple_prefix = guarded_eval(
-            prior_tuple_keys,
-            EvaluationContext(
-                globals=self.global_namespace,
-                locals=self.namespace,
-                evaluation=self.evaluation,  # type: ignore
-                in_subscript=True,
-                auto_import=self._auto_import,
-                policy_overrides=self.policy_overrides,
-            ),
-        )
-
-        closing_quote, token_offset, matches = match_dict_keys(
-            keys, key_prefix, self.splitter.delims, extra_prefix=tuple_prefix
-        )
-        if not matches:
-            return []
-
-        # get the cursor position of
-        # - the text being completed
-        # - the start of the key text
-        # - the start of the completion
-        text_start = len(self.text_until_cursor) - len(text)
-        if key_prefix:
-            key_start = match.start(3)
-            completion_start = key_start + token_offset
-        else:
-            key_start = completion_start = match.end()
-
-        # grab the leading prefix, to make sure all completions start with `text`
-        if text_start > key_start:
-            leading = ''
-        else:
-            leading = text[text_start:completion_start]
-
-        # append closing quote and bracket as appropriate
-        # this is *not* appropriate if the opening quote or bracket is outside
-        # the text given to this method, e.g. `d["""a\nt
-        can_close_quote = False
-        can_close_bracket = False
-
-        continuation = self.line_buffer[len(self.text_until_cursor) :].strip()
-
-        if continuation.startswith(closing_quote):
-            # do not close if already closed, e.g. `d['a<tab>'`
-            continuation = continuation[len(closing_quote) :]
-        else:
-            can_close_quote = True
-
-        continuation = continuation.strip()
-
-        # e.g. `pandas.DataFrame` has different tuple indexer behaviour,
-        # handling it is out of scope, so let's avoid appending suffixes.
-        has_known_tuple_handling = isinstance(obj, dict)
-
-        can_close_bracket = (
-            not continuation.startswith("]") and self.auto_close_dict_keys
-        )
-        can_close_tuple_item = (
-            not continuation.startswith(",")
-            and has_known_tuple_handling
-            and self.auto_close_dict_keys
-        )
-        can_close_quote = can_close_quote and self.auto_close_dict_keys
-
-        # fast path if closing quote should be appended but not suffix is allowed
-        if not can_close_quote and not can_close_bracket and closing_quote:
-            return [leading + k for k in matches]
-
-        results = []
-
-        end_of_tuple_or_item = _DictKeyState.END_OF_TUPLE | _DictKeyState.END_OF_ITEM
-
-        for k, state_flag in matches.items():
-            result = leading + k
-            if can_close_quote and closing_quote:
-                result += closing_quote
-
-            if state_flag == end_of_tuple_or_item:
-                # We do not know which suffix to add,
-                # e.g. both tuple item and string
-                # match this item.
-                pass
-
-            if state_flag in end_of_tuple_or_item and can_close_bracket:
-                result += "]"
-            if state_flag == _DictKeyState.IN_TUPLE and can_close_tuple_item:
-                result += ", "
-            results.append(result)
-        return results
+        pass
 
     @context_matcher()
     def unicode_name_matcher(self, context: CompletionContext) -> SimpleMatcherResult:
@@ -3147,27 +1876,7 @@ class IPCompleter(Completer):
         Works only on valid python 3 identifier, or on combining characters that
         will combine to form a valid identifier.
         """
-
-        text = context.text_until_cursor
-
-        slashpos = text.rfind('\\')
-        if slashpos > -1:
-            s = text[slashpos+1:]
-            try :
-                unic = unicodedata.lookup(s)
-                # allow combining chars
-                if ('a'+unic).isidentifier():
-                    return {
-                        "completions": [SimpleCompletion(text=unic, type="unicode")],
-                        "suppress": True,
-                        "matched_fragment": "\\" + s,
-                    }
-            except KeyError:
-                pass
-        return {
-            "completions": [],
-            "suppress": False,
-        }
+        pass
 
     @context_matcher()
     def latex_name_matcher(self, context: CompletionContext):
@@ -3175,10 +1884,7 @@ class IPCompleter(Completer):
 
         This does both ``\\alp`` -> ``\\alpha`` and ``\\alpha`` -> ``α``
         """
-        fragment, matches = self.latex_matches(context.text_until_cursor)
-        return _convert_matcher_v1_result_to_v2(
-            matches, type="latex", fragment=fragment, suppress_if_matches=True
-        )
+        pass
 
     def latex_matches(self, text: str) -> tuple[str, Sequence[str]]:
         """Match Latex syntax for unicode characters.
@@ -3188,20 +1894,7 @@ class IPCompleter(Completer):
         .. deprecated:: 8.6
             You can use :meth:`latex_name_matcher` instead.
         """
-        slashpos = text.rfind('\\')
-        if slashpos > -1:
-            s = text[slashpos:]
-            if s in latex_symbols:
-                # Try to complete a full latex symbol to unicode
-                # \\alpha -> α
-                return s, [latex_symbols[s]]
-            else:
-                # If a user has partially typed a latex symbol, give them
-                # a full list of options \al -> [\aleph, \alpha]
-                matches = [k for k in latex_symbols if k.startswith(s)]
-                if matches:
-                    return s, matches
-        return '', ()
+        pass
 
     @context_matcher()
     def custom_completer_matcher(self, context):
@@ -3209,65 +1902,14 @@ class IPCompleter(Completer):
 
         If a match is found, suppresses all other matchers except for Jedi.
         """
-        matches = self.dispatch_custom_completer(context.token) or []
-        result = _convert_matcher_v1_result_to_v2(
-            matches, type=_UNKNOWN_TYPE, suppress_if_matches=True
-        )
-        result["ordered"] = True
-        result["do_not_suppress"] = {_get_matcher_id(self._jedi_matcher)}
-        return result
+        pass
 
     def dispatch_custom_completer(self, text):
         """
         .. deprecated:: 8.6
             You can use :meth:`custom_completer_matcher` instead.
         """
-        if not self.custom_completers:
-            return
-
-        line = self.line_buffer
-        if not line.strip():
-            return None
-
-        # Create a little structure to pass all the relevant information about
-        # the current completion to any custom completer.
-        event = SimpleNamespace()
-        event.line = line
-        event.symbol = text
-        cmd = line.split(None,1)[0]
-        event.command = cmd
-        event.text_until_cursor = self.text_until_cursor
-
-        # for foo etc, try also to find completer for %foo
-        if not cmd.startswith(self.magic_escape):
-            try_magic = self.custom_completers.s_matches(
-                self.magic_escape + cmd)
-        else:
-            try_magic = []
-
-        for c in itertools.chain(self.custom_completers.s_matches(cmd),
-                 try_magic,
-                 self.custom_completers.flat_matches(self.text_until_cursor)):
-            try:
-                res = c(event)
-                if res:
-                    # first, try case sensitive match
-                    withcase = [r for r in res if r.startswith(text)]
-                    if withcase:
-                        return withcase
-                    # if none, then case insensitive ones are ok too
-                    text_low = text.lower()
-                    return [r for r in res if r.lower().startswith(text_low)]
-            except TryNext:
-                pass
-            except KeyboardInterrupt:
-                """
-                If custom completer take too long,
-                let keyboard interrupt abort and return nothing.
-                """
-                break
-
-        return None
+        pass
 
     def completions(self, text: str, offset: int)->Iterator[Completion]:
         """
@@ -3315,37 +1957,7 @@ class IPCompleter(Completer):
             completions are coming from different sources this function does not
             ensure that each completion object will only be present once.
         """
-        warnings.warn("_complete is a provisional API (as of IPython 6.0). "
-                      "It may change without warnings. "
-                      "Use in corresponding context manager.",
-                      category=ProvisionalCompleterWarning, stacklevel=2)
-
-        seen = set()
-        profiler:Optional[cProfile.Profile]
-        try:
-            if self.profile_completions:
-                import cProfile
-                profiler = cProfile.Profile()
-                profiler.enable()
-            else:
-                profiler = None
-
-            for c in self._completions(text, offset, _timeout=self.jedi_compute_type_timeout/1000):
-                if c and (c in seen):
-                    continue
-                yield c
-                seen.add(c)
-        except KeyboardInterrupt:
-            """if completions take too long and users send keyboard interrupt,
-            do not crash and return ASAP. """
-            pass
-        finally:
-            if profiler is not None:
-                profiler.disable()
-                ensure_dir_exists(self.profiler_output_dir)
-                output_path = os.path.join(self.profiler_output_dir, str(uuid.uuid4()))
-                print("Writing profiler output to", output_path)
-                profiler.dump_stats(output_path)
+        pass
 
     def _completions(self, full_text: str, offset: int, *, _timeout) -> Iterator[Completion]:
         """
@@ -3373,111 +1985,7 @@ class IPCompleter(Completer):
         have lots of processing to do.
 
         """
-        deadline = time.monotonic() + _timeout
-
-        before = full_text[:offset]
-        cursor_line, cursor_column = position_to_cursor(full_text, offset)
-
-        jedi_matcher_id = _get_matcher_id(self._jedi_matcher)
-
-        def is_non_jedi_result(
-            result: MatcherResult, identifier: str
-        ) -> TypeGuard[SimpleMatcherResult]:
-            return identifier != jedi_matcher_id
-
-        results = self._complete(
-            full_text=full_text, cursor_line=cursor_line, cursor_pos=cursor_column
-        )
-
-        non_jedi_results: dict[str, SimpleMatcherResult] = {
-            identifier: result
-            for identifier, result in results.items()
-            if is_non_jedi_result(result, identifier)
-        }
-
-        jedi_matches = (
-            cast(_JediMatcherResult, results[jedi_matcher_id])["completions"]
-            if jedi_matcher_id in results
-            else ()
-        )
-
-        iter_jm = iter(jedi_matches)
-        if _timeout:
-            for jm in iter_jm:
-                try:
-                    type_ = jm.type
-                except Exception:
-                    if self.debug:
-                        print("Error in Jedi getting type of ", jm)
-                    type_ = None
-                delta = len(jm.name_with_symbols) - len(jm.complete)
-                if type_ == 'function':
-                    signature = _make_signature(jm)
-                else:
-                    signature = ''
-                yield Completion(start=offset - delta,
-                                 end=offset,
-                                 text=jm.name_with_symbols,
-                                 type=type_,
-                                 signature=signature,
-                                 _origin='jedi')
-
-                if time.monotonic() > deadline:
-                    break
-
-        for jm in iter_jm:
-            delta = len(jm.name_with_symbols) - len(jm.complete)
-            yield Completion(
-                start=offset - delta,
-                end=offset,
-                text=jm.name_with_symbols,
-                type=_UNKNOWN_TYPE,  # don't compute type for speed
-                _origin="jedi",
-                signature="",
-            )
-
-        # TODO:
-        # Suppress this, right now just for debug.
-        if jedi_matches and non_jedi_results and self.debug:
-            some_start_offset = before.rfind(
-                next(iter(non_jedi_results.values()))["matched_fragment"]
-            )
-            yield Completion(
-                start=some_start_offset,
-                end=offset,
-                text="--jedi/ipython--",
-                _origin="debug",
-                type="none",
-                signature="",
-            )
-
-        ordered: list[Completion] = []
-        sortable: list[Completion] = []
-
-        for origin, result in non_jedi_results.items():
-            matched_text = result["matched_fragment"]
-            start_offset = before.rfind(matched_text)
-            is_ordered = result.get("ordered", False)
-            container = ordered if is_ordered else sortable
-
-            # I'm unsure if this is always true, so let's assert and see if it
-            # crash
-            assert before.endswith(matched_text)
-
-            for simple_completion in result["completions"]:
-                completion = Completion(
-                    start=start_offset,
-                    end=offset,
-                    text=simple_completion.text,
-                    _origin=origin,
-                    signature="",
-                    type=simple_completion.type or _UNKNOWN_TYPE,
-                )
-                container.append(completion)
-
-        yield from list(self._deduplicate(ordered + self._sort(sortable)))[
-            :MATCHES_LIMIT
-        ]
+        pass
 
     def complete(
         self, text=None, line_buffer=None, cursor_pos=None
@@ -3515,27 +2023,7 @@ class IPCompleter(Completer):
             :any:`IPCompleter.completions` in the future.
 
         """
-        warnings.warn('`Completer.complete` is pending deprecation since '
-                'IPython 6.0 and will be replaced by `Completer.completions`.',
-                      PendingDeprecationWarning)
-        # potential todo, FOLD the 3rd throw away argument of _complete
-        # into the first 2 one.
-        # TODO: Q: does the above refer to jedi completions (i.e. 0-indexed?)
-        # TODO: should we deprecate now, or does it stay?
-
-        results = self._complete(
-            line_buffer=line_buffer, cursor_pos=cursor_pos, text=text, cursor_line=0
-        )
-
-        jedi_matcher_id = _get_matcher_id(self._jedi_matcher)
-
-        return self._arrange_and_extract(
-            results,
-            # TODO: can we confirm that excluding Jedi here was a deliberate choice in previous version?
-            skip_matchers={jedi_matcher_id},
-            # this API does not support different start/end positions (fragments of token).
-            abort_if_offset_changes=True,
-        )
+        pass
 
     def _arrange_and_extract(
         self,
@@ -3543,32 +2031,7 @@ class IPCompleter(Completer):
         skip_matchers: set[str],
         abort_if_offset_changes: bool,
     ):
-        sortable: list[AnyMatcherCompletion] = []
-        ordered: list[AnyMatcherCompletion] = []
-        most_recent_fragment = None
-        for identifier, result in results.items():
-            if identifier in skip_matchers:
-                continue
-            if not result["completions"]:
-                continue
-            if not most_recent_fragment:
-                most_recent_fragment = result["matched_fragment"]
-            if (
-                abort_if_offset_changes
-                and result["matched_fragment"] != most_recent_fragment
-            ):
-                break
-            if result.get("ordered", False):
-                ordered.extend(result["completions"])
-            else:
-                sortable.extend(result["completions"])
-
-        if not most_recent_fragment:
-            most_recent_fragment = ""  # to satisfy typechecker (and just in case)
-
-        return most_recent_fragment, [
-            m.text for m in self._deduplicate(ordered + self._sort(sortable))
-        ]
+        pass
 
     def _complete(self, *, cursor_line, cursor_pos, line_buffer=None, text=None,
                   full_text=None) -> _CompleteResult:
@@ -3606,163 +2069,22 @@ class IPCompleter(Completer):
         An ordered dictionary where keys are identifiers of completion
         matchers and values are ``MatcherResult``s.
         """
-
-        # if the cursor position isn't given, the only sane assumption we can
-        # make is that it's at the end of the line (the common case)
-        if cursor_pos is None:
-            cursor_pos = len(line_buffer) if text is None else len(text)
-
-        if self.use_main_ns:
-            self.namespace = __main__.__dict__
-
-        # if text is either None or an empty string, rely on the line buffer
-        if (not line_buffer) and full_text:
-            line_buffer = full_text.split('\n')[cursor_line]
-        if not text:  # issue #11508: check line_buffer before calling split_line
-            text = (
-                self.splitter.split_line(line_buffer, cursor_pos) if line_buffer else ""
-            )
-
-        # If no line buffer is given, assume the input text is all there was
-        if line_buffer is None:
-            line_buffer = text
-
-        # deprecated - do not use `line_buffer` in new code.
-        self.line_buffer = line_buffer
-        self.text_until_cursor = self.line_buffer[:cursor_pos]
-
-        if not full_text:
-            full_text = line_buffer
-
-        context = CompletionContext(
-            full_text=full_text,
-            cursor_position=cursor_pos,
-            cursor_line=cursor_line,
-            token=self._extract_code(text),
-            limit=MATCHES_LIMIT,
-        )
-
-        # Start with a clean slate of completions
-        results: dict[str, MatcherResult] = {}
-
-        jedi_matcher_id = _get_matcher_id(self._jedi_matcher)
-
-        suppressed_matchers: set[str] = set()
-
-        matchers = {
-            _get_matcher_id(matcher): matcher
-            for matcher in sorted(
-                self.matchers, key=_get_matcher_priority, reverse=True
-            )
-        }
-
-        for matcher_id, matcher in matchers.items():
-            matcher_id = _get_matcher_id(matcher)
-
-            if matcher_id in self.disable_matchers:
-                continue
-
-            if matcher_id in results:
-                warnings.warn(f"Duplicate matcher ID: {matcher_id}.")
-
-            if matcher_id in suppressed_matchers:
-                continue
-
-            result: MatcherResult
-            try:
-                if _is_matcher_v1(matcher):
-                    result = _convert_matcher_v1_result_to_v2_no_no(
-                        matcher(text), type=_UNKNOWN_TYPE
-                    )
-                elif _is_matcher_v2(matcher):
-                    result = matcher(context)
-                else:
-                    api_version = _get_matcher_api_version(matcher)
-                    raise ValueError(f"Unsupported API version {api_version}")
-            except BaseException:
-                # Show the ugly traceback if the matcher causes an
-                # exception, but do NOT crash the kernel!
-                sys.excepthook(*sys.exc_info())
-                continue
-
-            # set default value for matched fragment if suffix was not selected.
-            result["matched_fragment"] = result.get("matched_fragment", context.token)
-
-            if not suppressed_matchers:
-                suppression_recommended: Union[bool, set[str]] = result.get(
-                    "suppress", False
-                )
-
-                suppression_config = (
-                    self.suppress_competing_matchers.get(matcher_id, None)
-                    if isinstance(self.suppress_competing_matchers, dict)
-                    else self.suppress_competing_matchers
-                )
-                should_suppress = (
-                    (suppression_config is True)
-                    or (suppression_recommended and (suppression_config is not False))
-                ) and has_any_completions(result)
-
-                if should_suppress:
-                    suppression_exceptions: set[str] = result.get(
-                        "do_not_suppress", set()
-                    )
-                    if isinstance(suppression_recommended, Iterable):
-                        to_suppress = set(suppression_recommended)
-                    else:
-                        to_suppress = set(matchers)
-                    suppressed_matchers = to_suppress - suppression_exceptions
-
-                    new_results = {}
-                    for previous_matcher_id, previous_result in results.items():
-                        if previous_matcher_id not in suppressed_matchers:
-                            new_results[previous_matcher_id] = previous_result
-                    results = new_results
-
-            results[matcher_id] = result
-
-        _, matches = self._arrange_and_extract(
-            results,
-            # TODO Jedi completions non included in legacy stateful API; was this deliberate or omission?
-            #  if it was omission, we can remove the filtering step, otherwise remove this comment.
-            skip_matchers={jedi_matcher_id},
-            abort_if_offset_changes=False,
-        )
-
-        # populate legacy stateful API
-        self.matches = matches
-
-        return results
+        pass
 
     @staticmethod
     def _deduplicate(
         matches: Sequence[AnyCompletion],
     ) -> Iterable[AnyCompletion]:
-        filtered_matches: dict[str, AnyCompletion] = {}
-        for match in matches:
-            text = match.text
-            if (
-                text not in filtered_matches
-                or filtered_matches[text].type == _UNKNOWN_TYPE
-            ):
-                filtered_matches[text] = match
-
-        return filtered_matches.values()
+        pass
 
     @staticmethod
     def _sort(matches: Sequence[AnyCompletion]):
-        return sorted(matches, key=lambda x: completions_sorting_key(x.text))
+        pass
 
     @context_matcher()
     def fwd_unicode_matcher(self, context: CompletionContext):
         """Same as :any:`fwd_unicode_match`, but adopted to new Matcher API."""
-        # TODO: use `context.limit` to terminate early once we matched the maximum
-        #  number that will be used downstream; can be added as an optional to
-        #  `fwd_unicode_match(text: str, limit: int = None)` or we could re-implement here.
-        fragment, matches = self.fwd_unicode_match(context.text_until_cursor)
-        return _convert_matcher_v1_result_to_v2(
-            matches, type="unicode", fragment=fragment, suppress_if_matches=True
-        )
+        pass
 
     def fwd_unicode_match(self, text: str) -> tuple[str, Sequence[str]]:
         """
@@ -3780,50 +2102,7 @@ class IPCompleter(Completer):
             - matched text (empty if no matches)
             - list of potential completions, empty tuple  otherwise)
         """
-        # TODO: self.unicode_names is here a list we traverse each time with ~100k elements.
-        # We could do a faster match using a Trie.
-
-        # Using pygtrie the following seem to work:
-
-        #     s = PrefixSet()
-
-        #     for c in range(0,0x10FFFF + 1):
-        #         try:
-        #             s.add(unicodedata.name(chr(c)))
-        #         except ValueError:
-        #             pass
-        #     [''.join(k) for k in s.iter(prefix)]
-
-        # But need to be timed and adds an extra dependency.
-
-        slashpos = text.rfind('\\')
-        # if text starts with slash
-        if slashpos > -1:
-            # PERF: It's important that we don't access self._unicode_names
-            # until we're inside this if-block. _unicode_names is lazily
-            # initialized, and it takes a user-noticeable amount of time to
-            # initialize it, so we don't want to initialize it unless we're
-            # actually going to use it.
-            s = text[slashpos + 1 :]
-            sup = s.upper()
-            candidates = [x for x in self.unicode_names if x.startswith(sup)]
-            if candidates:
-                return s, candidates
-            candidates = [x for x in self.unicode_names if sup in x]
-            if candidates:
-                return s, candidates
-            splitsup = sup.split(" ")
-            candidates = [
-                x for x in self.unicode_names if all(u in x for u in splitsup)
-            ]
-            if candidates:
-                return s, candidates
-
-            return "", ()
-
-        # if text does not start with slash
-        else:
-            return '', ()
+        pass
 
     @property
     def unicode_names(self) -> list[str]:
@@ -3831,24 +2110,8 @@ class IPCompleter(Completer):
 
         The list is lazily initialized on first access.
         """
-        if self._unicode_names is None:
-            names = []
-            for c in range(0,0x10FFFF + 1):
-                try:
-                    names.append(unicodedata.name(chr(c)))
-                except ValueError:
-                    pass
-            self._unicode_names = _unicode_name_compute(_UNICODE_RANGES)
-
-        return self._unicode_names
+        pass
 
 
 def _unicode_name_compute(ranges: list[tuple[int, int]]) -> list[str]:
-    names = []
-    for start,stop in ranges:
-        for c in range(start, stop) :
-            try:
-                names.append(unicodedata.name(chr(c)))
-            except ValueError:
-                pass
-    return names
+    pass

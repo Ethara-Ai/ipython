@@ -78,21 +78,7 @@ def line_at_cursor(cell: str, cursor_pos: int = 0) -> tuple[str, int]:
     (line, offset): (string, integer)
         The line with the current cursor, and the character offset of the start of the line.
     """
-    offset = 0
-    lines = cell.splitlines(True)
-    for line in lines:
-        next_offset = offset + len(line)
-        if not line.endswith("\n"):
-            # If the last line doesn't have a trailing newline, treat it as if
-            # it does so that the cursor at the end of the line still counts
-            # as being on that line.
-            next_offset += 1
-        if next_offset > cursor_pos:
-            break
-        offset = next_offset
-    else:
-        line = ""
-    return line, offset
+    pass
 
 
 def token_at_cursor(cell: str, cursor_pos: int = 0) -> str:

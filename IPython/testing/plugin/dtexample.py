@@ -24,7 +24,7 @@ def pyfunc():
     ...
     0 1 1 2 2 3 
     """
-    return 'pyfunc'
+    pass
 
 def ipfunc():
     """Some ipython tests...
@@ -60,7 +60,7 @@ def ipfunc():
     In [9]: ipfunc()
     Out[9]: 'ipfunc'
     """
-    return "ipfunc"
+    pass
 
 
 def ipos():
@@ -109,7 +109,7 @@ def ranfunc():
        >>> ranfunc()
        'ranfunc'
     """
-    return 'ranfunc'
+    pass
 
 
 def random_all():
@@ -148,7 +148,7 @@ def iprand():
     In [9]: iprand()
     Out[9]: 'iprand'
     """
-    return 'iprand'
+    pass
 
 def iprand_all():
     """Some ipython tests with fully random output.
@@ -164,4 +164,4 @@ def iprand_all():
     In [9]: iprand_all()
     Out[9]: 'junk'
     """
-    return 'iprand_all'
+    pass

@@ -217,46 +217,19 @@ class Mangler(NodeTransformer):
         self.predicate = predicate
 
     def visit_Name(self, node):
-        if self.predicate(node.id):
-            self.log("Mangling", node.id)
-            # Once in the ast we do not need
-            # names to be valid identifiers.
-            node.id = "mangle-" + node.id
-        else:
-            self.log("Not mangling", node.id)
-        return node
+        pass
 
     def visit_FunctionDef(self, node):
-        if self.predicate(node.name):
-            self.log("Mangling", node.name)
-            node.name = "mangle-" + node.name
-        else:
-            self.log("Not mangling", node.name)
-
-        for arg in node.args.args:
-            if self.predicate(arg.arg):
-                self.log("Mangling function arg", arg.arg)
-                arg.arg = "mangle-" + arg.arg
-            else:
-                self.log("Not mangling function arg", arg.arg)
-        return self.generic_visit(node)
+        pass
 
     def visit_ImportFrom(self, node: ImportFrom):
-        return self._visit_Import_and_ImportFrom(node)
+        pass
 
     def visit_Import(self, node: Import):
-        return self._visit_Import_and_ImportFrom(node)
+        pass
 
     def _visit_Import_and_ImportFrom(self, node: Union[Import, ImportFrom]):
-        for alias in node.names:
-            asname = alias.name if alias.asname is None else alias.asname
-            if self.predicate(asname):
-                new_name: str = "mangle-" + asname
-                self.log("Mangling Alias", new_name)
-                alias.asname = new_name
-            else:
-                self.log("Not mangling Alias", alias.asname)
-        return node
+        pass
 
 
 class ReplaceCodeTransformer(NodeTransformer):
@@ -280,38 +253,10 @@ class ReplaceCodeTransformer(NodeTransformer):
     def from_string(
         cls, template: str, mapping: Optional[Dict] = None, mangling_predicate=None
     ):
-        return cls(
-            ast.parse(template), mapping=mapping, mangling_predicate=mangling_predicate
-        )
+        pass
 
     def visit_Module(self, code):
-        if not self.enabled:
-            return code
-        # if not isinstance(code, ast.Module):
-        # recursively called...
-        #    return generic_visit(self, code)
-        last = code.body[-1]
-        if isinstance(last, Expr):
-            code.body.pop()
-            code.body.append(Assign([Name("ret-tmp", ctx=Store())], value=last.value))
-            ast.fix_missing_locations(code)
-            ret = Expr(value=Name("ret-tmp", ctx=Load()))
-            ret = ast.fix_missing_locations(ret)
-            self.mapping["__ret__"] = ret
-        else:
-            self.mapping["__ret__"] = ast.parse("None").body[0]
-        self.mapping["__code__"] = code.body
-        tpl = ast.fix_missing_locations(self.template)
-
-        tx = copy.deepcopy(tpl)
-        tx = self.mangler.visit(tx)
-        node = self.generic_visit(tx)
-        node_2 = ast.fix_missing_locations(node)
-        if self.debug:
-            print("---- Transformed code ----")
-            print(ast.unparse(node_2))
-            print("---- ---------------- ----")
-        return node_2
+        pass
 
     # this does not work as the name might be in a list and one might want to extend the list.
     # def visit_Name(self, name):
@@ -324,7 +269,4 @@ class ReplaceCodeTransformer(NodeTransformer):
     #     return name
 
     def visit_Expr(self, expr):
-        if isinstance(expr.value, Name) and expr.value.id in self.mapping:
-            if self.mapping[expr.value.id] is not None:
-                return copy.deepcopy(self.mapping[expr.value.id])
-        return self.generic_visit(expr)
+        pass

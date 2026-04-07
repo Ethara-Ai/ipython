@@ -139,7 +139,7 @@ class PrefilterManager(Configurable):
     @property
     def transformers(self):
         """Return a list of checkers, sorted by priority."""
-        return self._transformers
+        pass
 
     def register_transformer(self, transformer):
         """Register a transformer instance."""
@@ -149,8 +149,7 @@ class PrefilterManager(Configurable):
 
     def unregister_transformer(self, transformer):
         """Unregister a transformer instance."""
-        if transformer in self._transformers:
-            self._transformers.remove(transformer)
+        pass
 
     #-------------------------------------------------------------------------
     # API for managing checkers
@@ -175,7 +174,7 @@ class PrefilterManager(Configurable):
     @property
     def checkers(self):
         """Return a list of checkers, sorted by priority."""
-        return self._checkers
+        pass
 
     def register_checker(self, checker):
         """Register a checker instance."""
@@ -185,8 +184,7 @@ class PrefilterManager(Configurable):
 
     def unregister_checker(self, checker):
         """Unregister a checker instance."""
-        if checker in self._checkers:
-            self._checkers.remove(checker)
+        pass
 
     #-------------------------------------------------------------------------
     # API for managing handlers
@@ -204,7 +202,7 @@ class PrefilterManager(Configurable):
     @property
     def handlers(self):
         """Return a dict of all the handlers."""
-        return self._handlers
+        pass
 
     def register_handler(self, name, handler, esc_strings):
         """Register a handler instance by name with esc_strings."""
@@ -214,14 +212,7 @@ class PrefilterManager(Configurable):
 
     def unregister_handler(self, name, handler, esc_strings):
         """Unregister a handler instance by name with esc_strings."""
-        try:
-            del self._handlers[name]
-        except KeyError:
-            pass
-        for esc_str in esc_strings:
-            h = self._esc_handlers.get(esc_str)
-            if h is handler:
-                del self._esc_handlers[esc_str]
+        pass
 
     def get_handler_by_name(self, name):
         """Get a handler by its name."""
@@ -229,7 +220,7 @@ class PrefilterManager(Configurable):
 
     def get_handler_by_esc(self, esc_str):
         """Get a handler by its escape string."""
-        return self._esc_handlers.get(esc_str)
+        pass
 
     #-------------------------------------------------------------------------
     # Main prefiltering API

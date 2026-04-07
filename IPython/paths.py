@@ -74,16 +74,7 @@ def get_ipython_dir() -> str:
 
 def get_ipython_cache_dir() -> str:
     """Get the cache directory it is created if it does not exist."""
-    xdgdir = get_xdg_cache_dir()
-    if xdgdir is None:
-        return get_ipython_dir()
-    ipdir = os.path.join(xdgdir, "ipython")
-    if not os.path.exists(ipdir) and _writable_dir(xdgdir):
-        ensure_dir_exists(ipdir)
-    elif not _writable_dir(xdgdir):
-        return get_ipython_dir()
-
-    return ipdir
+    pass
 
 
 def get_ipython_package_dir() -> str:
@@ -100,12 +91,7 @@ def get_ipython_module_path(module_str):
     IPython package. This will always return the path to the ``.py``
     version of the module.
     """
-    if module_str == 'IPython':
-        return os.path.join(get_ipython_package_dir(), '__init__.py')
-    mod = import_item(module_str)
-    the_path = mod.__file__.replace('.pyc', '.py')
-    the_path = the_path.replace('.pyo', '.py')
-    return the_path
+    pass
 
 
 def locate_profile(profile='default'):

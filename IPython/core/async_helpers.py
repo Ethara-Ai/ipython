@@ -81,10 +81,7 @@ class _AsyncIOProxy:
             # return a threadsafe wrapper onto the _current_ asyncio loop
             @wraps(attr)
             def _wrapped(*args, **kwargs):
-                concurrent_future = asyncio.run_coroutine_threadsafe(
-                    attr(*args, **kwargs), self._event_loop
-                )
-                return asyncio.wrap_future(concurrent_future)
+                pass
 
             return _wrapped
         else:
@@ -98,22 +95,11 @@ def _curio_runner(coroutine):
     """
     handler for curio autoawait
     """
-    import curio
-
-    return curio.run(coroutine)
+    pass
 
 
 def _trio_runner(async_fn):
-    import trio
-
-    async def loc(coro):
-        """
-        We need the dummy no-op async def to protect from
-        trio's internal. See https://github.com/python-trio/trio/issues/89
-        """
-        return await coro
-
-    return trio.run(loc, async_fn)
+    pass
 
 
 def _pseudo_sync_runner(coro):
@@ -124,15 +110,7 @@ def _pseudo_sync_runner(coro):
 
     Credit to Nathaniel Smith
     """
-    try:
-        coro.send(None)
-    except StopIteration as exc:
-        return exc.value
-    else:
-        # TODO: do not raise but return an execution result with the right info.
-        raise RuntimeError(
-            "{coro_name!r} needs a real async loop".format(coro_name=coro.__name__)
-        )
+    pass
 
 
 def _should_be_async(cell: str) -> bool:

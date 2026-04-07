@@ -89,11 +89,7 @@ class Prompts:
         ]
 
     def out_prompt_tokens(self) -> List[Tuple[_TokenType, str]]:
-        return [
-            (Token.OutPrompt, 'Out['),
-            (Token.OutPromptNum, str(self.shell.execution_count - 1)),
-            (Token.OutPrompt, ']: '),
-        ]
+        pass
 
 class ClassicPrompts(Prompts):
     def in_prompt_tokens(self):
@@ -108,38 +104,13 @@ class ClassicPrompts(Prompts):
         return []
 
     def out_prompt_tokens(self):
-        return []
+        pass
 
 class RichPromptDisplayHook(DisplayHook):
     """Subclass of base display hook using coloured prompt"""
     def write_output_prompt(self):
-        sys.stdout.write(self.shell.separate_out)
-        # If we're not displaying a prompt, it effectively ends with a newline,
-        # because the output will be left-aligned.
-        self.prompt_end_newline = True
-
-        if self.do_full_cache:
-            tokens = self.shell.prompts.out_prompt_tokens()
-            prompt_txt = "".join(s for _, s in tokens)
-            if prompt_txt and not prompt_txt.endswith("\n"):
-                # Ask for a newline before multiline output
-                self.prompt_end_newline = False
-
-            if self.shell.pt_app:
-                print_formatted_text(PygmentsTokens(tokens),
-                    style=self.shell.pt_app.app.style, end='',
-                )
-            else:
-                sys.stdout.write(prompt_txt)
+        pass
 
     def write_format_data(self, format_dict: Dict[str, str], md_dict: Optional[Dict[Any, Any]]=None) -> None:
-        assert self.shell is not None
-        if self.shell.mime_renderers:
-
-            for mime, handler in self.shell.mime_renderers.items():
-                if mime in format_dict:
-                    handler(format_dict[mime], None)
-                    return
-                
-        super().write_format_data(format_dict, md_dict)
+        pass
 

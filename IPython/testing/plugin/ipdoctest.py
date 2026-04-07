@@ -39,13 +39,7 @@ log = logging.getLogger(__name__)
 
 class DocTestFinder(doctest.DocTestFinder):
     def _get_test(self, obj, name, module, globs, source_lines):
-        test = super()._get_test(obj, name, module, globs, source_lines)
-
-        if bool(getattr(obj, "__skip_doctest__", False)) and test is not None:
-            for example in test.examples:
-                example.options[doctest.SKIP] = True
-
-        return test
+        pass
 
 
 class IPDoctestOutputChecker(doctest.OutputChecker):

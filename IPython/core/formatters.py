@@ -99,27 +99,23 @@ class DisplayFormatter(Configurable):
 
     @default('active_types')
     def _active_types_default(self):
-        return self.format_types
+        pass
 
     @observe('active_types')
     def _active_types_changed(self, change):
-        for key, formatter in self.formatters.items():
-            if key in change['new']:
-                formatter.enabled = True
-            else:
-                formatter.enabled = False
+        pass
 
     ipython_display_formatter = ForwardDeclaredInstance("FormatterABC")  # type: ignore
 
     @default("ipython_display_formatter")
     def _default_formatter(self):
-        return IPythonDisplayFormatter(parent=self)
+        pass
 
     mimebundle_formatter = ForwardDeclaredInstance("FormatterABC")  # type: ignore
 
     @default("mimebundle_formatter")
     def _default_mime_formatter(self):
-        return MimeBundleFormatter(parent=self)
+        pass
 
     # A dict of formatter whose keys are format types (MIME types) and whose
     # values are subclasses of BaseFormatter.
@@ -128,23 +124,7 @@ class DisplayFormatter(Configurable):
     @default("formatters")
     def _formatters_default(self):
         """Activate the default formatters."""
-        formatter_classes = [
-            PlainTextFormatter,
-            HTMLFormatter,
-            MarkdownFormatter,
-            SVGFormatter,
-            PNGFormatter,
-            PDFFormatter,
-            JPEGFormatter,
-            LatexFormatter,
-            JSONFormatter,
-            JavascriptFormatter
-        ]
-        d = {}
-        for cls in formatter_classes:
-            f = cls(parent=self)
-            d[f.format_type] = f
-        return d
+        pass
 
     def format(self, obj, include=None, exclude=None):
         """Return a format data dict for an object.
@@ -198,62 +178,12 @@ class DisplayFormatter(Configurable):
             not be called.
 
         """
-        format_dict = {}
-        md_dict = {}
-
-        if self.ipython_display_formatter(obj):
-            # object handled itself, don't proceed
-            return {}, {}
-
-        format_dict, md_dict = self.mimebundle_formatter(obj, include=include, exclude=exclude)
-
-        if format_dict or md_dict:
-            if include:
-                format_dict = {k:v for k,v in format_dict.items() if k in include}
-                md_dict = {k:v for k,v in md_dict.items() if k in include}
-            if exclude:
-                format_dict = {k:v for k,v in format_dict.items() if k not in exclude}
-                md_dict = {k:v for k,v in md_dict.items() if k not in exclude}
-
-        for format_type, formatter in self.formatters.items():
-            if format_type in format_dict:
-                # already got it from mimebundle, maybe don't render again.
-                # exception: manually registered per-mime renderer
-                # check priority:
-                # 1. user-registered per-mime formatter
-                # 2. mime-bundle (user-registered or repr method)
-                # 3. default per-mime formatter (e.g. repr method)
-                try:
-                    formatter.lookup(obj)
-                except KeyError:
-                    # no special formatter, use mime-bundle-provided value
-                    continue
-            if include and format_type not in include:
-                continue
-            if exclude and format_type in exclude:
-                continue
-
-            md = None
-            try:
-                data = formatter(obj)
-            except:
-                # FIXME: log the exception
-                raise
-
-            # formatters can return raw data or (data, metadata)
-            if isinstance(data, tuple) and len(data) == 2:
-                data, md = data
-
-            if data is not None:
-                format_dict[format_type] = data
-            if md is not None:
-                md_dict[format_type] = md
-        return format_dict, md_dict
+        pass
 
     @property
     def format_types(self):
         """Return the format types (MIME types) of the active formatters."""
-        return list(self.formatters.keys())
+        pass
 
 
 #-----------------------------------------------------------------------------
@@ -266,10 +196,7 @@ def _safe_repr(obj):
 
     always returns a string, at least.
     """
-    try:
-        return repr(obj)
-    except Exception as e:
-        return "un-repr-able object (%r)" % e
+    pass
 
 
 class FormatterWarning(UserWarning):
@@ -278,20 +205,7 @@ class FormatterWarning(UserWarning):
 @decorator
 def catch_format_error(method, self, *args, **kwargs):
     """show traceback on failed format call"""
-    try:
-        r = method(self, *args, **kwargs)
-    except NotImplementedError:
-        # don't warn on NotImplementedErrors
-        return self._check_return(None, args[0])
-    except Exception:
-        exc_info = sys.exc_info()
-        ip = get_ipython()
-        if ip is not None:
-            ip.showtraceback(exc_info)
-        else:
-            traceback.print_exception(*exc_info)
-        return self._check_return(None, args[0])
-    return self._check_return(r, args[0])
+    pass
 
 
 class FormatterABC(metaclass=abc.ABCMeta):
@@ -331,7 +245,7 @@ def _mod_name_key(typ):
 
 def _get_type(obj):
     """Return the type of an instance (old and new-style)"""
-    return getattr(obj, '__class__', None) or type(obj)
+    pass
 
 
 _raise_key_error = Sentinel(
@@ -422,15 +336,7 @@ class BaseFormatter(Configurable):
 
         Return the value if so, None otherwise, warning if invalid.
         """
-        if r is None or isinstance(r, self._return_type) or \
-            (isinstance(r, tuple) and r and isinstance(r[0], self._return_type)):
-            return r
-        else:
-            warnings.warn(
-                "%s formatter returned invalid type %s (expected %s) for object: %s" % \
-                (self.format_type, type(r), self._return_type, _safe_repr(obj)),
-                FormatterWarning
-            )
+        pass
 
     def lookup(self, obj):
         """Look up the formatter for a given instance.
@@ -448,12 +354,7 @@ class BaseFormatter(Configurable):
         ------
         KeyError if the type has not been registered.
         """
-        # look for singleton first
-        obj_id = id(obj)
-        if obj_id in self.singleton_printers:
-            return self.singleton_printers[obj_id]
-        # then lookup by type
-        return self.lookup_by_type(_get_type(obj))
+        pass
 
     def lookup_by_type(self, typ):
         """Look up the registered formatter for a type.
@@ -514,20 +415,7 @@ class BaseFormatter(Configurable):
             If you are registering a new formatter,
             this will be the previous value (to enable restoring later).
         """
-        # if string given, interpret as 'pkg.module.class_name'
-        if isinstance(typ, str):
-            type_module, type_name = typ.rsplit('.', 1)
-            return self.for_type_by_name(type_module, type_name, func)
-
-        try:
-            oldfunc = self.lookup_by_type(typ)
-        except KeyError:
-            oldfunc = None
-
-        if func is not None:
-            self.type_printers[typ] = func
-
-        return oldfunc
+        pass
 
     def for_type_by_name(self, type_module, type_name, func=None):
         """Add a format function for a type specified by the full dotted
@@ -700,57 +588,20 @@ class PlainTextFormatter(BaseFormatter):
 
         This parameter can be set via the '%precision' magic.
         """
-        new = change['new']
-        if '%' in new:
-            # got explicit format string
-            fmt = new
-            try:
-                fmt%3.14159
-            except Exception as e:
-                raise ValueError("Precision must be int or format string, not %r"%new) from e
-        elif new:
-            # otherwise, should be an int
-            try:
-                i = int(new)
-                assert i >= 0
-            except ValueError as e:
-                raise ValueError("Precision must be int or format string, not %r"%new) from e
-            except AssertionError as e:
-                raise ValueError("int precision must be non-negative, not %r"%i) from e
-
-            fmt = '%%.%if'%i
-            if 'numpy' in sys.modules:
-                # set numpy precision if it has been imported
-                import numpy
-                numpy.set_printoptions(precision=i)
-        else:
-            # default back to repr
-            fmt = '%r'
-            if 'numpy' in sys.modules:
-                import numpy
-                # numpy default is 8
-                numpy.set_printoptions(precision=8)
-        self.float_format = fmt
+        pass
 
     # Use the default pretty printers from IPython.lib.pretty.
     @default('singleton_printers')
     def _singleton_printers_default(self):
-        return pretty._singleton_pprinters.copy()
+        pass
 
     @default('type_printers')
     def _type_printers_default(self):
-        d = pretty._type_pprinters.copy()
-        d[float] = lambda obj,p,cycle: p.text(self.float_format%obj)
-        # if NumPy is used, set precision for its float64 type
-        if "numpy" in sys.modules:
-            import numpy
-
-            d[numpy.float64] = lambda obj, p, cycle: p.text(self.float_format % obj)
-        return d
+        pass
 
     @default('deferred_printers')
     def _deferred_printers_default(self):
-        return pretty._deferred_type_pprinters.copy()
+        pass
 
     #### FormatterABC interface ####
 
@@ -894,21 +745,7 @@ class JSONFormatter(BaseFormatter):
 
         Return the value if so, None otherwise, warning if invalid.
         """
-        if r is None:
-            return
-        md = None
-        if isinstance(r, tuple):
-            # unpack data, metadata tuple for type checking on first element
-            r, md = r
-
-        assert not isinstance(
-            r, str
-        ), "JSON-as-string has been deprecated since IPython < 3"
-
-        if md is not None:
-            # put the tuple back together
-            r = (r, md)
-        return super(JSONFormatter, self)._check_return(r, obj)
+        pass
 
 
 class JavascriptFormatter(BaseFormatter):
@@ -1004,13 +841,7 @@ class MimeBundleFormatter(BaseFormatter):
     _return_type = dict
 
     def _check_return(self, r, obj):
-        r = super(MimeBundleFormatter, self)._check_return(r, obj)
-        # always return (data, metadata):
-        if r is None:
-            return {}, {}
-        if not isinstance(r, tuple):
-            return r, {}
-        return r
+        pass
 
     @catch_format_error
     def __call__(self, obj, include=None, exclude=None):
@@ -1081,10 +912,4 @@ def format_display_data(obj, include=None, exclude=None):
         data dict. If this is set all format types will be computed,
         except for those included in this argument.
     """
-    from .interactiveshell import InteractiveShell
-
-    return InteractiveShell.instance().display_formatter.format(
-        obj,
-        include,
-        exclude
-    )
+    pass

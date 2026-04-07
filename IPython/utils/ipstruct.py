@@ -222,7 +222,7 @@ class Struct(dict):
         return outdict
 
     def dict(self):
-        return self
+        pass
 
     def copy(self):
         """Return a copy as a Struct.
@@ -251,7 +251,7 @@ class Struct(dict):
         >>> s.hasattr('get')
         False
         """
-        return key in self
+        pass
 
     def allow_new_attr(self, allow = True):
         """Set whether new attributes can be created in this Struct.
@@ -259,7 +259,7 @@ class Struct(dict):
         This can be used to catch typos by verifying that the attribute user
         tries to change already exists in this Struct.
         """
-        object.__setattr__(self, '_allownew', allow)
+        pass
 
     def merge(self, __loc_data__=None, __conflict_solve=None, **kw):
         """Merge two Structs with customizable conflict resolution.

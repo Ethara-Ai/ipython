@@ -216,46 +216,19 @@ class Audio(DisplayObject):
 
     def _data_and_metadata(self):
         """shortcut for returning metadata with url information, if defined"""
-        md = {}
-        if self.url:
-            md['url'] = self.url
-        if md:
-            return self.data, md
-        else:
-            return self.data
+        pass
 
     def _repr_html_(self):
-        src = """
-                <audio {element_id} controls="controls" {autoplay}>
-                    <source src="{src}" type="{type}" />
-                    Your browser does not support the audio element.
-                </audio>
-              """
-        return src.format(src=self.src_attr(), type=self.mimetype, autoplay=self.autoplay_attr(),
-                          element_id=self.element_id_attr())
+        pass
 
     def src_attr(self):
-        import base64
-        if self.embed and (self.data is not None):
-            data = base64=base64.b64encode(self.data).decode('ascii')
-            return """data:{type};base64,{base64}""".format(type=self.mimetype,
-                                                            base64=data)
-        elif self.url is not None:
-            return self.url
-        else:
-            return ""
+        pass
 
     def autoplay_attr(self):
-        if(self.autoplay):
-            return 'autoplay="autoplay"'
-        else:
-            return ''
+        pass
     
     def element_id_attr(self):
-        if (self.element_id):
-            return 'id="{element_id}"'.format(element_id=self.element_id)
-        else:
-            return ''
+        pass
 
 class IFrame:
     """
@@ -287,18 +260,7 @@ class IFrame:
 
     def _repr_html_(self):
         """return the embed iframe"""
-        if self.params:
-            from urllib.parse import urlencode
-            params = "?" + urlencode(self.params)
-        else:
-            params = ""
-        return self.iframe.format(
-            src=self.src,
-            width=self.width,
-            height=self.height,
-            params=params,
-            extras=" ".join(self.extras),
-        )
+        pass
 
 
 class YouTubeVideo(IFrame):
@@ -337,12 +299,7 @@ class YouTubeVideo(IFrame):
 
     def _repr_jpeg_(self):
         # Deferred import
-        from urllib.request import urlopen
-
-        try:
-            return urlopen("https://img.youtube.com/vi/{id}/hqdefault.jpg".format(id=self.id)).read()
-        except IOError:
-            return None
+        pass
 
 class VimeoVideo(IFrame):
     """
@@ -413,22 +370,12 @@ class FileLink:
         self.result_html_suffix = result_html_suffix
 
     def _format_path(self):
-        fp = ''.join([self.url_prefix, html_escape(self.path)])
-        return ''.join([self.result_html_prefix,
-                        self.html_link_str % \
-                            (fp, html_escape(self.path, quote=False)),
-                        self.result_html_suffix])
+        pass
 
     def _repr_html_(self):
         """return html link to file
         """
-        if not exists(self.path):
-            return ("Path (<tt>%s</tt>) doesn't exist. "
-                    "It may still be in the process of "
-                    "being generated, or you may have the "
-                    "incorrect path." % self.path)
-
-        return self._format_path()
+        pass
 
     def __repr__(self):
         """return absolute path to file
@@ -534,37 +481,7 @@ class FileLinks(FileLink):
          and fname will be substituted for the second
         """
         def f(dirname, fnames, included_suffixes=None):
-            result = []
-            # begin by figuring out which filenames, if any,
-            # are going to be displayed
-            display_fnames = []
-            for fname in fnames:
-                if (isfile(join(dirname,fname)) and
-                       (included_suffixes is None or
-                        splitext(fname)[1] in included_suffixes)):
-                      display_fnames.append(fname)
-
-            if len(display_fnames) == 0:
-                # if there are no filenames to display, don't print anything
-                # (not even the directory name)
-                pass
-            else:
-                # otherwise print the formatted directory name followed by
-                # the formatted filenames
-                dirname_output_line = dirname_output_format % dirname
-                result.append(dirname_output_line)
-                for fname in display_fnames:
-                    fp = fp_format % (dirname,fname)
-                    if fp_cleaner is not None:
-                        fp = fp_cleaner(fp)
-                    try:
-                        # output can include both a filepath and a filename...
-                        fname_output_line = fname_output_format % (fp, fname)
-                    except TypeError:
-                        # ... or just a single filepath
-                        fname_output_line = fname_output_format % fname
-                    result.append(fname_output_line)
-            return result
+            pass
         return f
 
     def _get_notebook_display_formatter(self,
@@ -605,15 +522,7 @@ class FileLinks(FileLink):
                                            fp_format)
 
     def _format_path(self):
-        result_lines = []
-        if self.recursive:
-            walked_dir = list(walk(self.path))
-        else:
-            walked_dir = [next(walk(self.path))]
-        walked_dir.sort()
-        for dirname, subdirs, fnames in walked_dir:
-            result_lines += self.notebook_display_formatter(dirname, fnames, self.included_suffixes)
-        return '\n'.join(result_lines)
+        pass
 
     def __repr__(self):
         """return newline-separated absolute paths
@@ -652,27 +561,13 @@ class Code(TextDisplayObject):
         super().__init__(data=data, url=url, filename=filename)
 
     def _get_lexer(self):
-        if self.language:
-            from pygments.lexers import get_lexer_by_name
-            return get_lexer_by_name(self.language)
-        elif self.filename:
-            from pygments.lexers import get_lexer_for_filename
-            return get_lexer_for_filename(self.filename)
-        else:
-            from pygments.lexers import guess_lexer
-            return guess_lexer(self.data)
+        pass
 
     def __repr__(self):
         return self.data
 
     def _repr_html_(self):
-        from pygments import highlight
-        from pygments.formatters import HtmlFormatter
-        fmt = HtmlFormatter()
-        style = '<style>{}</style>'.format(fmt.get_style_defs('.output_html'))
-        return style + highlight(self.data, self._get_lexer(), fmt)
+        pass
 
     def _repr_latex_(self):
-        from pygments import highlight
-        from pygments.formatters import LatexFormatter
-        return highlight(self.data, self._get_lexer(), LatexFormatter())
+        pass

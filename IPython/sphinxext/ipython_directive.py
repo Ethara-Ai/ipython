@@ -394,7 +394,7 @@ class EmbeddedSphinxShell:
             self.process_input_line(line, store_history=False)
 
     def cleanup(self):
-        shutil.rmtree(self.tmp_profile_dir, ignore_errors=True)
+        pass
 
     def clear_cout(self):
         self.cout.seek(0)

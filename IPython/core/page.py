@@ -35,13 +35,7 @@ from IPython.utils import py3compat
 
 def display_page(strng, start=0, screen_lines=25):
     """Just display, no paging. screen_lines is ignored."""
-    if isinstance(strng, dict):
-        data = strng
-    else:
-        if start:
-            strng = u'\n'.join(strng.splitlines()[start:])
-        data = { 'text/plain': strng }
-    display(data, raw=True)
+    pass
 
 
 def as_hook(page_func):
@@ -268,21 +262,7 @@ def page(data, start: int = 0, screen_lines: int = 0, pager_cmd=None):
 def page_file(fname, start=0, pager_cmd=None):
     """Page a file, using an optional pager command and starting line.
     """
-
-    pager_cmd = get_pager_cmd(pager_cmd)
-    pager_cmd += ' ' + get_pager_start(pager_cmd,start)
-
-    try:
-        if os.environ['TERM'] in ['emacs','dumb']:
-            raise EnvironmentError
-        system(pager_cmd + ' ' + fname)
-    except:
-        try:
-            if start > 0:
-                start -= 1
-            page(open(fname, encoding="utf-8").read(), start)
-        except:
-            print('Unable to show file',repr(fname))
+    pass
 
 
 def get_pager_cmd(pager_cmd=None):

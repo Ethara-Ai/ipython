@@ -87,15 +87,13 @@ class CachingCompiler(codeop.Compile):
 
     def reset_compiler_flags(self):
         """Reset compiler flags to default state."""
-        # This value is copied from codeop.Compile.__init__, so if that ever
-        # changes, it will need to be updated.
-        self.flags = codeop.PyCF_DONT_IMPLY_DEDENT
+        pass
 
     @property
     def compiler_flags(self):
         """Flags currently active in the compilation process.
         """
-        return self.flags
+        pass
 
     def get_code_name(self, raw_code, transformed_code, number):
         """Compute filename given the code, and the cell number.

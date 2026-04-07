@@ -35,14 +35,7 @@ def read_no_interrupt(stream: IO[bytes]) -> bytes | None:
     This is necessary because when reading from pipes with GUI event loops
     running in the background, often interrupts are raised that stop the
     command from completing."""
-    import errno
-
-    try:
-        return stream.read()
-    except IOError as err:
-        if err.errno != errno.EINTR:
-            raise
-    return None
+    pass
 
 
 def process_handler(
@@ -137,10 +130,7 @@ def getoutput(cmd: str | list[str]) -> str:
     file descriptors (so the order of the information in this string is the
     correct order as would be seen if running the command in a terminal).
     """
-    out = process_handler(cmd, lambda p: p.communicate()[0], subprocess.STDOUT)
-    if out is None:
-        return ''
-    return py3compat.decode(out)
+    pass
 
 
 def getoutputerror(cmd: str | list[str]) -> tuple[str, str]:
@@ -158,7 +148,7 @@ def getoutputerror(cmd: str | list[str]) -> tuple[str, str]:
     stdout : str
     stderr : str
     """
-    return get_output_error_code(cmd)[:2]
+    pass
 
 
 def get_output_error_code(cmd: str | list[str]) -> tuple[str, str, int | None]:
@@ -178,12 +168,7 @@ def get_output_error_code(cmd: str | list[str]) -> tuple[str, str, int | None]:
     stderr : str
     returncode: int
     """
-
-    result = process_handler(cmd, lambda p: (p.communicate(), p))
-    if result is None:
-        return '', '', None
-    (out, err), p = result
-    return py3compat.decode(out), py3compat.decode(err), p.returncode
+    pass
 
 def arg_split(commandline: str, posix: bool = False, strict: bool = True) -> list[str]:
     """Split a command line's arguments in a shell-like manner.

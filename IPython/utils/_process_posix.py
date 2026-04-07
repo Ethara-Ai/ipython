@@ -43,14 +43,7 @@ class ProcessHandler:
 
     @property
     def sh(self) -> str | None:
-        if self._sh is None:
-            import pexpect
-            shell_name = os.environ.get("SHELL", "sh")
-            self._sh = pexpect.which(shell_name)
-            if self._sh is None:
-                raise OSError('"{}" shell not found'.format(shell_name))
-
-        return self._sh
+        pass
 
     def __init__(self) -> None:
         """Arguments are used for pexpect calls."""
@@ -72,16 +65,7 @@ class ProcessHandler:
         file descriptors (so the order of the information in this string is the
         correct order as would be seen if running the command in a terminal).
         """
-        import pexpect
-
-        assert self.sh is not None
-        try:
-            res = pexpect.run(self.sh, args=["-c", cmd])
-            assert isinstance(res, str)
-            return res.replace("\r\n", "\n")
-        except KeyboardInterrupt:
-            print('^C', file=sys.stderr, end='')
-        return None
+        pass
 
     def system(self, cmd: str) -> int:
         """Execute a command in a subshell.
@@ -181,14 +165,4 @@ system = ProcessHandler().system
 
 
 def check_pid(pid: int) -> bool:
-    try:
-        os.kill(pid, 0)
-    except OSError as err:
-        if err.errno == errno.ESRCH:
-            return False
-        elif err.errno == errno.EPERM:
-            # Don't have permission to signal the process - probably means it exists
-            return True
-        raise
-    else:
-        return True
+    pass

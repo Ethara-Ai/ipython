@@ -130,40 +130,15 @@ def _format_traceback_lines(
 # some internal-use functions
 def text_repr(value: Any) -> str:
     """Hopefully pretty robust repr equivalent."""
-    # this is pretty horrible but should always return *something*
-    try:
-        return pydoc.text.repr(value)  # type: ignore[call-arg]
-    except KeyboardInterrupt:
-        raise
-    except:
-        try:
-            return repr(value)
-        except KeyboardInterrupt:
-            raise
-        except:
-            try:
-                # all still in an except block so we catch
-                # getattr raising
-                name = getattr(value, "__name__", None)
-                if name:
-                    # ick, recursion
-                    return text_repr(name)
-                klass = getattr(value, "__class__", None)
-                if klass:
-                    return "%s instance" % text_repr(klass)
-                return "UNRECOVERABLE REPR FAILURE"
-            except KeyboardInterrupt:
-                raise
-            except:
-                return "UNRECOVERABLE REPR FAILURE"
+    pass
 
 
 def eqrepr(value: Any, repr: Callable[[Any], str] = text_repr) -> str:
-    return "=%s" % repr(value)
+    pass
 
 
 def nullrepr(value: Any, repr: Callable[[Any], str] = text_repr) -> str:
-    return ""
+    pass
 
 
 def _tokens_filename(
@@ -342,35 +317,15 @@ class FrameInfo:
 
     @property
     def variables_in_executing_piece(self) -> list[Any]:
-        if self._sd is not None:
-            return self._sd.variables_in_executing_piece  # type:ignore[misc]
-        else:
-            return []
+        pass
 
     @property
     def lines(self) -> list[Any]:
-        from executing.executing import NotOneValueFound
-
-        assert self._sd is not None
-        try:
-            return self._sd.lines  # type: ignore[misc]
-        except NotOneValueFound:
-
-            class Dummy:
-                lineno = 0
-                is_current = False
-
-                def render(self, *, pygmented: bool) -> str:
-                    return "<Error retrieving source code with stack_data see ipython/ipython#13598>"
-
-            return [Dummy()]
+        pass
 
     @property
     def executing(self) -> Any:
-        if self._sd is not None:
-            return self._sd.executing
-        else:
-            return None
+        pass
 
 
 class TBTools:
@@ -443,11 +398,10 @@ class TBTools:
 
         - Any object with 'write' and 'flush' attributes.
         """
-        return sys.stdout if self._ostream is None else self._ostream
+        pass
 
     def _set_ostream(self, val) -> None:  # type:ignore[no-untyped-def]
-        assert val is None or (hasattr(val, "write") and hasattr(val, "flush"))
-        self._ostream = val
+        pass
 
     ostream = property(_get_ostream, _set_ostream)
 
@@ -491,8 +445,7 @@ class TBTools:
 
     @property
     def has_colors(self) -> bool:
-        assert self._theme_name == self._theme_name.lower()
-        return self._theme_name != "nocolor"
+        pass
 
     def set_theme_name(self, name: str) -> None:
         assert name in theme_table
@@ -504,22 +457,11 @@ class TBTools:
 
     def set_colors(self, name: str) -> None:
         """Shorthand access to the color table scheme selector method."""
-
-        # todo emit deprecation
-        warnings.warn(
-            "set_colors is deprecated since IPython 9.0, use set_theme_name instead",
-            DeprecationWarning,
-            stacklevel=2,
-        )
-        self.set_theme_name(name)
+        pass
 
     def color_toggle(self) -> None:
         """Toggle between the currently active color scheme and nocolor."""
-        if self._theme_name == "nocolor":
-            self._theme_name = self._old_theme_name
-        else:
-            self._old_theme_name = self._theme_name
-            self._theme_name = "nocolor"
+        pass
 
     def stb2text(self, stb: list[str]) -> str:
         """Convert a structured traceback (a list) to a string."""

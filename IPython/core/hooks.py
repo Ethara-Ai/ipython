@@ -57,26 +57,7 @@ def editor(self, filename, linenum=None, wait=True):
     This is IPython's default editor hook, you can use it as an example to
     write your own modified one.  To set your own editor function as the
     new editor hook, call ip.set_hook('editor',yourfunc)."""
-
-    # IPython configures a default editor at startup by reading $EDITOR from
-    # the environment, and falling back on vi (unix) or notepad (win32).
-    editor = self.editor
-
-    # marker for at which line to open the file (for existing objects)
-    if linenum is None or editor=='notepad':
-        linemark = ''
-    else:
-        linemark = '+%d' % int(linenum)
-
-    # Enclose in quotes if necessary and legal
-    if ' ' in editor and os.path.isfile(editor) and editor[0] != '"':
-        editor = '"%s"' % editor
-
-    # Call the actual editor
-    proc = subprocess.Popen('%s %s %s' % (editor, linemark, filename),
-                            shell=True)
-    if wait and proc.wait() != 0:
-        raise TryNext()
+    pass
 
 
 def synchronize_with_editor(self, filename, linenum, column):
@@ -139,20 +120,4 @@ def show_in_pager(self, data, start, screen_lines):
 def clipboard_get(self):
     """ Get text from the clipboard.
     """
-    from ..lib.clipboard import (
-        osx_clipboard_get,
-        tkinter_clipboard_get,
-        win32_clipboard_get,
-        wayland_clipboard_get,
-    )
-    if sys.platform == 'win32':
-        chain = [win32_clipboard_get, tkinter_clipboard_get]
-    elif sys.platform == 'darwin':
-        chain = [osx_clipboard_get, tkinter_clipboard_get]
-    else:
-        chain = [wayland_clipboard_get, tkinter_clipboard_get]
-    dispatcher = CommandChainDispatcher()
-    for func in chain:
-        dispatcher.add(func)
-    text = dispatcher()
-    return text
+    pass

@@ -114,8 +114,7 @@ _CallbackT = TypeVar("_CallbackT", bound=Callable[..., Any])
 
 def _define_event(callback_function: _CallbackT) -> _CallbackT:
     """Decorator to register a function as an available event prototype."""
-    available_events[callback_function.__name__] = callback_function
-    return callback_function
+    pass
 
 # ------------------------------------------------------------------------------
 # Callback prototypes
